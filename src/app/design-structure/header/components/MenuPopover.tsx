@@ -1,13 +1,11 @@
 'use client';
 
-import { Button } from '@/components';
+import { Button, useAppRouter, usePageCollapse } from '@/components';
 import { IconButton } from '@/components/buttons/IconButton';
-import { usePageCollapse } from '@/components/layout';
 import { trackEvent } from '@/lib/analytics';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { faBars } from '@fortawesome/free-solid-svg-icons';
-import { useRouter } from 'next/navigation';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -16,7 +14,7 @@ import { createPortal } from 'react-dom';
 export function MenuPopover({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const contentId = useId();
-  const router = useRouter();
+  const router = useAppRouter();
   const triggerRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const [triggerRect, setTriggerRect] = useState<DOMRect | null>(null);

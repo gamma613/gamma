@@ -1,6 +1,6 @@
+import { AppLink } from '@/components';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
-import Link from 'next/link';
 import { HeaderPlayer } from './HeaderPlayer';
 import { MenuPopover } from './MenuPopover';
 
@@ -21,7 +21,7 @@ export function Header() {
         <div className="flex-1 min-w-0">
           <HeaderPlayer />
         </div>
-        <Link href="/" className="inline-block">
+        <AppLink href="/" className="inline-block">
           <Image
             src="/logo-transparent-dark.png"
             alt="gamma logo"
@@ -29,7 +29,7 @@ export function Header() {
             width="44"
             priority
           />
-        </Link>
+        </AppLink>
       </div>
     </header>
   );

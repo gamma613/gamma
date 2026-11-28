@@ -1,7 +1,6 @@
-import { PageWrapper } from '@/components';
+import { AppLink, PageWrapper } from '@/components';
 import { resolveMusicArtFile } from '@/lib/music/resolveAsset';
 import { allMusic } from 'content-collections';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 // This page contains developer diagnostics and is intentionally available only
@@ -63,9 +62,9 @@ export default async function MetadataReportPage() {
               <ul className="mt-2 list-disc pl-6">
                 {items.map((item) => (
                   <li key={item.slug}>
-                    <Link className="underline" href={`/music/${item.slug}`}>
+                    <AppLink className="underline" href={`/music/${item.slug}`}>
                       {item.title}
-                    </Link>
+                    </AppLink>
                   </li>
                 ))}
               </ul>

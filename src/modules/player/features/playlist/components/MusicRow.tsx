@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, CardAction, CardContent, TitleArtist } from '@/components';
+import { AppLink, Card, CardAction, CardContent, TitleArtist } from '@/components';
 import { IconButton } from '@/components/buttons/IconButton';
 import { GenreList, type MusicGenre } from '@/components/music/GenreList';
 import { MusicMetadata } from '@/components/music/MusicMetadata';
@@ -9,7 +9,6 @@ import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { faEllipsisVertical } from '@fortawesome/free-solid-svg-icons';
 import Image from 'next/image';
-import Link from 'next/link';
 import { Popover } from 'radix-ui';
 import type React from 'react';
 import { useMemo, useState } from 'react';
@@ -61,7 +60,7 @@ export function MusicRow({
           {left ? left : null}
 
           {/* Artwork */}
-          <Link href={href} className="shrink-0">
+          <AppLink href={href} className="shrink-0">
             <Image
               src={ROUTES.music(slug).art('cover')}
               alt=""
@@ -72,17 +71,17 @@ export function MusicRow({
               sizes="40px, (min-width: 768px) 52px"
               className="size-10 md:size-13 rounded-md object-cover border border-border/50"
             />
-          </Link>
+          </AppLink>
 
           {/* Info */}
           <div className="min-w-0 flex-1">
-            <Link href={href} className="inline-flex max-w-full min-w-0 hover:underline">
+            <AppLink href={href} className="inline-flex max-w-full min-w-0 hover:underline">
               <TitleArtist
                 title={title}
                 artist={artist}
                 className="truncate text-sm md:text-base"
               />
-            </Link>
+            </AppLink>
             <div className="min-w-0 text-muted-foreground truncate text-xs md:text-sm">
               <MetaData item={item} />
             </div>

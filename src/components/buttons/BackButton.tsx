@@ -4,7 +4,7 @@ import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useRouter } from 'next/navigation';
+import { useAppRouter } from '../navigation';
 import { Button } from './Button';
 
 // ----------------------------------------------------------------------
@@ -20,7 +20,7 @@ export function BackButton({
   fallbackHref = ROUTES.music().root,
   label = 'Back to Music',
 }: BackButtonProps) {
-  const router = useRouter();
+  const router = useAppRouter();
 
   return (
     <Button

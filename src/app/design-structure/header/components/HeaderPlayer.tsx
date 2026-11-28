@@ -1,6 +1,6 @@
 'use client';
 
-import { PingPong, usePageCollapse } from '@/components';
+import { AppLink, PingPong, usePageCollapse } from '@/components';
 import { ROUTES } from '@/lib/routes';
 import {
   NextButton,
@@ -15,7 +15,6 @@ import {
   VolumePopover,
 } from '@/modules/player';
 import { usePlayerMain } from '@/modules/player/context/usePlayerMain';
-import Link from 'next/link';
 
 // ----------------------------------------------------------------------
 
@@ -56,14 +55,14 @@ export function HeaderPlayer() {
         />
         {/* Art (xs:up) */}
         {trackHref ? (
-          <Link
+          <AppLink
             href={trackHref}
             onClick={trackLinkCallback}
             className="hidden xs:block shrink-0"
             aria-label={trackLinkAriaLabel}
           >
             <TrackArt width={44} height={44} />
-          </Link>
+          </AppLink>
         ) : (
           <TrackArt width={44} height={44} className="hidden xs:block" />
         )}
@@ -72,7 +71,7 @@ export function HeaderPlayer() {
           <div className="shrink min-w-0">
             {/* PingPong scrolls single line, constrained by parent width */}
             {trackHref ? (
-              <Link
+              <AppLink
                 href={trackHref}
                 onClick={trackLinkCallback}
                 className="block min-w-0 hover:underline"
@@ -85,7 +84,7 @@ export function HeaderPlayer() {
                 >
                   <TrackTitleArtist />
                 </PingPong>
-              </Link>
+              </AppLink>
             ) : (
               <PingPong
                 speed={30}

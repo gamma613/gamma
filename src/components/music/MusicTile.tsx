@@ -1,11 +1,11 @@
 'use client';
 
+import { AppLink } from '@/components/navigation';
 import type { Music } from '@/lib/music/allMusicIndex';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { PlayInPlayerButton } from '@/modules/player';
 import Image from 'next/image';
-import Link from 'next/link';
 import { GenreList } from './GenreList';
 import { MusicMetadata } from './MusicMetadata';
 
@@ -42,9 +42,9 @@ export function MusicTile({
       )}
     >
       {/* Cover artwork */}
-      <Link
+      <AppLink
         href={href}
-        className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted/30 block focus-visible:outline-2 focus-visible:outline-primary border border-border/30"
+        className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted/30 block focus-visible:outline-2 focus-visible:outline-primary border border-border/30 transition-transform duration-150 active:scale-[0.985]"
         aria-label={`View ${title}`}
       >
         <Image
@@ -56,20 +56,20 @@ export function MusicTile({
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 240px"
           className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover/tile:scale-105"
         />
-      </Link>
+      </AppLink>
 
       {/* Metadata below cover */}
       <div className="mt-2.5 sm:mt-3 min-w-0 flex-1 text-xs sm:text-sm md:text-md text-muted-foreground">
         {/* Title and artist */}
-        <Link
+        <AppLink
           href={href}
-          className="block min-w-0 group/title focus-visible:outline-2 focus-visible:outline-primary rounded-xs"
+          className="block min-w-0 group/title focus-visible:outline-2 focus-visible:outline-primary rounded-xs active:opacity-75 transition-opacity"
         >
           <h3 className="font-semibold text-foreground text-xs sm:text-sm leading-snug line-clamp-2 group-hover/title:underline">
             {title}
             {hasDistinctArtist ? ` - ${artist}` : ''}
           </h3>
-        </Link>
+        </AppLink>
 
         {/* General metadata */}
         <div className="mt-1">

@@ -6,6 +6,7 @@ import { formatDateYmd } from '@/lib/formatDate';
 import { getMusicItem } from '@/lib/music/getMusicItem';
 import { ROUTES } from '@/lib/routes';
 import { formatTrackTime } from '@/modules/player/utils';
+import { allMusic } from 'content-collections';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { NOT_FOUND_TITLE } from '../../not-found';
@@ -15,6 +16,10 @@ import { NOT_FOUND_TITLE } from '../../not-found';
 type Props = {
   params: Promise<{ slug: string }>;
 };
+
+export function generateStaticParams() {
+  return allMusic.map((item) => ({ slug: item.slug }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
