@@ -48,10 +48,10 @@ The app reads audio from local files by default. To switch the server-side audio
 
 ```dotenv
 MEDIA_STORAGE=r2
-R2_ACCOUNT_ID=your-cloudflare-account-id
-R2_BUCKET=gamma-media
-R2_ACCESS_KEY_ID=your-read-only-access-key-id
-R2_SECRET_ACCESS_KEY=your-read-only-secret-access-key
+CLOUDFLARE_ACCOUNT_ID=your-cloudflare-account-id
+MEDIA_R2_BUCKET=gamma-media
+MEDIA_R2_ACCESS_KEY_ID=your-read-only-access-key-id
+MEDIA_R2_SECRET_ACCESS_KEY=your-read-only-secret-access-key
 ```
 
 Restart `npm run dev` after changing environment variables. Set `MEDIA_STORAGE=local` (or remove it) to switch back to local audio. The R2 token is used only by the Next.js server; browser requests continue through `/api/stream/music/<slug>`, including byte-range requests needed for seeking. `.env.local` is gitignored. Never use the write-enabled rclone upload token in the app; use a separate read-only token for playback.

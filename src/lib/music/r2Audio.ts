@@ -27,10 +27,10 @@ function requiredEnv(name: string): string {
 }
 
 function createPresignedGetUrl(key: string): URL {
-  const accountId = requiredEnv('R2_ACCOUNT_ID');
-  const bucket = process.env.R2_BUCKET || 'gamma-media';
-  const accessKeyId = requiredEnv('R2_ACCESS_KEY_ID');
-  const secretAccessKey = requiredEnv('R2_SECRET_ACCESS_KEY');
+  const accountId = requiredEnv('CLOUDFLARE_ACCOUNT_ID');
+  const bucket = process.env.MEDIA_R2_BUCKET || 'gamma-media';
+  const accessKeyId = requiredEnv('MEDIA_R2_ACCESS_KEY_ID');
+  const secretAccessKey = requiredEnv('MEDIA_R2_SECRET_ACCESS_KEY');
   const endpoint = new URL(`https://${accountId}.r2.cloudflarestorage.com`);
   const canonicalUri = `/${awsEncode(bucket)}/${key.split('/').map(awsEncode).join('/')}`;
   const now = new Date();
