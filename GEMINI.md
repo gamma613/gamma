@@ -114,6 +114,15 @@ Use this section to track upcoming features, architectural ideas, and long-term 
 - [ ] Smooth page transitions and optimistic playback state updates
 - [ ] Expanded dark/light mode accents and customizable player color themes
 
+### Community, Auth & Downloads
+
+- [ ] User authentication to gate interactive features from bots. Will be on D1 with BetterAuth.
+- [ ] Timeline-anchored comments (Mixcloud-style comments tied to specific timestamps in a track)
+- [ ] Comment moderation (spam filtering or manual approval)
+- [ ] Authenticated track downloads (gated behind login, alongside commenting)
+- [ ] Favouriting items
+- [ ] Maybe eventualy show a fav count, and listen count for tracks
+
 ---
 
 _(Feel free to edit, add, or remove items from the wishlist above at any time.)_
