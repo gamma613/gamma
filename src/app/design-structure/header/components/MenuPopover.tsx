@@ -5,6 +5,7 @@ import { IconButton } from '@/components/buttons/IconButton';
 import { trackEvent } from '@/lib/analytics';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
+import { signOut, useAuthModal, useSession } from '@/modules/auth';
 import { faBars } from '@fortawesome/free-solid-svg-icons';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -24,6 +25,9 @@ export function MenuPopover({ className }: { className?: string }) {
     setCollapsed(false);
     setOpen(false);
   };
+  const { data: session, isPending } = useSession();
+  const { openAuthModal } = useAuthModal();
+  const [isSigningOut, setIsSigningOut] = useState(false);
 
   const popoverStyle = useMemo<React.CSSProperties | undefined>(() => {
     if (!triggerRect) return undefined;
@@ -85,7 +89,16 @@ export function MenuPopover({ className }: { className?: string }) {
     };
   }, [open]);
 
-  const collapseLabel = collapsed ? 'Expand page' : 'Collapse page';
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+    try {
+      trackEvent('navigation_menu_item_click', { item_name: 'logout' });
+      await signOut();
+      setOpen(false);
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
 
   return (
     <div className={cn('relative', className)}>
@@ -120,6 +133,7 @@ export function MenuPopover({ className }: { className?: string }) {
               'rounded-lg border bg-background/80 p-1 text-popover-foreground shadow-md supports-[backdrop-filter]:backdrop-blur-md'
             )}
           >
+            {/* Music index */}
             <Button
               type="button"
               variant="ghost"
@@ -133,6 +147,8 @@ export function MenuPopover({ className }: { className?: string }) {
             >
               Music
             </Button>
+
+            {/* Playlist */}
             <Button
               type="button"
               variant="ghost"
@@ -146,6 +162,65 @@ export function MenuPopover({ className }: { className?: string }) {
             >
               Playlist
             </Button>
+
+            {/* Favourites */}
+            {/* <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="justify-start px-3"
+              onClick={() => {
+                trackEvent('navigation_menu_item_click', { item_name: 'favourites' });
+                router.push('/favourites');
+                menuItemClickCallback();
+              }}
+            >
+              Favourites
+            </Button> */}
+
+            {/* Placeholder until we can determine logged in state   */}
+            {isPending && (
+              <div
+                aria-hidden="true"
+                className="mx-3 my-1.5 h-5 w-20 animate-pulse rounded bg-muted"
+              />
+            )}
+
+            {/* Login */}
+            {!isPending && !session?.user && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="justify-start px-3"
+                onClick={() => {
+                  trackEvent('navigation_menu_item_click', { item_name: 'login' });
+                  setOpen(false);
+                  openAuthModal('signin');
+                }}
+              >
+                Log in
+              </Button>
+            )}
+
+            {/* Logout */}
+            {!isPending && session?.user && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={isSigningOut}
+                className="justify-start px-3"
+                onClick={handleSignOut}
+              >
+                {isSigningOut ? 'Logging out …' : 'Log out'}
+              </Button>
+            )}
+
+            {/* Divider */}
+            <div role="separator" className="my-1 h-px w-full bg-border" />
+
+            {/* Collapse / expand page */}
             <Button
               type="button"
               variant="ghost"
@@ -159,7 +234,7 @@ export function MenuPopover({ className }: { className?: string }) {
                 setOpen(false);
               }}
             >
-              {collapseLabel}
+              {collapsed ? 'Expand page' : 'Collapse page'}
             </Button>
           </div>,
           document.body

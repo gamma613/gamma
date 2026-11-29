@@ -6,6 +6,7 @@ import {
   PageCollapseProvider,
   TooltipProvider,
 } from '@/components';
+import { AuthModalProvider } from '@/modules/auth/components/auth-modal-provider';
 import { PlayerProvider } from '@/modules/player';
 import { GoogleAnalytics } from './GoogleAnalytics';
 
@@ -17,12 +18,14 @@ export default function ClientProviders({ children }: { children: React.ReactNod
       <NavigationProgressBar />
       <TooltipProvider>
         <PageCollapseProvider>
-          <HeaderProvider>
-            <PlayerProvider>
-              <GoogleAnalytics />
-              {children}
-            </PlayerProvider>
-          </HeaderProvider>
+          <AuthModalProvider>
+            <HeaderProvider>
+              <PlayerProvider>
+                <GoogleAnalytics />
+                {children}
+              </PlayerProvider>
+            </HeaderProvider>
+          </AuthModalProvider>
         </PageCollapseProvider>
       </TooltipProvider>
     </NavigationProgressProvider>
