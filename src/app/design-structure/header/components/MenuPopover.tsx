@@ -164,7 +164,7 @@ export function MenuPopover({ className }: { className?: string }) {
             </Button>
 
             {/* Favourites */}
-            {/* <Button
+            <Button
               type="button"
               variant="ghost"
               size="sm"
@@ -176,7 +176,7 @@ export function MenuPopover({ className }: { className?: string }) {
               }}
             >
               Favourites
-            </Button> */}
+            </Button>
 
             {/* Placeholder until we can determine logged in state   */}
             {isPending && (
