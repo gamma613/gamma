@@ -8,5 +8,7 @@ export * from './layout';
 export * from './music';
 export * from './navigation';
 export * from './PageControls';
+export * from './Popover';
+export * from './PopoverMenu';
 export * from './Slider';
 export * from './Tooltip';
