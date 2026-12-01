@@ -35,6 +35,7 @@ export function PlaylistSection<TMeta = undefined>({
   renderBeforeItem,
   renderItemContainer,
   renderLeft,
+  showArtist,
   title,
 }: {
   empty?: React.ReactNode;
@@ -73,6 +74,7 @@ export function PlaylistSection<TMeta = undefined>({
     trackId: PlayerTrackId,
     ctx: PlaylistSectionRenderContext<TMeta>
   ) => React.ReactNode;
+  showArtist?: boolean;
   title: string;
 }) {
   const { ready } = usePlayerMain();
@@ -103,6 +105,7 @@ export function PlaylistSection<TMeta = undefined>({
       renderBeforeItem={renderBeforeItem}
       renderItemContainer={renderItemContainer}
       renderLeft={renderLeft}
+      showArtist={showArtist}
       title={title}
     />
   );
@@ -123,6 +126,7 @@ function PlaylistSectionReady<TMeta = undefined>({
   renderBeforeItem,
   renderItemContainer,
   renderLeft,
+  showArtist,
   title,
 }: {
   empty?: React.ReactNode;
@@ -161,6 +165,7 @@ function PlaylistSectionReady<TMeta = undefined>({
     trackId: PlayerTrackId,
     ctx: PlaylistSectionRenderContext<TMeta>
   ) => React.ReactNode;
+  showArtist?: boolean;
   title: string;
 }) {
   const { track } = usePlayerMain();
@@ -227,12 +232,13 @@ function PlaylistSectionReady<TMeta = undefined>({
                 <>
                   {renderBeforeItem?.(trackId, ctx)}
                   <MusicRow
-                    trackId={trackId}
+                    actions={renderActions?.(trackId, ctx)}
+                    beforeActions={renderBeforeActions?.(trackId, ctx)}
                     item={playlistItem}
                     left={renderLeft?.(trackId, ctx)}
-                    beforeActions={renderBeforeActions?.(trackId, ctx)}
-                    actions={renderActions?.(trackId, ctx)}
                     menuItems={renderMenuItems?.(trackId, ctx)}
+                    showArtist={showArtist}
+                    trackId={trackId}
                   />
                   {renderAfterItem?.(trackId, ctx)}
                 </>

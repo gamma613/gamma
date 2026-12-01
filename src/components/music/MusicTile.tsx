@@ -2,6 +2,7 @@
 
 import { AppLink } from '@/components/navigation';
 import type { Music } from '@/lib/music/allMusicIndex';
+import { hasDistinctArtist } from '@/lib/music/hasDistinctArtist';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { PlayInPlayerButton } from '@/modules/player';
@@ -28,7 +29,7 @@ export function MusicTile({
   const href = ROUTES.music(slug).root;
   const coverSrc = ROUTES.music(slug).art('cover');
   const mixType = type === 'mix' ? item.mixType : null;
-  const hasDistinctArtist = Boolean(artist && artist.toLowerCase() !== 'gamma');
+  const showArtist = hasDistinctArtist(artist);
   const visibleGenres = (genres ?? []).filter(Boolean);
   const visibleTags = (tags ?? []).filter(Boolean);
 
@@ -67,7 +68,7 @@ export function MusicTile({
         >
           <h3 className="font-semibold text-foreground text-xs sm:text-sm leading-snug line-clamp-2 group-hover/title:underline">
             {title}
-            {hasDistinctArtist ? ` - ${artist}` : ''}
+            {showArtist ? ` - ${artist}` : ''}
           </h3>
         </AppLink>
 
