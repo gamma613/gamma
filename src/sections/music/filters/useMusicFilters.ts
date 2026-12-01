@@ -465,8 +465,6 @@ export function useMusicFilters(items: Music[]) {
     favouritesDomain,
     favouritesRange,
     favouriteStatus,
-    canFilterByFavouriteStatus: !isSessionPending && Boolean(userId),
-    showFavouriteStatusSignInHint: !isSessionPending && !userId,
     clearFilters,
     filteredItems,
     genreOptions,

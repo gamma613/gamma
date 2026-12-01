@@ -12,6 +12,7 @@ import {
   TooltipPortal,
   TooltipTrigger,
 } from '@/components';
+import { useSession } from '@/modules/auth';
 import { formatFavouriteCount } from '@/modules/favourites/useTrackFavouriteCount';
 import { formatTrackTime } from '@/modules/player/utils';
 import { faCheck, faChevronDown, faFilter } from '@fortawesome/free-solid-svg-icons';
@@ -67,8 +68,6 @@ export function MusicFilters({
   favouritesDomain,
   favouritesRange,
   favouriteStatus,
-  canFilterByFavouriteStatus,
-  showFavouriteStatusSignInHint,
   genreOptions,
   isFiltered,
   selectedGenres,
@@ -89,6 +88,8 @@ export function MusicFilters({
   yearDomain,
   yearRange,
 }: MusicFiltersState) {
+  const { data: session, isPending: isSessionPending } = useSession();
+  const isSignedIn = !isSessionPending && Boolean(session?.user.id);
   const filterDetailsRef = useRef<HTMLDetailsElement>(null);
   const [favouriteStatusSelectOpen, setFavouriteStatusSelectOpen] = useState(false);
 
@@ -388,63 +389,59 @@ export function MusicFilters({
               />
             </AccordionTrigger>
             <AccordionContent className="px-1">
-              <fieldset>
-                <legend className="mb-2 text-sm font-medium">Status</legend>
-                <SelectPrimitive.Root
-                  disabled={!canFilterByFavouriteStatus}
-                  onOpenChange={setFavouriteStatusSelectOpen}
-                  onValueChange={(value) => {
-                    const selected = favouriteStatusOptions.find(
-                      (option) => option.value === value
-                    );
-                    if (selected) setFavouriteStatus(selected.value);
-                  }}
-                  value={favouriteStatus}
-                >
-                  <SelectPrimitive.Trigger
-                    aria-label="Favourite status"
-                    className="flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 text-sm text-foreground transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+              {isSignedIn ? (
+                <fieldset>
+                  <legend className="mb-2 text-sm font-medium">Status</legend>
+                  <SelectPrimitive.Root
+                    onOpenChange={setFavouriteStatusSelectOpen}
+                    onValueChange={(value) => {
+                      const selected = favouriteStatusOptions.find(
+                        (option) => option.value === value
+                      );
+                      if (selected) setFavouriteStatus(selected.value);
+                    }}
+                    value={favouriteStatus}
                   >
-                    <SelectPrimitive.Value />
-                    <SelectPrimitive.Icon>
-                      <FontAwesomeIcon
-                        aria-hidden="true"
-                        className="size-3.5 text-muted-foreground"
-                        icon={faChevronDown}
-                      />
-                    </SelectPrimitive.Icon>
-                  </SelectPrimitive.Trigger>
-                  <SelectPrimitive.Portal>
-                    <SelectPrimitive.Content
-                      align="start"
-                      className="z-50 max-h-[var(--radix-select-content-available-height)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-border bg-background p-1 text-popover-foreground shadow-md"
-                      data-filter-select-content=""
-                      position="popper"
-                      sideOffset={4}
+                    <SelectPrimitive.Trigger
+                      aria-label="Favourite status"
+                      className="flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 text-sm text-foreground transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      <SelectPrimitive.Viewport>
-                        {favouriteStatusOptions.map(({ label, value }) => (
-                          <SelectPrimitive.Item
-                            key={value}
-                            className="relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none transition-colors data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
-                            value={value}
-                          >
-                            <SelectPrimitive.ItemText>{label}</SelectPrimitive.ItemText>
-                            <SelectPrimitive.ItemIndicator className="absolute right-2 flex size-3.5 items-center justify-center">
-                              <FontAwesomeIcon aria-hidden="true" icon={faCheck} />
-                            </SelectPrimitive.ItemIndicator>
-                          </SelectPrimitive.Item>
-                        ))}
-                      </SelectPrimitive.Viewport>
-                    </SelectPrimitive.Content>
-                  </SelectPrimitive.Portal>
-                </SelectPrimitive.Root>
-                {showFavouriteStatusSignInHint ? (
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Sign in to filter by your favourite status.
-                  </p>
-                ) : null}
-              </fieldset>
+                      <SelectPrimitive.Value />
+                      <SelectPrimitive.Icon>
+                        <FontAwesomeIcon
+                          aria-hidden="true"
+                          className="size-3.5 text-muted-foreground"
+                          icon={faChevronDown}
+                        />
+                      </SelectPrimitive.Icon>
+                    </SelectPrimitive.Trigger>
+                    <SelectPrimitive.Portal>
+                      <SelectPrimitive.Content
+                        align="start"
+                        className="z-50 max-h-[var(--radix-select-content-available-height)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-border bg-background p-1 text-popover-foreground shadow-md"
+                        data-filter-select-content=""
+                        position="popper"
+                        sideOffset={4}
+                      >
+                        <SelectPrimitive.Viewport>
+                          {favouriteStatusOptions.map(({ label, value }) => (
+                            <SelectPrimitive.Item
+                              key={value}
+                              className="relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none transition-colors data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                              value={value}
+                            >
+                              <SelectPrimitive.ItemText>{label}</SelectPrimitive.ItemText>
+                              <SelectPrimitive.ItemIndicator className="absolute right-2 flex size-3.5 items-center justify-center">
+                                <FontAwesomeIcon aria-hidden="true" icon={faCheck} />
+                              </SelectPrimitive.ItemIndicator>
+                            </SelectPrimitive.Item>
+                          ))}
+                        </SelectPrimitive.Viewport>
+                      </SelectPrimitive.Content>
+                    </SelectPrimitive.Portal>
+                  </SelectPrimitive.Root>
+                </fieldset>
+              ) : null}
               <fieldset className="mt-4">
                 <legend className="mb-2 text-sm font-medium">Popularity</legend>
                 <div className="mb-2 flex justify-between text-xs text-muted-foreground">
