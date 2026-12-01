@@ -109,6 +109,7 @@ export function HeaderPlayer() {
         <FavoriteButton
           key={track.slug}
           className="hidden min-[371px]:inline-flex h-11 shrink-0 whitespace-nowrap"
+          iconSize="lg"
           isFavourite={favourite.isFavourite}
           isLoading={favourite.isLoading}
           onToggle={favourite.toggle}

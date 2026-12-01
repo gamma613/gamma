@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 type FavoriteButtonProps = {
   className?: string;
   disabled?: boolean;
+  iconSize?: 'sm' | 'md' | 'lg';
   isFavourite: boolean;
   isLoading?: boolean;
   onToggle: () => void;
@@ -24,14 +25,15 @@ const buttonSizeBySize = {
 } as const;
 
 const iconClassNameBySize = {
-  sm: 'size-3.5',
-  md: 'size-4',
-  lg: 'size-5',
+  sm: '!size-3.5',
+  md: '!size-4',
+  lg: '!size-5',
 } as const;
 
 export function FavoriteButton({
   className,
   disabled = false,
+  iconSize,
   isFavourite,
   isLoading = false,
   onToggle,
@@ -71,7 +73,7 @@ export function FavoriteButton({
         <FontAwesomeIcon
           aria-hidden="true"
           className={cn(
-            iconClassNameBySize[size],
+            iconClassNameBySize[iconSize ?? size],
             'favorite-heart__icon',
             isFavourite ? 'text-rose-500' : 'text-zinc-400',
             !isFavourite && 'dark:text-zinc-500',
