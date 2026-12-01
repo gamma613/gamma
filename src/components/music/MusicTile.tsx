@@ -2,6 +2,7 @@
 
 import { FavoriteButton } from '@/components/buttons/FavoriteButton';
 import { AppLink } from '@/components/navigation';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/Tooltip';
 import type { Music } from '@/lib/music/allMusicIndex';
 import { hasDistinctArtist } from '@/lib/music/hasDistinctArtist';
 import { ROUTES } from '@/lib/routes';
@@ -108,27 +109,35 @@ export function MusicTile({
         {visibleTags.length > 0 && (
           <div className="mt-1 whitespace-normal break-words">{visibleTags.join(', ')}</div>
         )}
-
-        <div className="mt-1 flex items-center">
-          <FavoriteButton
-            size="sm"
-            iconSize="sm"
-            variant="outline"
-            isFavourite={favourite.isFavourite}
-            isLoading={favourite.isLoading}
-            isBusy={favourite.isRefreshing || favourite.isPending}
-            label={favouriteCountLabel}
-            onToggle={favourite.toggle}
-          />
-        </div>
       </div>
 
-      {/* Play button */}
-      <PlayInPlayerButton
-        slug={slug}
-        progressShape="none"
-        className="mt-2.5 sm:mt-3 w-full rounded-lg shadow-xs hover:brightness-110 transition"
-      />
+      {/* Buttons */}
+      <div className="mt-2 flex items-center gap-2">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <FavoriteButton
+              size="md"
+              iconSize="md"
+              variant="outline"
+              className="shrink-0"
+              actionLabel={favourite.actionLabel}
+              isFavourite={favourite.isFavourite}
+              isLoading={favourite.isLoading}
+              isBusy={favourite.isRefreshing || favourite.isPending}
+              label={favouriteCountLabel}
+              onToggle={favourite.toggle}
+            />
+          </TooltipTrigger>
+          <TooltipContent side="top">{favourite.actionLabel}</TooltipContent>
+        </Tooltip>
+
+        {/* Play button */}
+        <PlayInPlayerButton
+          slug={slug}
+          progressShape="none"
+          className="min-w-0 flex-1 rounded-lg shadow-xs hover:brightness-110 transition"
+        />
+      </div>
     </article>
   );
 }
