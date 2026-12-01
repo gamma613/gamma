@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, IconButton } from '@/components';
+import { Button, IconButton, PopoverMenu, type PopoverMenuItem } from '@/components';
 import { cn } from '@/lib/utils';
 import {
   closestCenter,
@@ -26,10 +26,8 @@ import {
   faGripVertical,
   faPlay,
 } from '@fortawesome/free-solid-svg-icons';
-import { Popover } from 'radix-ui';
-import { createContext, useContext, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
 import { usePlayerMain } from '../../../context/usePlayerMain';
-import { PlaylistActionItem } from './PlaylistActionItem';
 import { PlaylistSection } from './PlaylistSection';
 
 // ----------------------------------------------------------------------
@@ -42,7 +40,7 @@ type SortableHandleContextValue = Pick<
 const SortableHandleContext = createContext<SortableHandleContextValue | null>(null);
 
 export function UserQueue({ itemsPerPage = 10 }: { itemsPerPage?: number }) {
-  const { queue, clearQueue, removeFromQueue, playId, queueNext, reorderQueue } = usePlayerMain();
+  const { clearQueue, playId, queue, queueNext, removeFromQueue, reorderQueue } = usePlayerMain();
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -63,14 +61,9 @@ export function UserQueue({ itemsPerPage = 10 }: { itemsPerPage?: number }) {
   };
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+    <DndContext collisionDetection={closestCenter} onDragEnd={onDragEnd} sensors={sensors}>
       <SortableContext items={queue} strategy={verticalListSortingStrategy}>
         <PlaylistSection
-          title="Manually added"
-          itemKey="user-queue"
-          itemsPerPage={itemsPerPage}
-          items={queue.map((trackId) => ({ trackId }))}
-          actionsInPopover
           empty={
             <p className="rf-sm text-muted-foreground">
               {`Curate your listening experience using the "Play Next" and "Enqueue" buttons.`}
@@ -78,48 +71,58 @@ export function UserQueue({ itemsPerPage = 10 }: { itemsPerPage?: number }) {
           }
           headerRight={
             queue.length > 0 ? (
-              <Button type="button" variant="ghost" size="sm" onClick={clearQueue}>
+              <Button onClick={clearQueue} size="sm" type="button" variant="ghost">
                 Clear
               </Button>
             ) : null
           }
+          itemKey="user-queue"
+          items={queue.map((trackId) => ({ trackId }))}
+          itemsPerPage={itemsPerPage}
+          renderBeforeActions={(_, { absoluteIndex }) => (
+            <QueueMoveButton
+              index={absoluteIndex}
+              onMove={reorderQueue}
+              queueLength={queue.length}
+            />
+          )}
           renderItemContainer={(children, trackId, { absoluteIndex }) => (
             <SortableQueueItem key={`${trackId}-${absoluteIndex}`} trackId={trackId}>
               {children}
             </SortableQueueItem>
           )}
-          renderBeforeActions={(_, { absoluteIndex }) => (
-            <QueueMoveButton
-              index={absoluteIndex}
-              queueLength={queue.length}
-              onMove={reorderQueue}
-            />
-          )}
-          renderActions={(trackId, { absoluteIndex, isCurrent }) => (
-            <>
-              {!isCurrent && (
-                <PlaylistActionItem
-                  icon={faPlay}
-                  label="Play now"
-                  onClick={() => playId(trackId)}
-                />
-              )}
-
-              {absoluteIndex !== 0 && !isCurrent && (
-                <PlaylistActionItem
-                  icon={faForwardStep}
-                  label="Play next"
-                  onClick={() => queueNext(trackId)}
-                />
-              )}
-
-              <PlaylistActionItem
-                icon={faCircleXmark}
-                label="Remove"
-                onClick={() => removeFromQueue(trackId)}
-              />
-            </>
-          )}
+          renderMenuItems={(trackId, { absoluteIndex, isCurrent }): PopoverMenuItem[] => [
+            ...(!isCurrent
+              ? [
+                  {
+                    icon: faPlay,
+                    id: 'play-now',
+                    label: 'Play now',
+                    onSelect: () => playId(trackId),
+                    type: 'action' as const,
+                  },
+                ]
+              : []),
+            ...(absoluteIndex !== 0 && !isCurrent
+              ? [
+                  {
+                    icon: faForwardStep,
+                    id: 'play-next',
+                    label: 'Play next',
+                    onSelect: () => queueNext(trackId),
+                    type: 'action' as const,
+                  },
+                ]
+              : []),
+            {
+              icon: faCircleXmark,
+              id: 'remove',
+              label: 'Remove',
+              onSelect: () => removeFromQueue(trackId),
+              type: 'action',
+            },
+          ]}
+          title="Manually added"
         />
       </SortableContext>
     </DndContext>
@@ -138,7 +141,7 @@ function SortableQueueItem({ children, trackId }: { children: ReactNode; trackId
 
   return (
     <SortableHandleContext.Provider value={{ attributes, isDragging, listeners }}>
-      <li ref={setNodeRef} className={cn(isDragging && 'relative')} style={style}>
+      <li className={cn(isDragging && 'relative')} ref={setNodeRef} style={style}>
         {children}
       </li>
     </SortableHandleContext.Provider>
@@ -154,66 +157,55 @@ function QueueMoveButton({
   onMove: (fromIndex: number, toIndex: number) => void;
   queueLength: number;
 }) {
-  const [open, setOpen] = useState(false);
   const sortableHandle = useContext(SortableHandleContext);
   const canMoveUp = index > 0;
   const canMoveDown = index < queueLength - 1;
 
   if ((!canMoveUp && !canMoveDown) || !sortableHandle) return null;
 
-  const moveTo = (toIndex: number) => {
-    onMove(index, toIndex);
-    setOpen(false);
-  };
   const { attributes, listeners } = sortableHandle;
+  const menuItems: PopoverMenuItem[] = [
+    ...(canMoveUp
+      ? [
+          {
+            icon: faAngleUp,
+            id: 'move-up',
+            label: 'Move up',
+            onSelect: () => onMove(index, index - 1),
+            type: 'action' as const,
+          },
+        ]
+      : []),
+    ...(canMoveDown
+      ? [
+          {
+            icon: faAngleDown,
+            id: 'move-down',
+            label: 'Move down',
+            onSelect: () => onMove(index, index + 1),
+            type: 'action' as const,
+          },
+        ]
+      : []),
+  ];
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger asChild>
+    <PopoverMenu
+      align="start"
+      items={menuItems}
+      label="Move queue item"
+      side="left"
+      trigger={
         <IconButton
+          {...attributes}
+          {...listeners}
+          className="touch-none cursor-grab active:cursor-grabbing"
           icon={faGripVertical}
           label="Move"
           type="button"
           variant="ghost"
-          aria-haspopup="menu"
-          aria-expanded={open}
-          className="touch-none cursor-grab active:cursor-grabbing"
-          {...attributes}
-          {...listeners}
         />
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          side="left"
-          align="start"
-          sideOffset={8}
-          aria-label="Move queue item"
-          className="z-50 rounded-lg border bg-background/80 p-1 text-popover-foreground shadow-md supports-[backdrop-filter]:backdrop-blur-md"
-          onClickCapture={(event) => {
-            const target = event.target as HTMLElement | null;
-            if (!target) return;
-            if (!target.closest('button,a,[role=menuitem]')) return;
-            window.setTimeout(() => setOpen(false), 0);
-          }}
-        >
-          <div className="flex flex-col">
-            {canMoveUp && (
-              <PlaylistActionItem
-                icon={faAngleUp}
-                label="Move up"
-                onClick={() => moveTo(index - 1)}
-              />
-            )}
-            {canMoveDown && (
-              <PlaylistActionItem
-                icon={faAngleDown}
-                label="Move down"
-                onClick={() => moveTo(index + 1)}
-              />
-            )}
-          </div>
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+      }
+    />
   );
 }
