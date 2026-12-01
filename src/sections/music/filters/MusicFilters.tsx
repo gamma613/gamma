@@ -14,10 +14,17 @@ import {
 } from '@/components';
 import { formatFavouriteCount } from '@/modules/favourites/useTrackFavouriteCount';
 import { formatTrackTime } from '@/modules/player/utils';
-import { faFilter } from '@fortawesome/free-solid-svg-icons';
+import { faCheck, faChevronDown, faFilter } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useEffect, useRef } from 'react';
+import { Select as SelectPrimitive } from 'radix-ui';
+import { useEffect, useRef, useState } from 'react';
 import type { MusicFiltersState } from './useMusicFilters';
+
+const favouriteStatusOptions = [
+  { label: 'All', value: 'all' },
+  { label: 'Favourited by me', value: 'favourited' },
+  { label: 'Not favourited by me', value: 'not-favourited' },
+] as const;
 
 function checkboxClassName() {
   return 'size-4 accent-primary';
@@ -83,15 +90,21 @@ export function MusicFilters({
   yearRange,
 }: MusicFiltersState) {
   const filterDetailsRef = useRef<HTMLDetailsElement>(null);
+  const [favouriteStatusSelectOpen, setFavouriteStatusSelectOpen] = useState(false);
 
   useEffect(() => {
     function closeOnOutsideClick(event: PointerEvent) {
       const details = filterDetailsRef.current;
-      if (details?.open && !details.contains(event.target as Node)) details.open = false;
+      const { target } = event;
+      const inFavouriteStatusSelect =
+        target instanceof Element && target.closest('[data-filter-select-content]');
+      if (details?.open && !details.contains(target as Node) && !inFavouriteStatusSelect) {
+        details.open = false;
+      }
     }
 
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape' && filterDetailsRef.current?.open) {
+      if (event.key === 'Escape' && !favouriteStatusSelectOpen && filterDetailsRef.current?.open) {
         filterDetailsRef.current.open = false;
       }
     }
@@ -102,7 +115,7 @@ export function MusicFilters({
       document.removeEventListener('pointerdown', closeOnOutsideClick);
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, []);
+  }, [favouriteStatusSelectOpen]);
 
   return (
     <details ref={filterDetailsRef} className="group relative">
@@ -121,7 +134,7 @@ export function MusicFilters({
         </TooltipPortal>
       </Tooltip>
 
-      <div className="absolute left-0 z-30 mt-2 max-h-[min(75vh,42rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-lg">
+      <div className="absolute left-0 z-30 mt-2 max-h-[min(75vh,42rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-border bg-background p-4 text-popover-foreground shadow-lg">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-semibold">Filters</h2>
           <Button
@@ -377,22 +390,55 @@ export function MusicFilters({
             <AccordionContent className="px-1">
               <fieldset>
                 <legend className="mb-2 text-sm font-medium">Status</legend>
-                <select
-                  aria-label="Favourite status"
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                <SelectPrimitive.Root
                   disabled={!canFilterByFavouriteStatus}
-                  onChange={(event) => {
-                    const { value } = event.currentTarget;
-                    if (value === 'all' || value === 'favourited' || value === 'not-favourited') {
-                      setFavouriteStatus(value);
-                    }
+                  onOpenChange={setFavouriteStatusSelectOpen}
+                  onValueChange={(value) => {
+                    const selected = favouriteStatusOptions.find(
+                      (option) => option.value === value
+                    );
+                    if (selected) setFavouriteStatus(selected.value);
                   }}
                   value={favouriteStatus}
                 >
-                  <option value="all">All</option>
-                  <option value="favourited">Favourited by me</option>
-                  <option value="not-favourited">Not favourited by me</option>
-                </select>
+                  <SelectPrimitive.Trigger
+                    aria-label="Favourite status"
+                    className="flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 text-sm text-foreground transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <SelectPrimitive.Value />
+                    <SelectPrimitive.Icon>
+                      <FontAwesomeIcon
+                        aria-hidden="true"
+                        className="size-3.5 text-muted-foreground"
+                        icon={faChevronDown}
+                      />
+                    </SelectPrimitive.Icon>
+                  </SelectPrimitive.Trigger>
+                  <SelectPrimitive.Portal>
+                    <SelectPrimitive.Content
+                      align="start"
+                      className="z-50 max-h-[var(--radix-select-content-available-height)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-border bg-background p-1 text-popover-foreground shadow-md"
+                      data-filter-select-content=""
+                      position="popper"
+                      sideOffset={4}
+                    >
+                      <SelectPrimitive.Viewport>
+                        {favouriteStatusOptions.map(({ label, value }) => (
+                          <SelectPrimitive.Item
+                            key={value}
+                            className="relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none transition-colors data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                            value={value}
+                          >
+                            <SelectPrimitive.ItemText>{label}</SelectPrimitive.ItemText>
+                            <SelectPrimitive.ItemIndicator className="absolute right-2 flex size-3.5 items-center justify-center">
+                              <FontAwesomeIcon aria-hidden="true" icon={faCheck} />
+                            </SelectPrimitive.ItemIndicator>
+                          </SelectPrimitive.Item>
+                        ))}
+                      </SelectPrimitive.Viewport>
+                    </SelectPrimitive.Content>
+                  </SelectPrimitive.Portal>
+                </SelectPrimitive.Root>
                 {showFavouriteStatusSignInHint ? (
                   <p className="mt-1 text-xs text-muted-foreground">
                     Sign in to filter by your favourite status.
