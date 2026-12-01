@@ -23,6 +23,7 @@ export type PlaylistSectionRenderContext<TMeta = undefined> = {
 export function PlaylistSection<TMeta = undefined>({
   empty,
   headerRight,
+  hideInlineFavourite = false,
   hideWhenEmpty,
   itemKey,
   items,
@@ -35,11 +36,11 @@ export function PlaylistSection<TMeta = undefined>({
   renderBeforeItem,
   renderItemContainer,
   renderLeft,
-  showArtist,
   title,
 }: {
   empty?: React.ReactNode;
   headerRight?: React.ReactNode;
+  hideInlineFavourite?: boolean;
   hideWhenEmpty?: boolean;
   itemKey: string;
   items: PlaylistSectionItem<TMeta>[];
@@ -74,7 +75,6 @@ export function PlaylistSection<TMeta = undefined>({
     trackId: PlayerTrackId,
     ctx: PlaylistSectionRenderContext<TMeta>
   ) => React.ReactNode;
-  showArtist?: boolean;
   title: string;
 }) {
   const { ready } = usePlayerMain();
@@ -93,6 +93,7 @@ export function PlaylistSection<TMeta = undefined>({
     <PlaylistSectionReady
       empty={empty}
       headerRight={headerRight}
+      hideInlineFavourite={hideInlineFavourite}
       hideWhenEmpty={hideWhenEmpty}
       itemKey={itemKey}
       items={items}
@@ -105,7 +106,6 @@ export function PlaylistSection<TMeta = undefined>({
       renderBeforeItem={renderBeforeItem}
       renderItemContainer={renderItemContainer}
       renderLeft={renderLeft}
-      showArtist={showArtist}
       title={title}
     />
   );
@@ -114,6 +114,7 @@ export function PlaylistSection<TMeta = undefined>({
 function PlaylistSectionReady<TMeta = undefined>({
   empty,
   headerRight,
+  hideInlineFavourite,
   hideWhenEmpty,
   itemKey,
   items,
@@ -126,11 +127,11 @@ function PlaylistSectionReady<TMeta = undefined>({
   renderBeforeItem,
   renderItemContainer,
   renderLeft,
-  showArtist,
   title,
 }: {
   empty?: React.ReactNode;
   headerRight?: React.ReactNode;
+  hideInlineFavourite: boolean;
   hideWhenEmpty?: boolean;
   itemKey: string;
   items: PlaylistSectionItem<TMeta>[];
@@ -165,7 +166,6 @@ function PlaylistSectionReady<TMeta = undefined>({
     trackId: PlayerTrackId,
     ctx: PlaylistSectionRenderContext<TMeta>
   ) => React.ReactNode;
-  showArtist?: boolean;
   title: string;
 }) {
   const { track } = usePlayerMain();
@@ -234,10 +234,10 @@ function PlaylistSectionReady<TMeta = undefined>({
                   <MusicRow
                     actions={renderActions?.(trackId, ctx)}
                     beforeActions={renderBeforeActions?.(trackId, ctx)}
+                    hideInlineFavourite={hideInlineFavourite}
                     item={playlistItem}
                     left={renderLeft?.(trackId, ctx)}
                     menuItems={renderMenuItems?.(trackId, ctx)}
-                    showArtist={showArtist}
                     trackId={trackId}
                   />
                   {renderAfterItem?.(trackId, ctx)}

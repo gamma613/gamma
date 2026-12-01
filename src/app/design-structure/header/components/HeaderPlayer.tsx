@@ -1,7 +1,16 @@
 'use client';
 
-import { AppLink, PingPong, usePageCollapse } from '@/components';
+import {
+  AppLink,
+  PingPong,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  usePageCollapse,
+} from '@/components';
+import { FavoriteButton } from '@/components/buttons/FavoriteButton';
 import { ROUTES } from '@/lib/routes';
+import { useTrackFavourite } from '@/modules/favourites';
 import {
   NextButton,
   Player,
@@ -21,11 +30,21 @@ import { usePlayerMain } from '@/modules/player/context/usePlayerMain';
 export function HeaderPlayer() {
   const { track } = usePlayerMain();
   const { setCollapsed } = usePageCollapse();
+  const favourite = useTrackFavourite(track?.slug ?? null);
 
   if (!track) return null;
   const trackHref = ROUTES.music(track.slug).root;
   const trackLinkAriaLabel = `Open page for ${track.title}`;
   const trackLinkCallback = () => setCollapsed(false);
+  const trackTitleMarquee = (
+    <PingPong
+      speed={30}
+      pause={1000}
+      className="text-foreground text-xs/4 xs:text-sm/4 sm:text-md/4"
+    >
+      <TrackTitleArtist />
+    </PingPong>
+  );
 
   return (
     <div aria-label="Now playing" role="Region">
@@ -43,7 +62,7 @@ export function HeaderPlayer() {
         {/* Prev (sm:up) */}
         <PreviousButton className="h-11 w-11 hidden sm:block" variant="ghost" />
         {/* Play toggle */}
-        <PlayToggleButton className="h-11 w-11" />
+        <PlayToggleButton className="h-11 w-11" pulseWhenPaused />
         {/* Next (sm:up) */}
         <NextButton className="h-11 w-11 hidden sm:block" variant="ghost" />
         {/* Volume popover (sm:up) */}
@@ -77,22 +96,10 @@ export function HeaderPlayer() {
                 className="block min-w-0 hover:underline"
                 aria-label={trackLinkAriaLabel}
               >
-                <PingPong
-                  speed={30}
-                  pause={1000}
-                  className="text-foreground text-xs/4 xs:text-sm/4 sm:text-md/4"
-                >
-                  <TrackTitleArtist />
-                </PingPong>
+                {trackTitleMarquee}
               </AppLink>
             ) : (
-              <PingPong
-                speed={30}
-                pause={1000}
-                className="text-foreground text-xs/4 xs:text-sm/4 sm:text-md/4"
-              >
-                <TrackTitleArtist />
-              </PingPong>
+              <>{trackTitleMarquee}</>
             )}
           </div>
 
@@ -103,6 +110,23 @@ export function HeaderPlayer() {
             <TrackDuration />
           </div>
         </div>
+
+        {/* Favourite (screens wider than 370px) */}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <FavoriteButton
+              key={track.slug}
+              className="hidden min-[371px]:inline-flex h-11 shrink-0 whitespace-nowrap"
+              iconSize="lg"
+              actionLabel={favourite.actionLabel}
+              isFavourite={favourite.isFavourite}
+              isBusy={favourite.isRefreshing || favourite.isPending}
+              isLoading={favourite.isLoading}
+              onToggle={favourite.toggle}
+            />
+          </TooltipTrigger>
+          <TooltipContent side="top">{favourite.actionLabel}</TooltipContent>
+        </Tooltip>
 
         {/* Seek bar - sits overtop of the header */}
         <SeekBar className="fixed inset-x-0 bottom-(--header-height) z-31" />

@@ -1,21 +1,21 @@
 import { relations } from 'drizzle-orm/relations';
-import { trackComment, trackFavourite, user } from './schema';
+import { mediaComment, mediaFavourite, user } from './schema';
 
-export const favouriteRelations = relations(trackFavourite, ({ one }) => ({
+export const favouriteRelations = relations(mediaFavourite, ({ one }) => ({
   user: one(user, {
-    fields: [trackFavourite.userId],
+    fields: [mediaFavourite.userId],
     references: [user.id],
   }),
 }));
 
 export const userRelations = relations(user, ({ many }) => ({
-  favourites: many(trackFavourite),
-  comments: many(trackComment),
+  favourites: many(mediaFavourite),
+  comments: many(mediaComment),
 }));
 
-export const commentRelations = relations(trackComment, ({ one }) => ({
+export const commentRelations = relations(mediaComment, ({ one }) => ({
   user: one(user, {
-    fields: [trackComment.userId],
+    fields: [mediaComment.userId],
     references: [user.id],
   }),
 }));

@@ -2,6 +2,7 @@
 
 import { Button, ButtonProps, Tooltip, TooltipContent, TooltipTrigger } from '@/components';
 import { trackEvent } from '@/lib/analytics';
+import { cn } from '@/lib/utils';
 import { faPause, faPlay } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { usePlayerControlsReady } from '../context/usePlayerControlsReady';
@@ -9,9 +10,15 @@ import { usePlayerMain } from '../context/usePlayerMain';
 
 // ----------------------------------------------------------------------
 
-type PlayButtonToggleProps = Pick<ButtonProps, 'className' | 'variant'>;
+type PlayButtonToggleProps = Pick<ButtonProps, 'className' | 'variant'> & {
+  pulseWhenPaused?: boolean;
+};
 
-export const PlayToggleButton = ({ className, ...buttonProps }: PlayButtonToggleProps) => {
+export const PlayToggleButton = ({
+  className,
+  pulseWhenPaused = false,
+  ...buttonProps
+}: PlayButtonToggleProps) => {
   const { isReady, disabled } = usePlayerControlsReady();
   const { playing, toggle } = usePlayerMain();
   const label = playing ? 'Pause' : 'Play';
@@ -33,7 +40,10 @@ export const PlayToggleButton = ({ className, ...buttonProps }: PlayButtonToggle
           className={className}
           {...buttonProps}
         >
-          <FontAwesomeIcon icon={icon} />
+          <FontAwesomeIcon
+            className={cn(pulseWhenPaused && !playing && 'header-play-toggle__icon--paused')}
+            icon={icon}
+          />
         </Button>
       </TooltipTrigger>
       <TooltipContent side="top">{label}</TooltipContent>

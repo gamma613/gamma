@@ -1,6 +1,7 @@
 'use client';
 
 import { TitleArtist, TitleArtistProps } from '@/components';
+import { hasDistinctArtist } from '@/lib/music/hasDistinctArtist';
 import { usePlayerMain } from '../context/usePlayerMain';
 
 // ----------------------------------------------------------------------
@@ -11,5 +12,6 @@ export function TrackTitleArtist({ ...props }: TrackTitleArtistProps) {
   const { track } = usePlayerMain();
   if (!track) return null;
 
-  return <TitleArtist artist={track.artist} title={track.title} {...props} />;
+  const artist = hasDistinctArtist(track.artist) ? track.artist : undefined;
+  return <TitleArtist artist={artist} title={track.title} {...props} />;
 }

@@ -496,7 +496,8 @@ export function PlayerProvider({
   const play: PlayerActions['play'] = useCallback(
     (track, opts) => {
       const normalized = normalizeTrack(track);
-      trackEvent('audio_play', { item_id: normalized.slug });
+      const willPlay = !opts?.preservePlaying || stateRef.current.playing;
+      if (willPlay) trackEvent('audio_play', { item_id: normalized.slug });
       setState((s) => {
         const prevSlug = s.track?.slug ?? null;
         const navigationMode = opts?.navigation ?? 'push';
@@ -541,7 +542,7 @@ export function PlayerProvider({
           onDeck: nextOnDeck,
           queue: nextQueue,
           track: normalized,
-          playing: true,
+          playing: opts?.preservePlaying ? s.playing : true,
           durationSeconds: normalized.slug === s.track?.slug ? s.durationSeconds : 0,
           positionSeconds: (() => {
             if (typeof opts?.seekSeconds === 'number') return opts.seekSeconds;
@@ -550,7 +551,7 @@ export function PlayerProvider({
           })(),
         };
       });
-      broadcastPlay();
+      if (willPlay) broadcastPlay();
     },
     [broadcastPlay, recentTrackIds]
   );
@@ -564,8 +565,9 @@ export function PlayerProvider({
   );
 
   const playFromHistory: PlayerActions['playFromHistory'] = useCallback(
-    (trackId) => {
+    (trackId, opts) => {
       const resolved = resolveAndNormalize(trackId);
+      const willPlay = !opts?.preservePlaying || stateRef.current.playing;
 
       setState((s) => {
         const historyIndex = s.history.findIndex((entry) => entry.trackId === trackId);
@@ -597,7 +599,7 @@ export function PlayerProvider({
             }),
             queue: nextQueue,
             track: resolved,
-            playing: true,
+            playing: opts?.preservePlaying ? s.playing : true,
             durationSeconds: resolved.slug === s.track?.slug ? s.durationSeconds : 0,
             positionSeconds: resolved.slug === s.track?.slug ? s.positionSeconds : 0,
           };
@@ -627,17 +629,18 @@ export function PlayerProvider({
           }),
           queue: nextQueue,
           track: resolved,
-          playing: true,
+          playing: opts?.preservePlaying ? s.playing : true,
           durationSeconds: resolved.slug === s.track?.slug ? s.durationSeconds : 0,
           positionSeconds: seekSeconds,
         };
       });
-      broadcastPlay();
+      if (willPlay) broadcastPlay();
     },
     [broadcastPlay, recentTrackIds]
   );
 
   const playPrevious: PlayerActions['playPrevious'] = useCallback(() => {
+    const wasPlaying = stateRef.current.playing;
     setState((s) => {
       const currentSlug = s.track?.slug ?? null;
       if (!currentSlug) return s;
@@ -670,51 +673,54 @@ export function PlayerProvider({
         }),
         queue: nextQueue,
         track: resolved,
-        playing: true,
+        playing: s.playing,
         durationSeconds: resolved.slug === s.track?.slug ? s.durationSeconds : 0,
         positionSeconds: seekSeconds,
       };
     });
-    broadcastPlay();
+    if (wasPlaying) broadcastPlay();
   }, [broadcastPlay, recentTrackIds]);
 
-  const playNext: PlayerActions['playNext'] = useCallback(() => {
-    const currentSlug = stateRef.current.track?.slug ?? null;
-    const queued = stateRef.current.queue;
-    if (queued.length > 0) {
-      const [nextSlug, ...rest] = queued;
-      setState((s) => ({ ...s, queue: rest }));
-      playId(nextSlug);
-      return;
-    }
+  const playNext: PlayerActions['playNext'] = useCallback(
+    (opts) => {
+      const currentSlug = stateRef.current.track?.slug ?? null;
+      const queued = stateRef.current.queue;
+      if (queued.length > 0) {
+        const [nextSlug, ...rest] = queued;
+        setState((s) => ({ ...s, queue: rest }));
+        playId(nextSlug, opts);
+        return;
+      }
 
-    const { onDeck } = stateRef.current;
-    const onDeckSlug = onDeck.find((trackId) => trackId !== currentSlug) ?? null;
-    if (onDeckSlug) {
-      playId(onDeckSlug);
-      return;
-    }
+      const { onDeck } = stateRef.current;
+      const onDeckSlug = onDeck.find((trackId) => trackId !== currentSlug) ?? null;
+      if (onDeckSlug) {
+        playId(onDeckSlug, opts);
+        return;
+      }
 
-    if (recentTrackIds.length === 0) {
-      setState((s) => ({ ...s, playing: false }));
-      return;
-    }
+      if (recentTrackIds.length === 0) {
+        setState((s) => ({ ...s, playing: false }));
+        return;
+      }
 
-    const nextOnDeck = computeOnDeck({
-      libraryIds: recentTrackIds,
-      queue: stateRef.current.queue,
-      history: stateRef.current.history.map((h) => h.trackId),
-      currentSlug,
-    });
-    const nextSlug = nextOnDeck.find((trackId) => trackId !== currentSlug) ?? null;
-    if (!nextSlug) {
-      const loopSlug = stateRef.current.history[0]?.trackId ?? null;
-      if (loopSlug) playFromHistory(loopSlug);
-      else setState((s) => ({ ...s, playing: false }));
-      return;
-    }
-    playId(nextSlug);
-  }, [playFromHistory, playId, recentTrackIds]);
+      const nextOnDeck = computeOnDeck({
+        libraryIds: recentTrackIds,
+        queue: stateRef.current.queue,
+        history: stateRef.current.history.map((h) => h.trackId),
+        currentSlug,
+      });
+      const nextSlug = nextOnDeck.find((trackId) => trackId !== currentSlug) ?? null;
+      if (!nextSlug) {
+        const loopSlug = stateRef.current.history[0]?.trackId ?? null;
+        if (loopSlug) playFromHistory(loopSlug, opts);
+        else setState((s) => ({ ...s, playing: false }));
+        return;
+      }
+      playId(nextSlug, opts);
+    },
+    [playFromHistory, playId, recentTrackIds]
+  );
 
   const queueNext: PlayerActions['queueNext'] = useCallback(
     (trackId, opts) => {

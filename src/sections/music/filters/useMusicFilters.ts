@@ -1,9 +1,12 @@
 'use client';
 
 import type { Music } from '@/lib/music/allMusicIndex';
+import { useSession } from '@/modules/auth';
+import { useFavouritesStore } from '@/modules/favourites/FavouritesProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 type GenreOptions = Map<string, Set<string>>;
+type FavouriteStatus = 'all' | 'favourited' | 'not-favourited';
 type PersistedMusicFilters = {
   /** Selected BPM slider bounds, validated before restoring from storage. */
   bpmRange?: unknown;
@@ -13,6 +16,12 @@ type PersistedMusicFilters = {
   durationRange?: unknown;
   /** Full duration bounds when `durationRange` was saved. */
   durationDomain?: unknown;
+  /** Selected favourite-count bounds, validated before restoring from storage. */
+  favouritesRange?: unknown;
+  /** Full favourite-count bounds when `favouritesRange` was saved. */
+  favouritesDomain?: unknown;
+  /** Personal favourite status selection. */
+  favouriteStatus?: unknown;
   /** Selected release-year slider bounds, validated before restoring from storage. */
   yearRange?: unknown;
   /** Full release-year bounds when `yearRange` was saved; used to detect an unrestricted range. */
@@ -26,6 +35,10 @@ type PersistedMusicFilters = {
 };
 
 const STORAGE_KEY = 'gamma.music.filters.v1';
+
+function isFavouriteStatus(value: unknown): value is FavouriteStatus {
+  return value === 'all' || value === 'favourited' || value === 'not-favourited';
+}
 
 function parseRange(value: unknown): [number, number] | null {
   if (!Array.isArray(value) || value.length !== 2 || !value.every(Number.isFinite)) return null;
@@ -98,6 +111,9 @@ function getItemGenres(item: Music): Map<string, Set<string>> {
 }
 
 export function useMusicFilters(items: Music[]) {
+  const { favourites, counts, initialDataLoaded } = useFavouritesStore();
+  const { data: session, isPending: isSessionPending } = useSession();
+  const userId = session?.user.id ?? null;
   const tags = useMemo(
     () => [...new Set(items.flatMap((item) => item.tags ?? []))].sort((a, b) => a.localeCompare(b)),
     [items]
@@ -127,15 +143,29 @@ export function useMusicFilters(items: Music[]) {
     const max = years.length ? Math.max(...years) : new Date().getFullYear();
     return [min, Math.max(min + 1, max)] as const;
   }, [items]);
+  const favouritesDomain = useMemo(() => {
+    const max = items.reduce((largest, item) => {
+      const count = counts[item.slug]?.count;
+      return count === null || count === undefined ? largest : Math.max(largest, count);
+    }, 0);
+    return [0, max] as const;
+  }, [counts, items]);
 
   const [bpmRange, setBpmRange] = useState<[number, number]>([...bpmDomain]);
   const [durationRange, setDurationRange] = useState<[number, number]>([...durationDomain]);
+  const [favouritesRange, setFavouritesRange] = useState<[number, number]>([...favouritesDomain]);
+  const [favouriteStatus, setFavouriteStatus] = useState<FavouriteStatus>('all');
   const [yearRange, setYearRange] = useState<[number, number]>([...yearDomain]);
   const [selectedTags, setSelectedTags] = useState<Set<string>>(() => new Set());
   const [selectedTypes, setSelectedTypes] = useState<Set<string>>(() => new Set());
   const [selectedGenres, setSelectedGenres] = useState<Set<string>>(() => new Set());
   const [didLoadPersisted, setDidLoadPersisted] = useState(false);
-  const previousDomains = useRef({ bpm: bpmDomain, duration: durationDomain, year: yearDomain });
+  const previousDomains = useRef({
+    bpm: bpmDomain,
+    duration: durationDomain,
+    favourites: favouritesDomain,
+    year: yearDomain,
+  });
 
   useEffect(() => {
     const previous = previousDomains.current;
@@ -147,17 +177,44 @@ export function useMusicFilters(items: Music[]) {
     const hadFullBpmRange = bpmRange[0] === previous.bpm[0] && bpmRange[1] === previous.bpm[1];
     const hadFullDurationRange =
       durationRange[0] === previous.duration[0] && durationRange[1] === previous.duration[1];
+    const hadFullFavouritesRange =
+      favouritesRange[0] === previous.favourites[0] &&
+      favouritesRange[1] === previous.favourites[1];
     const hadFullYearRange = yearRange[0] === previous.year[0] && yearRange[1] === previous.year[1];
+    const favouritesDomainChanged =
+      favouritesDomain[0] !== previous.favourites[0] ||
+      favouritesDomain[1] !== previous.favourites[1];
 
     if (bpmDomainChanged && hadFullBpmRange) setBpmRange([...bpmDomain]);
     if (durationDomainChanged && hadFullDurationRange) setDurationRange([...durationDomain]);
+    if (favouritesDomainChanged) {
+      setFavouritesRange(
+        hadFullFavouritesRange
+          ? [...favouritesDomain]
+          : (readRange(favouritesRange, favouritesDomain) ?? [...favouritesDomain])
+      );
+    }
     if (yearDomainChanged && hadFullYearRange) setYearRange([...yearDomain]);
 
-    previousDomains.current = { bpm: bpmDomain, duration: durationDomain, year: yearDomain };
-  }, [bpmDomain, bpmRange, durationDomain, durationRange, yearDomain, yearRange]);
+    previousDomains.current = {
+      bpm: bpmDomain,
+      duration: durationDomain,
+      favourites: favouritesDomain,
+      year: yearDomain,
+    };
+  }, [
+    bpmDomain,
+    bpmRange,
+    durationDomain,
+    durationRange,
+    favouritesDomain,
+    favouritesRange,
+    yearDomain,
+    yearRange,
+  ]);
 
   useEffect(() => {
-    if (didLoadPersisted) return;
+    if (didLoadPersisted || !initialDataLoaded) return;
 
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -167,6 +224,12 @@ export function useMusicFilters(items: Music[]) {
         setDurationRange(
           restoreRange(persisted.durationRange, persisted.durationDomain, durationDomain)
         );
+        setFavouritesRange(
+          restoreRange(persisted.favouritesRange, persisted.favouritesDomain, favouritesDomain)
+        );
+        if (userId && isFavouriteStatus(persisted.favouriteStatus)) {
+          setFavouriteStatus(persisted.favouriteStatus);
+        }
         setYearRange(restoreRange(persisted.yearRange, persisted.yearDomain, yearDomain));
 
         if (Array.isArray(persisted.tags)) {
@@ -204,7 +267,22 @@ export function useMusicFilters(items: Music[]) {
     }
 
     setDidLoadPersisted(true);
-  }, [bpmDomain, didLoadPersisted, durationDomain, genreOptions, tags, types, yearDomain]);
+  }, [
+    bpmDomain,
+    didLoadPersisted,
+    durationDomain,
+    favouritesDomain,
+    genreOptions,
+    initialDataLoaded,
+    tags,
+    types,
+    userId,
+    yearDomain,
+  ]);
+
+  useEffect(() => {
+    if (!isSessionPending && !userId) setFavouriteStatus('all');
+  }, [isSessionPending, userId]);
 
   useEffect(() => {
     if (!didLoadPersisted) return;
@@ -217,6 +295,9 @@ export function useMusicFilters(items: Music[]) {
           bpmDomain,
           durationRange,
           durationDomain,
+          favouritesRange,
+          favouritesDomain,
+          favouriteStatus,
           yearRange,
           yearDomain,
           tags: [...selectedTags],
@@ -233,6 +314,9 @@ export function useMusicFilters(items: Music[]) {
     didLoadPersisted,
     durationDomain,
     durationRange,
+    favouritesDomain,
+    favouritesRange,
+    favouriteStatus,
     selectedGenres,
     selectedTags,
     selectedTypes,
@@ -245,6 +329,9 @@ export function useMusicFilters(items: Music[]) {
     bpmRange[1] !== bpmDomain[1] ||
     durationRange[0] !== durationDomain[0] ||
     durationRange[1] !== durationDomain[1] ||
+    favouritesRange[0] !== favouritesDomain[0] ||
+    favouritesRange[1] !== favouritesDomain[1] ||
+    favouriteStatus !== 'all' ||
     yearRange[0] !== yearDomain[0] ||
     yearRange[1] !== yearDomain[1] ||
     selectedTags.size > 0 ||
@@ -269,6 +356,24 @@ export function useMusicFilters(items: Music[]) {
           (item.durationSeconds < durationRange[0] || item.durationSeconds > durationRange[1])
         ) {
           return false;
+        }
+
+        const favouriteCount = counts[item.slug]?.count;
+        if (
+          favouriteCount != null &&
+          (favouritesRange[0] !== favouritesDomain[0] ||
+            favouritesRange[1] !== favouritesDomain[1]) &&
+          (favouriteCount < favouritesRange[0] || favouriteCount > favouritesRange[1])
+        ) {
+          return false;
+        }
+
+        if (userId && favouriteStatus !== 'all') {
+          const favourite = favourites[JSON.stringify([userId, item.slug])];
+          if (favourite && favourite.error === null && favourite.loadedAt > 0) {
+            if (favouriteStatus === 'favourited' && !favourite.isFavourite) return false;
+            if (favouriteStatus === 'not-favourited' && favourite.isFavourite) return false;
+          }
         }
 
         const year = item.date.getFullYear();
@@ -303,7 +408,13 @@ export function useMusicFilters(items: Music[]) {
       bpmRange,
       durationDomain,
       durationRange,
+      favouritesDomain,
+      favouritesRange,
+      favouriteStatus,
       items,
+      counts,
+      favourites,
+      userId,
       selectedGenres,
       selectedTags,
       selectedTypes,
@@ -338,6 +449,8 @@ export function useMusicFilters(items: Music[]) {
   function clearFilters() {
     setBpmRange([...bpmDomain]);
     setDurationRange([...durationDomain]);
+    setFavouritesRange([...favouritesDomain]);
+    setFavouriteStatus('all');
     setYearRange([...yearDomain]);
     setSelectedTags(new Set());
     setSelectedTypes(new Set());
@@ -349,6 +462,11 @@ export function useMusicFilters(items: Music[]) {
     bpmRange,
     durationDomain,
     durationRange,
+    favouritesDomain,
+    favouritesRange,
+    favouriteStatus,
+    canFilterByFavouriteStatus: !isSessionPending && Boolean(userId),
+    showFavouriteStatusSignInHint: !isSessionPending && !userId,
     clearFilters,
     filteredItems,
     genreOptions,
@@ -358,6 +476,8 @@ export function useMusicFilters(items: Music[]) {
     selectedTypes,
     setBpmRange,
     setDurationRange,
+    setFavouritesRange,
+    setFavouriteStatus,
     setSelectedGenres,
     setSelectedTags,
     setSelectedTypes,

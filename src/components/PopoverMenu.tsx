@@ -30,7 +30,7 @@ export type PopoverMenuLink = {
 /** An accordion-only parent with links or actions as its children. */
 type PopoverMenuAccordion = {
   /** Items revealed when this item is expanded. */
-  children: (PopoverMenuAction | PopoverMenuLink)[];
+  children: (PopoverMenuAction | PopoverMenuLink | PopoverMenuCustom)[];
   icon?: IconProp;
   /** Stable identifier unique among the menu's sibling items. */
   id: string;
@@ -166,9 +166,10 @@ export function PopoverMenu({
                   </AccordionTrigger>
                   <AccordionContent className="p-0" forceMount hidden={!isExpanded}>
                     <ul aria-label={`${item.label} items`} className="pl-3">
-                      {item.children.map((child) => (
-                        <li key={child.id}>
-                          {child.type === 'link' ? (
+                      {item.children.map((child) => {
+                        let childContent: ReactNode;
+                        if (child.type === 'link') {
+                          childContent = (
                             <AppLink
                               className={itemClassName}
                               href={child.href}
@@ -180,7 +181,11 @@ export function PopoverMenu({
                               <MenuItemIcon icon={child.icon} />
                               {child.label}
                             </AppLink>
-                          ) : (
+                          );
+                        } else if (child.type === 'custom') {
+                          childContent = child.content;
+                        } else {
+                          childContent = (
                             <button
                               className={cn('cursor-pointer', itemClassName)}
                               disabled={child.disabled}
@@ -193,9 +198,11 @@ export function PopoverMenu({
                               <MenuItemIcon icon={child.icon} />
                               {child.label}
                             </button>
-                          )}
-                        </li>
-                      ))}
+                          );
+                        }
+
+                        return <li key={child.id}>{childContent}</li>;
+                      })}
                     </ul>
                   </AccordionContent>
                 </AccordionItem>

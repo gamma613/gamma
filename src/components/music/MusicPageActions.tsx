@@ -1,8 +1,14 @@
 'use client';
 
 import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@/components';
+import { FavoriteButton } from '@/components/buttons/FavoriteButton';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
+import {
+  formatFavouriteCount,
+  useTrackFavourite,
+  useTrackFavouriteCount,
+} from '@/modules/favourites';
 import { PlayInPlayerButton } from '@/modules/player';
 import { faDownload, faShareNodes } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -26,7 +32,15 @@ export function MusicPageActions({
   title: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const favourite = useTrackFavourite(slug);
+  const favouriteCount = useTrackFavouriteCount(slug);
   const filename = `${safeFilename(`${artist} - ${title}`)}.mp3`;
+  let favouriteCountLabel = '';
+  if (favouriteCount.error) {
+    // favouriteCountLabel = 'Unavailable';
+  } else if (favouriteCount.count !== null) {
+    favouriteCountLabel = formatFavouriteCount(favouriteCount.count);
+  }
 
   async function copyLink() {
     try {
@@ -42,6 +56,21 @@ export function MusicPageActions({
   return (
     <div className={cn('mt-6 flex flex-wrap items-center gap-3', className)}>
       <PlayInPlayerButton slug={slug} />
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <FavoriteButton
+            className="h-10 min-w-10 rounded-full px-3"
+            actionLabel={favourite.actionLabel}
+            isFavourite={favourite.isFavourite}
+            isBusy={favourite.isRefreshing || favourite.isPending}
+            isLoading={favourite.isLoading}
+            label={favouriteCount.count === 0 ? undefined : favouriteCountLabel}
+            onToggle={favourite.toggle}
+            variant="outline"
+          />
+        </TooltipTrigger>
+        <TooltipContent side="top">{favourite.actionLabel}</TooltipContent>
+      </Tooltip>
       {ALLOW_DOWNLOAD && (
         <Tooltip>
           <TooltipTrigger asChild>

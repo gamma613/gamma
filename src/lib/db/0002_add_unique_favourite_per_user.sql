@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `uq_favourite_user_media` ON `media_favourite` (`user_id`,`media_slug`);
