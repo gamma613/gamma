@@ -1,7 +1,9 @@
 'use client';
 
 import { AppLink, PingPong, usePageCollapse } from '@/components';
+import { FavoriteButton } from '@/components/buttons/FavoriteButton';
 import { ROUTES } from '@/lib/routes';
+import { useTrackFavourite } from '@/modules/favourites';
 import {
   NextButton,
   Player,
@@ -21,6 +23,7 @@ import { usePlayerMain } from '@/modules/player/context/usePlayerMain';
 export function HeaderPlayer() {
   const { track } = usePlayerMain();
   const { setCollapsed } = usePageCollapse();
+  const favourite = useTrackFavourite(track?.slug ?? null);
 
   if (!track) return null;
   const trackHref = ROUTES.music(track.slug).root;
@@ -101,6 +104,16 @@ export function HeaderPlayer() {
             <TrackDuration />
           </div>
         </div>
+
+        {/* Favourite (screens wider than 370px) */}
+        <FavoriteButton
+          key={track.slug}
+          className="hidden min-[371px]:inline-flex h-11 shrink-0 whitespace-nowrap"
+          isFavourite={favourite.isFavourite}
+          isLoading={favourite.isLoading}
+          onToggle={favourite.toggle}
+          pending={favourite.isPending}
+        />
 
         {/* Seek bar - sits overtop of the header */}
         <SeekBar className="fixed inset-x-0 bottom-(--header-height) z-31" />
