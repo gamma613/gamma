@@ -101,19 +101,15 @@
     transform: translateX(0) rotate(0) scale(1);
   }
   16% {
-    color: #f43f5e;
     transform: translateX(-3px) rotate(-8deg) scale(1.08);
   }
   32% {
-    color: #f43f5e;
     transform: translateX(3px) rotate(8deg) scale(0.98);
   }
   52% {
-    color: #f43f5e;
     transform: translateX(-2px) rotate(-5deg) scale(0.94);
   }
   100% {
-    color: #a1a1aa;
     transform: translateX(0) rotate(0) scale(1);
   }
 }
