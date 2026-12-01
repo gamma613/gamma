@@ -10,10 +10,12 @@ type FavoriteButtonProps = Omit<ButtonProps, 'asChild' | 'onClick' | 'size'> & {
   iconSize?: 'sm' | 'md' | 'lg';
   isFavourite: boolean;
   isLoading?: boolean;
+  label?: string;
   onToggle: () => void;
   pending?: boolean;
   showLabel?: boolean;
   size?: 'sm' | 'md' | 'lg';
+  variant?: ButtonProps['variant'];
 };
 
 const buttonSizeBySize = {
@@ -36,10 +38,12 @@ export const FavoriteButton = forwardRef<HTMLButtonElement, FavoriteButtonProps>
       iconSize,
       isFavourite,
       isLoading = false,
+      label,
       onToggle,
       pending = false,
       showLabel = false,
       size = 'md',
+      variant = 'ghost',
       ...buttonProps
     },
     ref
@@ -72,7 +76,7 @@ export const FavoriteButton = forwardRef<HTMLButtonElement, FavoriteButtonProps>
         disabled={disabled || isLoading || pending}
         onClick={onToggle}
         size={buttonSizeBySize[size]}
-        variant="ghost"
+        variant={variant}
       >
         <span className="favorite-heart relative inline-flex shrink-0">
           <FontAwesomeIcon
@@ -122,7 +126,11 @@ export const FavoriteButton = forwardRef<HTMLButtonElement, FavoriteButtonProps>
             </>
           )}
         </span>
-        {showLabel && <span>{isFavourite ? 'Unfavourite' : 'Favourite'}</span>}
+        {label !== undefined ? (
+          <span className="tabular-nums">{label}</span>
+        ) : (
+          showLabel && <span>{isFavourite ? 'Unfavourite' : 'Favourite'}</span>
+        )}
       </Button>
     );
   }
