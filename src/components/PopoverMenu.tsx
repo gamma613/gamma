@@ -97,7 +97,7 @@ type PopoverMenuProps = {
 // ----------------------------------------------------------------------
 
 const baseItemClassName =
-  'flex h-7 w-full items-center gap-2 px-3 py-1 text-left text-[0.8rem] font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50';
+  'flex w-full items-center gap-2 px-3 py-2 text-left text-[0.8rem] font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50';
 
 function MenuItemIcon({ icon }: { icon?: IconProp }) {
   if (!icon) return null;
