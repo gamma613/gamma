@@ -6,6 +6,7 @@ import { IconButton } from '@/components/buttons/IconButton';
 import { trackEvent } from '@/lib/analytics';
 import { ROUTES } from '@/lib/routes';
 import { signOut, useAuthModal, useSession } from '@/modules/auth';
+import { useTrackFavourite } from '@/modules/favourites';
 import { usePlayerMain } from '@/modules/player';
 import { usePlayerControlsReady } from '@/modules/player/context/usePlayerControlsReady';
 import {
@@ -33,6 +34,7 @@ export function MainMenu() {
   const { openAuthModal } = useAuthModal();
   const { isReady } = usePlayerControlsReady();
   const { history, playNext, playPrevious, playing, toggle, track } = usePlayerMain();
+  const favourite = useTrackFavourite(track?.slug ?? null);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const currentSlug = track?.slug ?? null;
   const hasPreviousTrack =
@@ -124,6 +126,10 @@ export function MainMenu() {
               key={currentSlug ?? 'no-track'}
               className="h-auto w-full justify-start rounded-none px-3 py-2 text-left text-md font-medium hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
               disabled={controlsDisabled}
+              isFavourite={favourite.isFavourite}
+              isLoading={favourite.isLoading}
+              onToggle={favourite.toggle}
+              pending={favourite.isPending}
               showLabel
               size="sm"
             />

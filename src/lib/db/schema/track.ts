@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { user } from './auth';
 
 export const mediaComment = sqliteTable(
@@ -41,6 +41,7 @@ export const mediaFavourite = sqliteTable(
   (table) => [
     index('idx_favourite_media').on(table.mediaSlug),
     index('idx_favourite_user').on(table.userId),
+    uniqueIndex('uq_favourite_user_media').on(table.userId, table.mediaSlug),
   ]
 );
 
