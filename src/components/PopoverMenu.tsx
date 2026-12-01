@@ -130,6 +130,7 @@ export function PopoverMenu({
       <ul>
         {items.map((item) => {
           if (item.type === 'link') {
+            // Link: navigate and close the popover.
             return (
               <li key={item.id}>
                 <AppLink
@@ -149,6 +150,7 @@ export function PopoverMenu({
 
           if (item.type === 'accordion') {
             const isExpanded = expandedItem === item.id;
+            // Accordion: reveal a nested group of navigation links.
             return (
               <li key={item.id}>
                 <AccordionItem value={item.id}>
@@ -181,6 +183,7 @@ export function PopoverMenu({
           }
 
           if (item.type === 'separator') {
+            // Separator: visually divide related menu items.
             return (
               <li key={item.id}>
                 <div className="my-1 h-px w-full bg-border" role="separator" />
@@ -189,9 +192,11 @@ export function PopoverMenu({
           }
 
           if (item.type === 'custom') {
+            // Custom: render caller-provided content within the menu list.
             return <li key={item.id}>{item.content}</li>;
           }
 
+          // Default: button
           return (
             <li key={item.id}>
               <button

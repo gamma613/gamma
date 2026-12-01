@@ -2,7 +2,7 @@ import { AppLink } from '@/components';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { HeaderPlayer } from './HeaderPlayer';
-import { MenuPopover } from './MenuPopover';
+import { MainMenu } from './MainMenu';
 
 // ----------------------------------------------------------------------
 
@@ -16,18 +16,18 @@ export function Header() {
           'p-1 xs:p-2 sm:p-3 md:p-4'
         )}
       >
-        <MenuPopover />
+        <MainMenu />
         {/* Stretches the full width, keeping remaining items pinned right */}
         <div className="flex-1 min-w-0">
           <HeaderPlayer />
         </div>
-        <AppLink href="/" className="inline-block">
+        <AppLink className="inline-block" href="/">
           <Image
-            src="/logo-transparent-dark.png"
             alt="gamma logo"
             height="44"
-            width="44"
             priority
+            src="/logo-transparent-dark.png"
+            width="44"
           />
         </AppLink>
       </div>

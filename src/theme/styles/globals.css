@@ -110,13 +110,6 @@ html[data-page-collapsed='true'] main {
   pointer-events: none;
 }
 
-input,
-button,
-textarea,
-select {
-  font: inherit;
-}
-
 p,
 h1,
 h2,
@@ -212,6 +205,12 @@ h6 {
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
   }
   body {
     @apply bg-background text-foreground;
