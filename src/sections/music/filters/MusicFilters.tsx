@@ -196,6 +196,31 @@ export function MusicFilters({
             </AccordionContent>
           </AccordionItem>
 
+          {/* Tags */}
+          <AccordionItem value="tags">
+            <AccordionTrigger>
+              <FilterAccordionTriggerLabel label="Tags" count={selectedTags.size} />
+            </AccordionTrigger>
+            <AccordionContent>
+              <fieldset>
+                <legend className="sr-only">Tags</legend>
+                <div className="grid max-h-48 grid-cols-2 gap-x-3 gap-y-2 overflow-y-auto text-sm">
+                  {tags.map((tag) => (
+                    <label key={tag} className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className={checkboxClassName()}
+                        checked={selectedTags.has(tag)}
+                        onChange={() => toggleSelection(selectedTags, tag, setSelectedTags)}
+                      />
+                      <span>{tag}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </AccordionContent>
+          </AccordionItem>
+
           {/* BPM */}
           <AccordionItem value="bpm">
             <AccordionTrigger>
@@ -218,6 +243,62 @@ export function MusicFilters({
                   value={bpmRange}
                   onValueChange={(value) => setBpmRange([value[0], value[1]])}
                   aria-label="BPM range"
+                />
+              </fieldset>
+            </AccordionContent>
+          </AccordionItem>
+
+          {/* Duration */}
+          <AccordionItem value="duration">
+            <AccordionTrigger>
+              <FilterAccordionTriggerLabel
+                label="Duration"
+                active={
+                  durationRange[0] !== durationDomain[0] || durationRange[1] !== durationDomain[1]
+                }
+              />
+            </AccordionTrigger>
+            <AccordionContent className="px-1">
+              <fieldset>
+                <legend className="sr-only">Duration</legend>
+                <div className="mb-2 flex justify-between text-xs text-muted-foreground">
+                  <span>{formatTrackTime(durationRange[0])}</span>
+                  <span>{formatTrackTime(durationRange[1])}</span>
+                </div>
+                <Slider
+                  min={durationDomain[0]}
+                  max={durationDomain[1]}
+                  step={1}
+                  value={durationRange}
+                  onValueChange={(value) => setDurationRange([value[0], value[1]])}
+                  aria-label="Duration range"
+                />
+              </fieldset>
+            </AccordionContent>
+          </AccordionItem>
+
+          {/* Date */}
+          <AccordionItem value="date">
+            <AccordionTrigger>
+              <FilterAccordionTriggerLabel
+                label="Date"
+                active={yearRange[0] !== yearDomain[0] || yearRange[1] !== yearDomain[1]}
+              />
+            </AccordionTrigger>
+            <AccordionContent className="px-1">
+              <fieldset>
+                <legend className="sr-only">Date</legend>
+                <div className="mb-2 flex justify-between text-xs text-muted-foreground">
+                  <span>{yearRange[0]}</span>
+                  <span>{yearRange[1]}</span>
+                </div>
+                <Slider
+                  min={yearDomain[0]}
+                  max={yearDomain[1]}
+                  step={1}
+                  value={yearRange}
+                  onValueChange={(value) => setYearRange([value[0], value[1]])}
+                  aria-label="Release year range"
                 />
               </fieldset>
             </AccordionContent>
@@ -281,60 +362,6 @@ export function MusicFilters({
             </AccordionContent>
           </AccordionItem>
 
-          {/* Duration */}
-          <AccordionItem value="duration">
-            <AccordionTrigger>
-              <FilterAccordionTriggerLabel
-                label="Duration"
-                active={
-                  durationRange[0] !== durationDomain[0] || durationRange[1] !== durationDomain[1]
-                }
-              />
-            </AccordionTrigger>
-            <AccordionContent className="px-1">
-              <fieldset>
-                <legend className="sr-only">Duration</legend>
-                <div className="mb-2 flex justify-between text-xs text-muted-foreground">
-                  <span>{formatTrackTime(durationRange[0])}</span>
-                  <span>{formatTrackTime(durationRange[1])}</span>
-                </div>
-                <Slider
-                  min={durationDomain[0]}
-                  max={durationDomain[1]}
-                  step={1}
-                  value={durationRange}
-                  onValueChange={(value) => setDurationRange([value[0], value[1]])}
-                  aria-label="Duration range"
-                />
-              </fieldset>
-            </AccordionContent>
-          </AccordionItem>
-
-          {/* Tags */}
-          <AccordionItem value="tags">
-            <AccordionTrigger>
-              <FilterAccordionTriggerLabel label="Tags" count={selectedTags.size} />
-            </AccordionTrigger>
-            <AccordionContent>
-              <fieldset>
-                <legend className="sr-only">Tags</legend>
-                <div className="grid max-h-48 grid-cols-2 gap-x-3 gap-y-2 overflow-y-auto text-sm">
-                  {tags.map((tag) => (
-                    <label key={tag} className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        className={checkboxClassName()}
-                        checked={selectedTags.has(tag)}
-                        onChange={() => toggleSelection(selectedTags, tag, setSelectedTags)}
-                      />
-                      <span>{tag}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            </AccordionContent>
-          </AccordionItem>
-
           {/* Favourites */}
           <AccordionItem value="favourites">
             <AccordionTrigger>
@@ -386,33 +413,6 @@ export function MusicFilters({
                   onValueChange={(value) => setFavouritesRange([value[0], value[1]])}
                   aria-label="Popularity range"
                   disabled={favouritesDomain[1] === 0}
-                />
-              </fieldset>
-            </AccordionContent>
-          </AccordionItem>
-
-          {/* Date */}
-          <AccordionItem value="date">
-            <AccordionTrigger>
-              <FilterAccordionTriggerLabel
-                label="Date"
-                active={yearRange[0] !== yearDomain[0] || yearRange[1] !== yearDomain[1]}
-              />
-            </AccordionTrigger>
-            <AccordionContent className="px-1">
-              <fieldset>
-                <legend className="sr-only">Date</legend>
-                <div className="mb-2 flex justify-between text-xs text-muted-foreground">
-                  <span>{yearRange[0]}</span>
-                  <span>{yearRange[1]}</span>
-                </div>
-                <Slider
-                  min={yearDomain[0]}
-                  max={yearDomain[1]}
-                  step={1}
-                  value={yearRange}
-                  onValueChange={(value) => setYearRange([value[0], value[1]])}
-                  aria-label="Release year range"
                 />
               </fieldset>
             </AccordionContent>
