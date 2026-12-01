@@ -19,10 +19,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useEffect, useRef } from 'react';
 import type { MusicFiltersState } from './useMusicFilters';
 
-// ----------------------------------------------------------------------
-
-const ENABLE_FILTER_FAVOURITES = false; // Until / unless the count builds up a bit
-
 function checkboxClassName() {
   return 'size-4 accent-primary';
 }
@@ -330,37 +326,35 @@ export function MusicFilters({
             </AccordionContent>
           </AccordionItem>
 
-          {ENABLE_FILTER_FAVOURITES && (
-            <AccordionItem value="favourites">
-              <AccordionTrigger>
-                <FilterAccordionTriggerLabel
-                  label="Favourites"
-                  active={
-                    favouritesRange[0] !== favouritesDomain[0] ||
-                    favouritesRange[1] !== favouritesDomain[1]
-                  }
+          <AccordionItem value="favourites">
+            <AccordionTrigger>
+              <FilterAccordionTriggerLabel
+                label="Favourites"
+                active={
+                  favouritesRange[0] !== favouritesDomain[0] ||
+                  favouritesRange[1] !== favouritesDomain[1]
+                }
+              />
+            </AccordionTrigger>
+            <AccordionContent className="px-1">
+              <fieldset>
+                <legend className="sr-only">Favourite count</legend>
+                <div className="mb-2 flex justify-between text-xs text-muted-foreground">
+                  <span>{formatFavouriteCount(favouritesRange[0])}</span>
+                  <span>{formatFavouriteCount(favouritesRange[1])}</span>
+                </div>
+                <Slider
+                  min={favouritesDomain[0]}
+                  max={Math.max(1, favouritesDomain[1])}
+                  step={1}
+                  value={favouritesRange}
+                  onValueChange={(value) => setFavouritesRange([value[0], value[1]])}
+                  aria-label="Favourite count range"
+                  disabled={favouritesDomain[1] === 0}
                 />
-              </AccordionTrigger>
-              <AccordionContent className="px-1">
-                <fieldset>
-                  <legend className="sr-only">Favourite count</legend>
-                  <div className="mb-2 flex justify-between text-xs text-muted-foreground">
-                    <span>{formatFavouriteCount(favouritesRange[0])}</span>
-                    <span>{formatFavouriteCount(favouritesRange[1])}</span>
-                  </div>
-                  <Slider
-                    min={favouritesDomain[0]}
-                    max={Math.max(1, favouritesDomain[1])}
-                    step={1}
-                    value={favouritesRange}
-                    onValueChange={(value) => setFavouritesRange([value[0], value[1]])}
-                    aria-label="Favourite count range"
-                    disabled={favouritesDomain[1] === 0}
-                  />
-                </fieldset>
-              </AccordionContent>
-            </AccordionItem>
-          )}
+              </fieldset>
+            </AccordionContent>
+          </AccordionItem>
 
           <AccordionItem value="date">
             <AccordionTrigger>
