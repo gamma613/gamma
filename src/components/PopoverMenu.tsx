@@ -79,6 +79,8 @@ type PopoverMenuProps = {
   className?: string;
   /** Optionally wrap the item list with caller-provided semantics. */
   contentWrapper?: (content: ReactNode) => ReactNode;
+  /** Additional classes applied to each interactive menu item. */
+  itemClassName?: string;
   /** Rows to render in the menu. */
   items: PopoverMenuItem[];
   /** Accessible name for the popover surface. */
@@ -94,18 +96,19 @@ type PopoverMenuProps = {
 
 // ----------------------------------------------------------------------
 
-const rowClassName =
+const baseItemClassName =
   'flex h-7 w-full items-center gap-2 px-3 py-1 text-left text-[0.8rem] font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50';
 
 function MenuItemIcon({ icon }: { icon?: IconProp }) {
   if (!icon) return null;
-  return <FontAwesomeIcon aria-hidden="true" className="size-3.5 shrink-0" icon={icon} />;
+  return <FontAwesomeIcon aria-hidden="true" className="size-[1.1em] shrink-0" icon={icon} />;
 }
 
 export function PopoverMenu({
   align = 'start',
   className,
   contentWrapper,
+  itemClassName: additionalItemClassName,
   items,
   label,
   onOpenChange,
@@ -119,6 +122,7 @@ export function PopoverMenu({
     setOpen(nextOpen);
     onOpenChange?.(nextOpen);
   };
+  const itemClassName = cn(baseItemClassName, additionalItemClassName);
   const menuList = (
     <Accordion
       collapsible
@@ -134,7 +138,7 @@ export function PopoverMenu({
             return (
               <li key={item.id}>
                 <AppLink
-                  className={rowClassName}
+                  className={itemClassName}
                   href={item.href}
                   onNavigate={() => {
                     item.onNavigate?.();
@@ -154,7 +158,7 @@ export function PopoverMenu({
             return (
               <li key={item.id}>
                 <AccordionItem value={item.id}>
-                  <AccordionTrigger className={cn(rowClassName, 'justify-between')}>
+                  <AccordionTrigger className={cn(itemClassName, 'justify-between')}>
                     <MenuItemIcon icon={item.icon} />
                     <span className="flex-1">{item.label}</span>
                   </AccordionTrigger>
@@ -163,7 +167,7 @@ export function PopoverMenu({
                       {item.children.map((child) => (
                         <li key={child.id}>
                           <AppLink
-                            className={cn(rowClassName, 'pl-8')}
+                            className={cn(itemClassName, 'pl-8')}
                             href={child.href}
                             onNavigate={() => {
                               child.onNavigate?.();
@@ -200,7 +204,7 @@ export function PopoverMenu({
           return (
             <li key={item.id}>
               <button
-                className={rowClassName}
+                className={itemClassName}
                 disabled={item.disabled}
                 onClick={async () => {
                   await item.onSelect();

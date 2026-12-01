@@ -135,6 +135,7 @@ export function MainMenu() {
       align="start"
       className="w-max max-w-[320px]"
       contentWrapper={(content) => <nav aria-label="Primary navigation">{content}</nav>}
+      itemClassName="h-9 px-4 py-2 text-md"
       items={items}
       label="Main navigation menu"
       side="top"
