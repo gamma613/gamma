@@ -1,9 +1,20 @@
 'use client';
 
-import { AppLink, PingPong, usePageCollapse } from '@/components';
+import {
+  AppLink,
+  PingPong,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  usePageCollapse,
+} from '@/components';
 import { FavoriteButton } from '@/components/buttons/FavoriteButton';
 import { ROUTES } from '@/lib/routes';
-import { useTrackFavourite } from '@/modules/favourites';
+import {
+  formatFavouriteCount,
+  useTrackFavourite,
+  useTrackFavouriteCount,
+} from '@/modules/favourites';
 import {
   NextButton,
   Player,
@@ -24,11 +35,20 @@ export function HeaderPlayer() {
   const { track } = usePlayerMain();
   const { setCollapsed } = usePageCollapse();
   const favourite = useTrackFavourite(track?.slug ?? null);
+  const favouriteCount = useTrackFavouriteCount(track?.slug ?? null);
 
   if (!track) return null;
   const trackHref = ROUTES.music(track.slug).root;
   const trackLinkAriaLabel = `Open page for ${track.title}`;
   const trackLinkCallback = () => setCollapsed(false);
+  const favouriteCountTooltip =
+    favouriteCount.count === null ? '...' : formatFavouriteCount(favouriteCount.count);
+  const handleFavouriteToggle = async () => {
+    const wasFavourite = favourite.isFavourite;
+    if (await favourite.toggle()) {
+      favouriteCount.adjustCount(wasFavourite ? -1 : 1);
+    }
+  };
 
   const trackTitleMarquee = (
     <PingPong
@@ -106,15 +126,22 @@ export function HeaderPlayer() {
         </div>
 
         {/* Favourite (screens wider than 370px) */}
-        <FavoriteButton
-          key={track.slug}
-          className="hidden min-[371px]:inline-flex h-11 shrink-0 whitespace-nowrap"
-          iconSize="lg"
-          isFavourite={favourite.isFavourite}
-          isLoading={favourite.isLoading}
-          onToggle={favourite.toggle}
-          pending={favourite.isPending}
-        />
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <FavoriteButton
+              key={track.slug}
+              className="hidden min-[371px]:inline-flex h-11 shrink-0 whitespace-nowrap"
+              iconSize="lg"
+              isFavourite={favourite.isFavourite}
+              isLoading={favourite.isLoading}
+              onToggle={handleFavouriteToggle}
+              pending={favourite.isPending}
+            />
+          </TooltipTrigger>
+          <TooltipContent side="top">
+            {favouriteCount.error ? 'Favourites unavailable' : favouriteCountTooltip}
+          </TooltipContent>
+        </Tooltip>
 
         {/* Seek bar - sits overtop of the header */}
         <SeekBar className="fixed inset-x-0 bottom-(--header-height) z-31" />

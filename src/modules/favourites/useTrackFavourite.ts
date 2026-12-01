@@ -80,7 +80,7 @@ export function useTrackFavourite(mediaSlug: string | null) {
 
   const toggle = useLoggedInAction(
     useCallback(async () => {
-      if (!mediaSlug || !userId || inFlight.current) return;
+      if (!mediaSlug || !userId || inFlight.current) return false;
       inFlight.current = true;
       setPendingFor(mediaSlug);
 
@@ -91,7 +91,7 @@ export function useTrackFavourite(mediaSlug: string | null) {
         });
         if (response.status === 401) {
           openAuthModal('signin');
-          return;
+          return false;
         }
         if (!response.ok) {
           throw new Error(await getErrorMessage(response, 'Could not update favourite.'));
@@ -103,6 +103,7 @@ export function useTrackFavourite(mediaSlug: string | null) {
           mediaSlug,
           userId,
         });
+        return true;
       } catch {
         setState({
           error: 'Could not update favourite. Please try again.',
@@ -111,6 +112,7 @@ export function useTrackFavourite(mediaSlug: string | null) {
           mediaSlug,
           userId,
         });
+        return false;
       } finally {
         inFlight.current = false;
         setPendingFor(null);
