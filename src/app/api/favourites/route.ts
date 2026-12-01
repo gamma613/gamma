@@ -5,7 +5,7 @@ import { allMusic } from 'content-collections';
 import { count, inArray, sql } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 
-type MixFavourite = {
+type MusicFavourite = {
   favouriteCount: number;
   isFavourite: boolean;
 };
@@ -13,12 +13,12 @@ type MixFavourite = {
 export async function GET(request: Request) {
   const session = await auth.api.getSession({ headers: request.headers });
   const userId = session?.user.id ?? '';
-  const mixSlugs = allMusic.filter((item) => item.type === 'mix').map((item) => item.slug);
-  const records = new Map<string, MixFavourite>(
-    mixSlugs.map((slug) => [slug, { favouriteCount: 0, isFavourite: false }])
+  const musicSlugs = allMusic.map((item) => item.slug);
+  const records = new Map<string, MusicFavourite>(
+    musicSlugs.map((slug) => [slug, { favouriteCount: 0, isFavourite: false }])
   );
 
-  if (mixSlugs.length > 0) {
+  if (musicSlugs.length > 0) {
     const rows = await db
       .select({
         favouriteCount: count(),
@@ -26,7 +26,7 @@ export async function GET(request: Request) {
         mediaSlug: mediaFavourite.mediaSlug,
       })
       .from(mediaFavourite)
-      .where(inArray(mediaFavourite.mediaSlug, mixSlugs))
+      .where(inArray(mediaFavourite.mediaSlug, musicSlugs))
       .groupBy(mediaFavourite.mediaSlug);
 
     for (const row of rows) {

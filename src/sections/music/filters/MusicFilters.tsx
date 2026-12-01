@@ -12,6 +12,7 @@ import {
   TooltipPortal,
   TooltipTrigger,
 } from '@/components';
+import { formatFavouriteCount } from '@/modules/favourites/useTrackFavouriteCount';
 import { formatTrackTime } from '@/modules/player/utils';
 import { faFilter } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -56,6 +57,8 @@ export function MusicFilters({
   clearFilters,
   durationDomain,
   durationRange,
+  favouritesDomain,
+  favouritesRange,
   genreOptions,
   isFiltered,
   selectedGenres,
@@ -63,6 +66,7 @@ export function MusicFilters({
   selectedTypes,
   setBpmRange,
   setDurationRange,
+  setFavouritesRange,
   setSelectedGenres,
   setSelectedTags,
   setSelectedTypes,
@@ -318,6 +322,36 @@ export function MusicFilters({
                     </label>
                   ))}
                 </div>
+              </fieldset>
+            </AccordionContent>
+          </AccordionItem>
+
+          <AccordionItem value="favourites">
+            <AccordionTrigger>
+              <FilterAccordionTriggerLabel
+                label="Favourites"
+                active={
+                  favouritesRange[0] !== favouritesDomain[0] ||
+                  favouritesRange[1] !== favouritesDomain[1]
+                }
+              />
+            </AccordionTrigger>
+            <AccordionContent className="px-1">
+              <fieldset>
+                <legend className="sr-only">Favourite count</legend>
+                <div className="mb-2 flex justify-between text-xs text-muted-foreground">
+                  <span>{formatFavouriteCount(favouritesRange[0])}</span>
+                  <span>{formatFavouriteCount(favouritesRange[1])}</span>
+                </div>
+                <Slider
+                  min={favouritesDomain[0]}
+                  max={Math.max(1, favouritesDomain[1])}
+                  step={1}
+                  value={favouritesRange}
+                  onValueChange={(value) => setFavouritesRange([value[0], value[1]])}
+                  aria-label="Favourite count range"
+                  disabled={favouritesDomain[1] === 0}
+                />
               </fieldset>
             </AccordionContent>
           </AccordionItem>

@@ -1,10 +1,16 @@
 'use client';
 
+import { FavoriteButton } from '@/components/buttons/FavoriteButton';
 import { AppLink } from '@/components/navigation';
 import type { Music } from '@/lib/music/allMusicIndex';
 import { hasDistinctArtist } from '@/lib/music/hasDistinctArtist';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
+import { useTrackFavourite } from '@/modules/favourites/useTrackFavourite';
+import {
+  formatFavouriteCount,
+  useTrackFavouriteCount,
+} from '@/modules/favourites/useTrackFavouriteCount';
 import { PlayInPlayerButton } from '@/modules/player';
 import Image from 'next/image';
 import { GenreList } from './GenreList';
@@ -32,6 +38,12 @@ export function MusicTile({
   const showArtist = hasDistinctArtist(artist);
   const visibleGenres = (genres ?? []).filter(Boolean);
   const visibleTags = (tags ?? []).filter(Boolean);
+  const favourite = useTrackFavourite(slug);
+  const favouriteCount = useTrackFavouriteCount(slug);
+  const favouriteCountLabel =
+    !favouriteCount.isLoading && favouriteCount.count !== null && favouriteCount.count > 0
+      ? formatFavouriteCount(favouriteCount.count)
+      : undefined;
 
   return (
     <article
@@ -96,6 +108,19 @@ export function MusicTile({
         {visibleTags.length > 0 && (
           <div className="mt-1 whitespace-normal break-words">{visibleTags.join(', ')}</div>
         )}
+
+        <div className="mt-1 flex items-center">
+          <FavoriteButton
+            size="sm"
+            iconSize="sm"
+            variant="outline"
+            isFavourite={favourite.isFavourite}
+            isLoading={favourite.isLoading}
+            isBusy={favourite.isRefreshing || favourite.isPending}
+            label={favouriteCountLabel}
+            onToggle={favourite.toggle}
+          />
+        </div>
       </div>
 
       {/* Play button */}

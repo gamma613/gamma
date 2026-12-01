@@ -43,12 +43,12 @@ type FavouriteStore = FavouriteStoreData & {
 
 type FavouriteResponse = { isFavourite?: unknown };
 type FavouriteCountResponse = { favouriteCount?: unknown };
-type MixFavourite = {
+type MusicFavourite = {
   favouriteCount: number;
   isFavourite: boolean;
   slug: string;
 };
-type MixFavouritesResponse = { items?: unknown };
+type MusicFavouritesResponse = { items?: unknown };
 
 const FavouriteStoreContext = createContext<FavouriteStore | null>(null);
 const EMPTY_STORE: FavouriteStoreData = { counts: {}, favourites: {} };
@@ -113,11 +113,11 @@ export function FavouritesProvider({ children }: { children: ReactNode }) {
             throw new Error('Could not load initial favourite data.');
           }
 
-          const result = (await response.json()) as MixFavouritesResponse;
+          const result = (await response.json()) as MusicFavouritesResponse;
           if (!Array.isArray(result.items)) {
             throw new Error('The initial favourite data response was invalid.');
           }
-          const items = result.items.filter(isMixFavourite);
+          const items = result.items.filter(isMusicFavourite);
           if (items.length !== result.items.length) {
             throw new Error('The initial favourite data response was invalid.');
           }
@@ -150,7 +150,7 @@ export function FavouritesProvider({ children }: { children: ReactNode }) {
             return { counts, favourites };
           });
         } catch (error) {
-          console.error('Could not preload mix favourite data.', error);
+          console.error('Could not preload music favourite data.', error);
         } finally {
           initialRequests.current.delete(key);
           markInitialDataLoaded(key);
@@ -456,7 +456,7 @@ export function FavouritesProvider({ children }: { children: ReactNode }) {
   return <FavouriteStoreContext.Provider value={value}>{children}</FavouriteStoreContext.Provider>;
 }
 
-function isMixFavourite(value: unknown): value is MixFavourite {
+function isMusicFavourite(value: unknown): value is MusicFavourite {
   if (typeof value !== 'object' || value === null) return false;
   const item = value as Record<string, unknown>;
   return (
