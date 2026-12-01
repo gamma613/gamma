@@ -43,7 +43,7 @@ export function HeaderPlayer() {
         {/* Prev (sm:up) */}
         <PreviousButton className="h-11 w-11 hidden sm:block" variant="ghost" />
         {/* Play toggle */}
-        <PlayToggleButton className="h-11 w-11" />
+        <PlayToggleButton className="h-11 w-11" pulseWhenPaused />
         {/* Next (sm:up) */}
         <NextButton className="h-11 w-11 hidden sm:block" variant="ghost" />
         {/* Volume popover (sm:up) */}

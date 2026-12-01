@@ -1,0 +1,19 @@
+.header-play-toggle__icon--paused {
+  animation: header-play-toggle-gentle-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes header-play-toggle-gentle-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-play-toggle__icon--paused {
+    animation: none;
+  }
+}
