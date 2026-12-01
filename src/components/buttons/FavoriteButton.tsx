@@ -4,11 +4,15 @@ import { Button } from '@/components/buttons/Button';
 import { cn } from '@/lib/utils';
 import { faHeart } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type FavoriteButtonProps = {
   className?: string;
   disabled?: boolean;
+  isFavourite: boolean;
+  isLoading?: boolean;
+  onToggle: () => void;
+  pending?: boolean;
   showLabel?: boolean;
   size?: 'sm' | 'md' | 'lg';
 };
@@ -28,11 +32,21 @@ const iconClassNameBySize = {
 export function FavoriteButton({
   className,
   disabled = false,
+  isFavourite,
+  isLoading = false,
+  onToggle,
+  pending = false,
   showLabel = false,
   size = 'md',
 }: FavoriteButtonProps) {
-  const [isFavorite, setIsFavorite] = useState(false);
   const [animation, setAnimation] = useState<'pop' | 'breaking' | null>(null);
+  const previousFavourite = useRef(isFavourite);
+
+  useEffect(() => {
+    if (previousFavourite.current === isFavourite) return;
+    previousFavourite.current = isFavourite;
+    setAnimation(isFavourite ? 'pop' : 'breaking');
+  }, [isFavourite]);
 
   useEffect(() => {
     if (!animation) return;
@@ -40,20 +54,16 @@ export function FavoriteButton({
     return () => window.clearTimeout(timeout);
   }, [animation]);
 
-  const actionLabel = isFavorite ? 'Remove from favourites' : 'Add to favourites';
+  const actionLabel = isFavourite ? 'Remove from favourites' : 'Add to favourites';
 
   return (
     <Button
       aria-label={actionLabel}
-      aria-pressed={isFavorite}
+      aria-pressed={isFavourite}
+      aria-busy={isLoading || pending}
       className={cn('gap-2', className)}
-      disabled={disabled}
-      onClick={() => {
-        setIsFavorite((favorite) => {
-          setAnimation(favorite ? 'breaking' : 'pop');
-          return !favorite;
-        });
-      }}
+      disabled={disabled || isLoading || pending}
+      onClick={onToggle}
       size={buttonSizeBySize[size]}
       variant="ghost"
     >
@@ -63,13 +73,21 @@ export function FavoriteButton({
           className={cn(
             iconClassNameBySize[size],
             'favorite-heart__icon',
-            isFavorite ? 'text-rose-500' : 'text-zinc-400',
-            !isFavorite && 'dark:text-zinc-500',
+            isFavourite ? 'text-rose-500' : 'text-zinc-400',
+            !isFavourite && 'dark:text-zinc-500',
+            isLoading && 'favorite-heart__icon--thinking',
             animation === 'pop' && 'favorite-heart__icon--pop',
             animation === 'breaking' && 'favorite-heart__icon--breaking'
           )}
           icon={faHeart}
         />
+        {isLoading && (
+          <span aria-hidden="true" className="favorite-heart__thought">
+            <i />
+            <i />
+            <i />
+          </span>
+        )}
         {animation === 'breaking' && (
           <>
             <svg
@@ -91,7 +109,7 @@ export function FavoriteButton({
           </>
         )}
       </span>
-      {showLabel && <span>{isFavorite ? 'Unfavourite' : 'Favourite'}</span>}
+      {showLabel && <span>{isFavourite ? 'Unfavourite' : 'Favourite'}</span>}
     </Button>
   );
 }

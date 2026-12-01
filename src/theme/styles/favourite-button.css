@@ -15,6 +15,34 @@
   animation: favorite-heart-breaking 680ms ease-in both;
 }
 
+.favorite-heart__icon--thinking {
+  animation: favorite-heart-thinking 1.1s ease-in-out infinite;
+}
+
+.favorite-heart__thought {
+  position: absolute;
+  top: -0.3em;
+  right: -0.45em;
+  display: inline-flex;
+  gap: 0.08em;
+}
+
+.favorite-heart__thought i {
+  width: 0.13em;
+  height: 0.13em;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: favorite-heart-thought 900ms ease-in-out infinite;
+}
+
+.favorite-heart__thought i:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.favorite-heart__thought i:nth-child(3) {
+  animation-delay: 240ms;
+}
+
 .favorite-heart__crack {
   overflow: visible;
   filter: drop-shadow(0 1px 1px rgb(0 0 0 / 45%));
@@ -69,19 +97,50 @@
 
 @keyframes favorite-heart-breaking {
   0% {
+    color: #f43f5e;
     transform: translateX(0) rotate(0) scale(1);
   }
   16% {
+    color: #f43f5e;
     transform: translateX(-3px) rotate(-8deg) scale(1.08);
   }
   32% {
+    color: #f43f5e;
     transform: translateX(3px) rotate(8deg) scale(0.98);
   }
   52% {
+    color: #f43f5e;
     transform: translateX(-2px) rotate(-5deg) scale(0.94);
   }
   100% {
+    color: #a1a1aa;
     transform: translateX(0) rotate(0) scale(1);
+  }
+}
+
+@keyframes favorite-heart-thinking {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0) scale(1);
+  }
+  30% {
+    transform: translateY(-2px) rotate(-7deg) scale(1.06);
+  }
+  65% {
+    transform: translateY(1px) rotate(5deg) scale(0.98);
+  }
+}
+
+@keyframes favorite-heart-thought {
+  0%,
+  70%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0) scale(0.75);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-0.2em) scale(1);
   }
 }
 
@@ -125,6 +184,17 @@
   100% {
     opacity: 0;
     transform: translate(-5px, 6px) rotate(-40deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .favorite-heart__icon--pop,
+  .favorite-heart__icon--breaking,
+  .favorite-heart__icon--thinking,
+  .favorite-heart__thought i,
+  .favorite-heart__crack,
+  .favorite-heart__shard {
+    animation-duration: 1ms;
   }
 }
 
