@@ -116,7 +116,7 @@ export function MainMenu() {
           onSelect: () => {
             if (controlsDisabled) return;
             trackEvent('now_playing_control_click', { control: 'forward' });
-            playNext();
+            playNext({ preservePlaying: true });
           },
           type: 'action',
         },
