@@ -1,8 +1,8 @@
 'use client';
 
+import { type PopoverMenuItem } from '@/components';
 import { faForwardStep, faPlay, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { usePlayerMain } from '../../../context/usePlayerMain';
-import { PlaylistActionItem } from './PlaylistActionItem';
 import { PlaylistSection } from './PlaylistSection';
 
 // ----------------------------------------------------------------------
@@ -12,43 +12,41 @@ export function OnDeck({ itemsPerPage = 10 }: { itemsPerPage?: number }) {
 
   return (
     <PlaylistSection
-      title="On deck"
-      itemKey="on-deck"
-      itemsPerPage={itemsPerPage}
-      items={onDeck.map((trackId) => ({ trackId }))}
       hideWhenEmpty
-      actionsInPopover
+      itemKey="on-deck"
+      items={onDeck.map((trackId) => ({ trackId }))}
+      itemsPerPage={itemsPerPage}
       listClassName="space-y-2 sm:space-y-3 lg:space-y-4"
-      renderActions={(trackId, { isCurrent }) => (
-        <>
-          {!isCurrent && (
-            <PlaylistActionItem
-              icon={faPlay}
-              label="Play now"
-              onClick={() => playId(trackId)}
-              disabled={isCurrent}
-            />
-          )}
-
-          {!isCurrent && (
-            <PlaylistActionItem
-              icon={faForwardStep}
-              label="Play next"
-              onClick={() => queueNext(trackId)}
-              disabled={queue[0] === trackId}
-            />
-          )}
-
-          {!isCurrent && (
-            <PlaylistActionItem
-              icon={faPlus}
-              label="Enqueue"
-              onClick={() => enqueue(trackId)}
-              disabled={queue.includes(trackId)}
-            />
-          )}
-        </>
-      )}
+      renderMenuItems={(trackId, { isCurrent }): PopoverMenuItem[] =>
+        isCurrent
+          ? []
+          : [
+              {
+                icon: faPlay,
+                id: 'play-now',
+                label: 'Play now',
+                onSelect: () => playId(trackId),
+                type: 'action',
+              },
+              {
+                disabled: queue[0] === trackId,
+                icon: faForwardStep,
+                id: 'play-next',
+                label: 'Play next',
+                onSelect: () => queueNext(trackId),
+                type: 'action',
+              },
+              {
+                disabled: queue.includes(trackId),
+                icon: faPlus,
+                id: 'enqueue',
+                label: 'Enqueue',
+                onSelect: () => enqueue(trackId),
+                type: 'action',
+              },
+            ]
+      }
+      title="On deck"
     />
   );
 }

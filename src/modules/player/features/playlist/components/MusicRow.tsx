@@ -1,6 +1,14 @@
 'use client';
 
-import { AppLink, Card, CardAction, CardContent, TitleArtist } from '@/components';
+import {
+  AppLink,
+  Card,
+  CardAction,
+  CardContent,
+  PopoverMenu,
+  TitleArtist,
+  type PopoverMenuItem,
+} from '@/components';
 import { IconButton } from '@/components/buttons/IconButton';
 import { GenreList, type MusicGenre } from '@/components/music/GenreList';
 import { MusicMetadata } from '@/components/music/MusicMetadata';
@@ -9,48 +17,42 @@ import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import { faEllipsisVertical } from '@fortawesome/free-solid-svg-icons';
 import Image from 'next/image';
-import { Popover } from 'radix-ui';
 import type React from 'react';
-import { useMemo, useState } from 'react';
 import type { PlayerTrackId } from '../../../context/types';
 
 // ----------------------------------------------------------------------
 
 export type PlaylistMusicItem = {
+  artist?: string | null;
+  bpm?: number | null;
+  date?: Date | null;
+  genres?: MusicGenre[] | null;
+  mixType?: MixType | null;
   slug: string;
   title: string;
-  artist?: string | null;
   type?: string;
-  mixType?: MixType | null;
-  date?: Date | null;
-  bpm?: number | null;
-  genres?: MusicGenre[] | null;
 };
 
 export function MusicRow({
-  trackId,
+  actions,
+  beforeActions,
   item,
   left,
-  actions,
-  actionsPopover,
-  beforeActions,
+  menuItems,
+  trackId,
 }: {
-  trackId: PlayerTrackId;
+  actions?: React.ReactNode;
+  beforeActions?: React.ReactNode;
   item: PlaylistMusicItem | null;
   left?: React.ReactNode;
-  actions?: React.ReactNode;
-  actionsPopover?: React.ReactNode;
-  beforeActions?: React.ReactNode;
+  menuItems?: PopoverMenuItem[];
+  trackId: PlayerTrackId;
 }) {
   const slug = item?.slug ?? trackId;
   const href = ROUTES.music(slug).root;
   const title = item?.title ?? slug;
   const artist = item?.artist ?? undefined;
-
-  const [actionsOpen, setActionsOpen] = useState(false);
-  const hasPopoverActions = actionsPopover !== undefined;
-
-  const popoverContent = useMemo(() => actionsPopover ?? actions, [actionsPopover, actions]);
+  const hasMenuItems = Boolean(menuItems?.length);
 
   return (
     <Card className="bg-card/80">
@@ -60,26 +62,26 @@ export function MusicRow({
           {left ? left : null}
 
           {/* Artwork */}
-          <AppLink href={href} className="shrink-0">
+          <AppLink className="shrink-0" href={href}>
             <Image
-              src={ROUTES.music(slug).art('cover')}
               alt=""
               aria-hidden="true"
-              unoptimized
-              width={104}
+              className="size-10 md:size-13 rounded-md object-cover border border-border/50"
               height={104}
               sizes="40px, (min-width: 768px) 52px"
-              className="size-10 md:size-13 rounded-md object-cover border border-border/50"
+              src={ROUTES.music(slug).art('cover')}
+              unoptimized
+              width={104}
             />
           </AppLink>
 
           {/* Info */}
           <div className="min-w-0 flex-1">
-            <AppLink href={href} className="inline-flex max-w-full min-w-0 hover:underline">
+            <AppLink className="inline-flex max-w-full min-w-0 hover:underline" href={href}>
               <TitleArtist
-                title={title}
                 artist={artist}
                 className="truncate text-sm md:text-base"
+                title={title}
               />
             </AppLink>
             <div className="min-w-0 text-muted-foreground truncate text-xs md:text-sm">
@@ -88,43 +90,25 @@ export function MusicRow({
           </div>
 
           {/* Actions */}
-          {(beforeActions || actions) && (
+          {(beforeActions || actions || hasMenuItems) && (
             <CardAction className={cn('ml-auto flex items-center gap-1 self-center shrink-0')}>
               {beforeActions}
-              {hasPopoverActions ? (
-                <Popover.Root open={actionsOpen} onOpenChange={setActionsOpen}>
-                  <Popover.Trigger asChild>
+              {hasMenuItems ? (
+                <PopoverMenu
+                  align="start"
+                  items={menuItems ?? []}
+                  label={`Options for ${title}`}
+                  side="left"
+                  trigger={
                     <IconButton
+                      aria-label={`More options for ${title}`}
                       icon={faEllipsisVertical}
                       label="Options"
                       type="button"
                       variant="ghost"
-                      aria-haspopup="menu"
-                      aria-expanded={actionsOpen}
                     />
-                  </Popover.Trigger>
-                  <Popover.Portal>
-                    <Popover.Content
-                      side="left"
-                      align="start"
-                      sideOffset={8}
-                      aria-label="Options"
-                      className={cn(
-                        'z-50 rounded-lg border bg-background/80 p-1 text-popover-foreground shadow-md',
-                        'supports-[backdrop-filter]:backdrop-blur-md'
-                      )}
-                      onClickCapture={(e) => {
-                        const target = e.target as HTMLElement | null;
-                        if (!target) return;
-                        if (!target.closest('button,a,[role=menuitem]')) return;
-                        // Defer closing so the action's click handler can run before unmount.
-                        window.setTimeout(() => setActionsOpen(false), 0);
-                      }}
-                    >
-                      <div className="flex flex-col">{popoverContent}</div>
-                    </Popover.Content>
-                  </Popover.Portal>
-                </Popover.Root>
+                  }
+                />
               ) : (
                 actions
               )}
@@ -143,10 +127,10 @@ function MetaData({ item }: { item: PlaylistMusicItem | null }) {
   return (
     <>
       <MusicMetadata
-        date={item.date}
-        type={item.type ?? 'music'}
-        mixType={item.mixType}
         bpm={item.bpm}
+        date={item.date}
+        mixType={item.mixType}
+        type={item.type ?? 'music'}
       />
       {genres.length > 0 && <GenreList genres={genres} />}
     </>

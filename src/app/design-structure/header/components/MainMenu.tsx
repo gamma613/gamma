@@ -1,0 +1,159 @@
+'use client';
+
+import { PopoverMenu, usePageCollapse, type PopoverMenuItem } from '@/components';
+import { IconButton } from '@/components/buttons/IconButton';
+import { trackEvent } from '@/lib/analytics';
+import { ROUTES } from '@/lib/routes';
+import { signOut, useAuthModal, useSession } from '@/modules/auth';
+import {
+  faBars,
+  faCompress,
+  faExpand,
+  faHeart,
+  faListUl,
+  faMusic,
+  faRightFromBracket,
+  faRightToBracket,
+} from '@fortawesome/free-solid-svg-icons';
+import { useState } from 'react';
+
+// ----------------------------------------------------------------------
+
+export function MainMenu() {
+  const { collapsed, setCollapsed, toggleCollapsed } = usePageCollapse();
+  const { data: session, isPending } = useSession();
+  const { openAuthModal } = useAuthModal();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+    try {
+      trackEvent('navigation_menu_item_click', { item_name: 'logout' });
+      await signOut();
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
+
+  const items: PopoverMenuItem[] = [
+    // Music
+    {
+      href: ROUTES.music().root,
+      icon: faMusic,
+      id: 'music',
+      label: 'Music',
+      onNavigate: () => {
+        trackEvent('navigation_menu_item_click', { item_name: 'music' });
+        setCollapsed(false);
+      },
+      type: 'link',
+    },
+
+    // Playlist
+    {
+      href: '/playlist',
+      icon: faListUl,
+      id: 'playlist',
+      label: 'Playlist',
+      onNavigate: () => {
+        trackEvent('navigation_menu_item_click', { item_name: 'playlist' });
+        setCollapsed(false);
+      },
+      type: 'link',
+    },
+
+    // Favourites
+    {
+      href: '/favourites',
+      icon: faHeart,
+      id: 'favourites',
+      label: 'Favourites',
+      onNavigate: () => {
+        trackEvent('navigation_menu_item_click', { item_name: 'favourites' });
+        setCollapsed(false);
+      },
+      type: 'link',
+    },
+  ];
+
+  // Separator
+  // items.push({ id: 'page-actions-divider', type: 'separator' });
+
+  // Collapse / expand page
+  items.push({
+    icon: collapsed ? faExpand : faCompress,
+    id: 'page-collapse',
+    label: collapsed ? 'Expand page' : 'Collapse page',
+    onSelect: () => {
+      trackEvent('navigation_menu_item_click', {
+        item_name: collapsed ? 'expand_page' : 'collapse_page',
+      });
+      toggleCollapsed();
+    },
+    type: 'action',
+  });
+
+  // Separator
+  // items.push({ id: 'page-actions-divider', type: 'separator' });
+
+  // Login / Logout
+  if (isPending) {
+    // Cannot determine logged in status yet
+    items.push({
+      content: (
+        <div aria-hidden="true" className="mx-3 my-1.5 h-5 w-20 animate-pulse rounded bg-muted" />
+      ),
+      id: 'auth-loading',
+      type: 'custom',
+    });
+  } else if (session?.user) {
+    // Log out
+    items.push({
+      disabled: isSigningOut,
+      icon: faRightFromBracket,
+      id: 'logout',
+      label: isSigningOut ? 'Logging out …' : 'Log out',
+      onSelect: handleSignOut,
+      type: 'action',
+    });
+  } else {
+    // Log In
+    items.push({
+      icon: faRightToBracket,
+      id: 'login',
+      label: 'Log in',
+      onSelect: () => {
+        trackEvent('navigation_menu_item_click', { item_name: 'login' });
+        openAuthModal('signin');
+      },
+      type: 'action',
+    });
+  }
+
+  return (
+    <PopoverMenu
+      align="start"
+      className="w-max max-w-[320px]"
+      contentWrapper={(content) => <nav aria-label="Primary navigation">{content}</nav>}
+      itemClassName="h-9 px-4 py-2 text-md"
+      items={items}
+      label="Main navigation menu"
+      side="top"
+      sideOffset={8}
+      trigger={
+        <IconButton
+          className="h-11 w-11"
+          icon={faBars}
+          iconClassName="size-5"
+          label="Navigate"
+          onClick={(event) => {
+            const isOpen = event.currentTarget.getAttribute('aria-expanded') === 'true';
+            trackEvent('navigation_menu_click', { action: isOpen ? 'close' : 'open' });
+          }}
+          type="button"
+          variant="ghost"
+        />
+      }
+    />
+  );
+}

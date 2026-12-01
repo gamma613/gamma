@@ -1,6 +1,6 @@
 'use client';
 
-import { H2 } from '@/components';
+import { H2, type PopoverMenuItem } from '@/components';
 import { getMusicBySlug } from '@/lib/music/allMusicIndex';
 import type { PlayerTrackId } from '../../../context/types';
 import { usePlayerMain } from '../../../context/usePlayerMain';
@@ -28,8 +28,8 @@ export function PlaylistSection<TMeta = undefined>({
   items,
   itemsPerPage = 10,
   listClassName = 'space-y-2',
-  actionsInPopover,
   renderActions,
+  renderMenuItems,
   renderBeforeActions,
   renderAfterItem,
   renderBeforeItem,
@@ -44,12 +44,14 @@ export function PlaylistSection<TMeta = undefined>({
   items: PlaylistSectionItem<TMeta>[];
   itemsPerPage?: number;
   listClassName?: string;
-  /** When true, actions render inside an ellipsis popover. */
-  actionsInPopover?: boolean;
   renderActions?: (
     trackId: PlayerTrackId,
     ctx: PlaylistSectionRenderContext<TMeta>
   ) => React.ReactNode;
+  renderMenuItems?: (
+    trackId: PlayerTrackId,
+    ctx: PlaylistSectionRenderContext<TMeta>
+  ) => PopoverMenuItem[];
   renderBeforeActions?: (
     trackId: PlayerTrackId,
     ctx: PlaylistSectionRenderContext<TMeta>
@@ -94,8 +96,8 @@ export function PlaylistSection<TMeta = undefined>({
       items={items}
       itemsPerPage={itemsPerPage}
       listClassName={listClassName}
-      actionsInPopover={actionsInPopover}
       renderActions={renderActions}
+      renderMenuItems={renderMenuItems}
       renderBeforeActions={renderBeforeActions}
       renderAfterItem={renderAfterItem}
       renderBeforeItem={renderBeforeItem}
@@ -114,8 +116,8 @@ function PlaylistSectionReady<TMeta = undefined>({
   items,
   itemsPerPage,
   listClassName,
-  actionsInPopover,
   renderActions,
+  renderMenuItems,
   renderBeforeActions,
   renderAfterItem,
   renderBeforeItem,
@@ -130,11 +132,14 @@ function PlaylistSectionReady<TMeta = undefined>({
   items: PlaylistSectionItem<TMeta>[];
   itemsPerPage: number;
   listClassName: string;
-  actionsInPopover?: boolean;
   renderActions?: (
     trackId: PlayerTrackId,
     ctx: PlaylistSectionRenderContext<TMeta>
   ) => React.ReactNode;
+  renderMenuItems?: (
+    trackId: PlayerTrackId,
+    ctx: PlaylistSectionRenderContext<TMeta>
+  ) => PopoverMenuItem[];
   renderBeforeActions?: (
     trackId: PlayerTrackId,
     ctx: PlaylistSectionRenderContext<TMeta>
@@ -227,9 +232,7 @@ function PlaylistSectionReady<TMeta = undefined>({
                     left={renderLeft?.(trackId, ctx)}
                     beforeActions={renderBeforeActions?.(trackId, ctx)}
                     actions={renderActions?.(trackId, ctx)}
-                    actionsPopover={
-                      actionsInPopover && renderActions ? renderActions(trackId, ctx) : undefined
-                    }
+                    menuItems={renderMenuItems?.(trackId, ctx)}
                   />
                   {renderAfterItem?.(trackId, ctx)}
                 </>
