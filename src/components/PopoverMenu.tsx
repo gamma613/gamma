@@ -186,7 +186,7 @@ export function PopoverMenu({
             // Separator: visually divide related menu items.
             return (
               <li key={item.id}>
-                <div className="my-1 h-px w-full bg-border" role="separator" />
+                <div className="h-px w-full bg-border" role="separator" />
               </li>
             );
           }
