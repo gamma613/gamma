@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useState, type SubmitEvent } from 'react';
 import { signIn, signUp } from '../auth-client';
@@ -73,7 +74,7 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
         >
           <div className="mb-4 flex items-center justify-between">
             <Dialog.Title className="text-lg font-semibold">
-              {mode === 'signin' ? 'Log in to Gamma' : 'Create an account'}
+              {mode === 'signin' ? 'Returning user' : 'Create an account'}
             </Dialog.Title>
             <Dialog.Close
               aria-label="Close authentication modal"
@@ -177,13 +178,14 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
               </p>
             )}
 
-            <button
+            <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-lg bg-zinc-100 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+              size="lg"
+              className="w-full font-semibold"
             >
               {isSubmitting ? 'Please wait…' : mode === 'signin' ? 'Log in' : 'Create account'}
-            </button>
+            </Button>
           </form>
         </Dialog.Content>
       </Dialog.Portal>
