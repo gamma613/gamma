@@ -9,14 +9,17 @@ import {
   TitleArtist,
   type PopoverMenuItem,
 } from '@/components';
+import { FavoriteButton } from '@/components/buttons/FavoriteButton';
 import { IconButton } from '@/components/buttons/IconButton';
 import { GenreList, type MusicGenre } from '@/components/music/GenreList';
 import { MusicMetadata } from '@/components/music/MusicMetadata';
 import type { MixType } from '@/components/music/MusicTypeLabel';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
+import { useTrackFavourite } from '@/modules/favourites';
 import { faEllipsisVertical } from '@fortawesome/free-solid-svg-icons';
 import Image from 'next/image';
+import { useState } from 'react';
 import type React from 'react';
 import type { PlayerTrackId } from '../../../context/types';
 
@@ -53,6 +56,31 @@ export function MusicRow({
   const title = item?.title ?? slug;
   const artist = item?.artist ?? undefined;
   const hasMenuItems = Boolean(menuItems?.length);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const favourite = useTrackFavourite(slug, {
+    enabled: menuOpen && hasMenuItems,
+  });
+  const items: PopoverMenuItem[] = hasMenuItems
+    ? [
+        ...(menuItems ?? []),
+        {
+          content: (
+            <FavoriteButton
+              key={slug}
+              className="h-auto w-full justify-start rounded-none px-3 py-2 text-left text-md font-medium hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
+              isFavourite={favourite.isFavourite}
+              isBusy={favourite.isRefreshing || favourite.isPending}
+              isLoading={favourite.isLoading}
+              onToggle={favourite.toggle}
+              showLabel
+              size="sm"
+            />
+          ),
+          id: 'favourite',
+          type: 'custom',
+        },
+      ]
+    : [];
 
   return (
     <Card className="bg-card/80">
@@ -96,8 +124,9 @@ export function MusicRow({
               {hasMenuItems ? (
                 <PopoverMenu
                   align="start"
-                  items={menuItems ?? []}
+                  items={items}
                   label={`Options for ${title}`}
+                  onOpenChange={setMenuOpen}
                   side="left"
                   trigger={
                     <IconButton

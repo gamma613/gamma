@@ -42,13 +42,6 @@ export function MusicPageActions({
     favouriteCountLabel = formatFavouriteCount(favouriteCount.count);
   }
 
-  const handleFavouriteToggle = async () => {
-    const wasFavourite = favourite.isFavourite;
-    if (await favourite.toggle()) {
-      favouriteCount.adjustCount(wasFavourite ? -1 : 1);
-    }
-  };
-
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}`);
@@ -68,10 +61,10 @@ export function MusicPageActions({
           <FavoriteButton
             className="h-10 min-w-10 rounded-full px-3"
             isFavourite={favourite.isFavourite}
+            isBusy={favourite.isRefreshing || favourite.isPending}
             isLoading={favourite.isLoading}
             label={favouriteCount.count === 0 ? undefined : favouriteCountLabel}
-            onToggle={handleFavouriteToggle}
-            pending={favourite.isPending}
+            onToggle={favourite.toggle}
             variant="outline"
           />
         </TooltipTrigger>

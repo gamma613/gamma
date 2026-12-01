@@ -43,12 +43,6 @@ export function HeaderPlayer() {
   const trackLinkCallback = () => setCollapsed(false);
   const favouriteCountTooltip =
     favouriteCount.count === null ? '...' : formatFavouriteCount(favouriteCount.count);
-  const handleFavouriteToggle = async () => {
-    const wasFavourite = favourite.isFavourite;
-    if (await favourite.toggle()) {
-      favouriteCount.adjustCount(wasFavourite ? -1 : 1);
-    }
-  };
 
   const trackTitleMarquee = (
     <PingPong
@@ -133,9 +127,9 @@ export function HeaderPlayer() {
               className="hidden min-[371px]:inline-flex h-11 shrink-0 whitespace-nowrap"
               iconSize="lg"
               isFavourite={favourite.isFavourite}
+              isBusy={favourite.isRefreshing || favourite.isPending}
               isLoading={favourite.isLoading}
-              onToggle={handleFavouriteToggle}
-              pending={favourite.isPending}
+              onToggle={favourite.toggle}
             />
           </TooltipTrigger>
           <TooltipContent side="top">

@@ -6,15 +6,25 @@ import { faHeart } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { forwardRef, useEffect, useRef, useState } from 'react';
 
+/** Props for the shared favourite toggle button. */
 type FavoriteButtonProps = Omit<ButtonProps, 'asChild' | 'onClick' | 'size'> & {
+  /** Icon dimensions, independent of the button size. */
   iconSize?: 'sm' | 'md' | 'lg';
+  /** Whether the current track is favourited. */
   isFavourite: boolean;
+  /** Whether a favourite update or background refresh is in progress. */
+  isBusy?: boolean;
+  /** Whether the favourite state is loading. */
   isLoading?: boolean;
+  /** Optional trailing text, such as a formatted favourite count. */
   label?: string;
+  /** Toggles the current track's favourite state. */
   onToggle: () => void;
-  pending?: boolean;
+  /** Shows the Favourite or Unfavourite text when no custom label is supplied. */
   showLabel?: boolean;
+  /** Button dimensions; defaults to medium. */
   size?: 'sm' | 'md' | 'lg';
+  /** Button visual style; defaults to ghost. */
   variant?: ButtonProps['variant'];
 };
 
@@ -37,10 +47,10 @@ export const FavoriteButton = forwardRef<HTMLButtonElement, FavoriteButtonProps>
       disabled = false,
       iconSize,
       isFavourite,
+      isBusy = false,
       isLoading = false,
       label,
       onToggle,
-      pending = false,
       showLabel = false,
       size = 'md',
       variant = 'ghost',
@@ -63,7 +73,12 @@ export const FavoriteButton = forwardRef<HTMLButtonElement, FavoriteButtonProps>
       return () => window.clearTimeout(timeout);
     }, [animation]);
 
-    const actionLabel = isFavourite ? 'Remove from favourites' : 'Add to favourites';
+    let actionLabel = '...';
+    if (!isLoading) {
+      actionLabel = isFavourite ? 'Remove from favourites' : 'Add to favourites';
+    }
+    let visibleLabel = isFavourite ? 'Unfavourite' : 'Favourite';
+    if (isLoading) visibleLabel = '...';
 
     return (
       <Button
@@ -71,9 +86,9 @@ export const FavoriteButton = forwardRef<HTMLButtonElement, FavoriteButtonProps>
         ref={ref}
         aria-label={actionLabel}
         aria-pressed={isFavourite}
-        aria-busy={isLoading || pending}
+        aria-busy={isLoading || isBusy}
         className={cn('gap-2', className)}
-        disabled={disabled || isLoading || pending}
+        disabled={disabled || isLoading || isBusy}
         onClick={onToggle}
         size={buttonSizeBySize[size]}
         variant={variant}
@@ -127,9 +142,9 @@ export const FavoriteButton = forwardRef<HTMLButtonElement, FavoriteButtonProps>
           )}
         </span>
         {label !== undefined ? (
-          <span className="tabular-nums">{label}</span>
+          <span className="tabular-nums">{isLoading ? '...' : label}</span>
         ) : (
-          showLabel && <span>{isFavourite ? 'Unfavourite' : 'Favourite'}</span>
+          showLabel && <span>{visibleLabel}</span>
         )}
       </Button>
     );
