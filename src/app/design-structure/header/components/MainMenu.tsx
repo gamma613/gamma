@@ -101,7 +101,7 @@ export function MainMenu() {
     // Cannot determine logged in status yet
     items.push({
       content: (
-        <div aria-hidden="true" className="mx-3 my-1.5 h-5 w-20 animate-pulse rounded bg-muted" />
+        <div aria-hidden="true" className="mx-3 my-1.5 h-5 animate-pulse rounded bg-muted" />
       ),
       id: 'auth-loading',
       type: 'custom',
