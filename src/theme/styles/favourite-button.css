@@ -1,0 +1,138 @@
+.favorite-heart__icon {
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 55%));
+  transition: color 180ms ease;
+}
+
+.dark .favorite-heart__icon {
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 65%));
+}
+
+.favorite-heart__icon--pop {
+  animation: favorite-heart-pop 680ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.favorite-heart__icon--breaking {
+  animation: favorite-heart-breaking 680ms ease-in both;
+}
+
+.favorite-heart__crack {
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 45%));
+  stroke-dasharray: 330;
+  stroke-dashoffset: 330;
+  animation: favorite-heart-crack 500ms ease-out 60ms both;
+}
+
+.favorite-heart__shard {
+  position: absolute;
+  z-index: 1;
+  width: 0.3em;
+  height: 0.34em;
+  background: #f43f5e;
+  opacity: 0;
+}
+
+.favorite-heart__shard--one {
+  top: 12%;
+  right: 3%;
+  clip-path: polygon(0 0, 100% 20%, 35% 100%);
+  animation: favorite-heart-shard-one 500ms ease-out 80ms both;
+}
+
+.favorite-heart__shard--two {
+  bottom: 8%;
+  left: 7%;
+  clip-path: polygon(0 20%, 100% 0, 65% 100%);
+  animation: favorite-heart-shard-two 500ms ease-out 80ms both;
+}
+
+@keyframes favorite-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  22% {
+    transform: scale(1.48) rotate(-12deg);
+  }
+  40% {
+    transform: scale(0.88) rotate(9deg);
+  }
+  58% {
+    transform: scale(1.2) rotate(-5deg);
+  }
+  76% {
+    transform: scale(0.96) rotate(2deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes favorite-heart-breaking {
+  0% {
+    transform: translateX(0) rotate(0) scale(1);
+  }
+  16% {
+    transform: translateX(-3px) rotate(-8deg) scale(1.08);
+  }
+  32% {
+    transform: translateX(3px) rotate(8deg) scale(0.98);
+  }
+  52% {
+    transform: translateX(-2px) rotate(-5deg) scale(0.94);
+  }
+  100% {
+    transform: translateX(0) rotate(0) scale(1);
+  }
+}
+
+@keyframes favorite-heart-crack {
+  0%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 330;
+  }
+  18%,
+  72% {
+    opacity: 1;
+  }
+  45% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes favorite-heart-shard-one {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(5px, -6px) rotate(45deg);
+  }
+}
+
+@keyframes favorite-heart-shard-two {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-5px, 6px) rotate(-40deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .favorite-heart__icon--pop,
+  .favorite-heart__icon--breaking,
+  .favorite-heart__crack,
+  .favorite-heart__shard {
+    animation-duration: 1ms;
+  }
+}
