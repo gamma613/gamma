@@ -27,6 +27,16 @@ export function HeaderPlayer() {
   const trackLinkAriaLabel = `Open page for ${track.title}`;
   const trackLinkCallback = () => setCollapsed(false);
 
+  const trackTitleMarquee = (
+    <PingPong
+      speed={30}
+      pause={1000}
+      className="text-foreground text-xs/4 xs:text-sm/4 sm:text-md/4"
+    >
+      <TrackTitleArtist />
+    </PingPong>
+  );
+
   return (
     <div aria-label="Now playing" role="Region">
       {/* Embed the player (hidden) */}
@@ -77,22 +87,10 @@ export function HeaderPlayer() {
                 className="block min-w-0 hover:underline"
                 aria-label={trackLinkAriaLabel}
               >
-                <PingPong
-                  speed={30}
-                  pause={1000}
-                  className="text-foreground text-xs/4 xs:text-sm/4 sm:text-md/4"
-                >
-                  <TrackTitleArtist />
-                </PingPong>
+                {trackTitleMarquee}
               </AppLink>
             ) : (
-              <PingPong
-                speed={30}
-                pause={1000}
-                className="text-foreground text-xs/4 xs:text-sm/4 sm:text-md/4"
-              >
-                <TrackTitleArtist />
-              </PingPong>
+              <>{trackTitleMarquee}</>
             )}
           </div>
 
