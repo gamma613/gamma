@@ -60,6 +60,7 @@ export function MusicPageActions({
         <TooltipTrigger asChild>
           <FavoriteButton
             className="h-10 min-w-10 rounded-full px-3"
+            actionLabel={favourite.actionLabel}
             isFavourite={favourite.isFavourite}
             isBusy={favourite.isRefreshing || favourite.isPending}
             isLoading={favourite.isLoading}
@@ -68,9 +69,7 @@ export function MusicPageActions({
             variant="outline"
           />
         </TooltipTrigger>
-        <TooltipContent side="top">
-          {favourite.isFavourite ? 'Remove from favourites' : 'Add to favourites'}
-        </TooltipContent>
+        <TooltipContent side="top">{favourite.actionLabel}</TooltipContent>
       </Tooltip>
       {ALLOW_DOWNLOAD && (
         <Tooltip>

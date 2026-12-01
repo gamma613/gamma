@@ -16,6 +16,8 @@ type FavoriteButtonProps = Omit<ButtonProps, 'asChild' | 'onClick' | 'size'> & {
   isBusy?: boolean;
   /** Whether the favourite state is loading. */
   isLoading?: boolean;
+  /** Standardized button label from the favourite hook. */
+  actionLabel: string;
   /** Optional trailing text, such as a formatted favourite count. */
   label?: string;
   /** Toggles the current track's favourite state. */
@@ -45,6 +47,7 @@ export const FavoriteButton = forwardRef<HTMLButtonElement, FavoriteButtonProps>
     {
       className,
       disabled = false,
+      actionLabel,
       iconSize,
       isFavourite,
       isBusy = false,
@@ -72,13 +75,6 @@ export const FavoriteButton = forwardRef<HTMLButtonElement, FavoriteButtonProps>
       const timeout = window.setTimeout(() => setAnimation(null), 700);
       return () => window.clearTimeout(timeout);
     }, [animation]);
-
-    let actionLabel = '...';
-    if (!isLoading) {
-      actionLabel = isFavourite ? 'Remove from favourites' : 'Add to favourites';
-    }
-    let visibleLabel = isFavourite ? 'Unfavourite' : 'Favourite';
-    if (isLoading) visibleLabel = '...';
 
     return (
       <Button
@@ -137,7 +133,7 @@ export const FavoriteButton = forwardRef<HTMLButtonElement, FavoriteButtonProps>
         {label !== undefined ? (
           <span className="tabular-nums">{isLoading ? '...' : label}</span>
         ) : (
-          showLabel && <span>{visibleLabel}</span>
+          showLabel && <span>{actionLabel}</span>
         )}
       </Button>
     );

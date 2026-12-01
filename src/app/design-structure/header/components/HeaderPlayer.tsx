@@ -10,11 +10,7 @@ import {
 } from '@/components';
 import { FavoriteButton } from '@/components/buttons/FavoriteButton';
 import { ROUTES } from '@/lib/routes';
-import {
-  formatFavouriteCount,
-  useTrackFavourite,
-  useTrackFavouriteCount,
-} from '@/modules/favourites';
+import { useTrackFavourite } from '@/modules/favourites';
 import {
   NextButton,
   Player,
@@ -35,15 +31,11 @@ export function HeaderPlayer() {
   const { track } = usePlayerMain();
   const { setCollapsed } = usePageCollapse();
   const favourite = useTrackFavourite(track?.slug ?? null);
-  const favouriteCount = useTrackFavouriteCount(track?.slug ?? null);
 
   if (!track) return null;
   const trackHref = ROUTES.music(track.slug).root;
   const trackLinkAriaLabel = `Open page for ${track.title}`;
   const trackLinkCallback = () => setCollapsed(false);
-  const favouriteCountTooltip =
-    favouriteCount.count === null ? '...' : formatFavouriteCount(favouriteCount.count);
-
   const trackTitleMarquee = (
     <PingPong
       speed={30}
@@ -126,15 +118,14 @@ export function HeaderPlayer() {
               key={track.slug}
               className="hidden min-[371px]:inline-flex h-11 shrink-0 whitespace-nowrap"
               iconSize="lg"
+              actionLabel={favourite.actionLabel}
               isFavourite={favourite.isFavourite}
               isBusy={favourite.isRefreshing || favourite.isPending}
               isLoading={favourite.isLoading}
               onToggle={favourite.toggle}
             />
           </TooltipTrigger>
-          <TooltipContent side="top">
-            {favouriteCount.error ? 'Favourites unavailable' : favouriteCountTooltip}
-          </TooltipContent>
+          <TooltipContent side="top">{favourite.actionLabel}</TooltipContent>
         </Tooltip>
 
         {/* Seek bar - sits overtop of the header */}

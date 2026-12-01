@@ -126,6 +126,7 @@ export function MainMenu() {
               key={currentSlug ?? 'no-track'}
               className="h-auto w-full justify-start rounded-none px-3 py-2 text-left text-md font-medium hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
               disabled={controlsDisabled}
+              actionLabel={favourite.actionLabel}
               isFavourite={favourite.isFavourite}
               isBusy={favourite.isRefreshing || favourite.isPending}
               isLoading={favourite.isLoading}

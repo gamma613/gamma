@@ -29,15 +29,21 @@ export function useTrackFavourite(
       return toggleFavourite(userId, mediaSlug);
     }, [mediaSlug, toggleFavourite, userId])
   );
+  const isFavourite = state?.isFavourite ?? false;
+  const isLoading =
+    Boolean(mediaSlug) &&
+    (isSessionPending ||
+      Boolean(userId && enabled && (!initialDataLoaded || !state || state.isLoading)));
+  let actionLabel = 'Favourite';
+  if (isLoading) actionLabel = '...';
+  else if (isFavourite) actionLabel = 'Unfavourite';
 
   return {
+    actionLabel,
     error: state?.error ?? null,
-    isFavourite: state?.isFavourite ?? false,
+    isFavourite,
     isRefreshing: state?.isRefreshing ?? false,
-    isLoading:
-      Boolean(mediaSlug) &&
-      (isSessionPending ||
-        Boolean(userId && enabled && (!initialDataLoaded || !state || state.isLoading))),
+    isLoading,
     isPending: state?.isPending ?? false,
     toggle,
   };
