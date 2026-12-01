@@ -204,7 +204,7 @@ export function PopoverMenu({
           return (
             <li key={item.id}>
               <button
-                className={itemClassName}
+                className={cn('cursor-pointer', itemClassName)}
                 disabled={item.disabled}
                 onClick={async () => {
                   await item.onSelect();
