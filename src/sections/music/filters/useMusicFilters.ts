@@ -1,10 +1,12 @@
 'use client';
 
 import type { Music } from '@/lib/music/allMusicIndex';
+import { useSession } from '@/modules/auth';
 import { useFavouritesStore } from '@/modules/favourites/FavouritesProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 type GenreOptions = Map<string, Set<string>>;
+type FavouriteStatus = 'all' | 'favourited' | 'not-favourited';
 type PersistedMusicFilters = {
   /** Selected BPM slider bounds, validated before restoring from storage. */
   bpmRange?: unknown;
@@ -18,6 +20,8 @@ type PersistedMusicFilters = {
   favouritesRange?: unknown;
   /** Full favourite-count bounds when `favouritesRange` was saved. */
   favouritesDomain?: unknown;
+  /** Personal favourite status selection. */
+  favouriteStatus?: unknown;
   /** Selected release-year slider bounds, validated before restoring from storage. */
   yearRange?: unknown;
   /** Full release-year bounds when `yearRange` was saved; used to detect an unrestricted range. */
@@ -31,6 +35,10 @@ type PersistedMusicFilters = {
 };
 
 const STORAGE_KEY = 'gamma.music.filters.v1';
+
+function isFavouriteStatus(value: unknown): value is FavouriteStatus {
+  return value === 'all' || value === 'favourited' || value === 'not-favourited';
+}
 
 function parseRange(value: unknown): [number, number] | null {
   if (!Array.isArray(value) || value.length !== 2 || !value.every(Number.isFinite)) return null;
@@ -103,7 +111,9 @@ function getItemGenres(item: Music): Map<string, Set<string>> {
 }
 
 export function useMusicFilters(items: Music[]) {
-  const { counts, initialDataLoaded } = useFavouritesStore();
+  const { favourites, counts, initialDataLoaded } = useFavouritesStore();
+  const { data: session, isPending: isSessionPending } = useSession();
+  const userId = session?.user.id ?? null;
   const tags = useMemo(
     () => [...new Set(items.flatMap((item) => item.tags ?? []))].sort((a, b) => a.localeCompare(b)),
     [items]
@@ -144,6 +154,7 @@ export function useMusicFilters(items: Music[]) {
   const [bpmRange, setBpmRange] = useState<[number, number]>([...bpmDomain]);
   const [durationRange, setDurationRange] = useState<[number, number]>([...durationDomain]);
   const [favouritesRange, setFavouritesRange] = useState<[number, number]>([...favouritesDomain]);
+  const [favouriteStatus, setFavouriteStatus] = useState<FavouriteStatus>('all');
   const [yearRange, setYearRange] = useState<[number, number]>([...yearDomain]);
   const [selectedTags, setSelectedTags] = useState<Set<string>>(() => new Set());
   const [selectedTypes, setSelectedTypes] = useState<Set<string>>(() => new Set());
@@ -216,6 +227,9 @@ export function useMusicFilters(items: Music[]) {
         setFavouritesRange(
           restoreRange(persisted.favouritesRange, persisted.favouritesDomain, favouritesDomain)
         );
+        if (userId && isFavouriteStatus(persisted.favouriteStatus)) {
+          setFavouriteStatus(persisted.favouriteStatus);
+        }
         setYearRange(restoreRange(persisted.yearRange, persisted.yearDomain, yearDomain));
 
         if (Array.isArray(persisted.tags)) {
@@ -262,8 +276,13 @@ export function useMusicFilters(items: Music[]) {
     initialDataLoaded,
     tags,
     types,
+    userId,
     yearDomain,
   ]);
+
+  useEffect(() => {
+    if (!isSessionPending && !userId) setFavouriteStatus('all');
+  }, [isSessionPending, userId]);
 
   useEffect(() => {
     if (!didLoadPersisted) return;
@@ -278,6 +297,7 @@ export function useMusicFilters(items: Music[]) {
           durationDomain,
           favouritesRange,
           favouritesDomain,
+          favouriteStatus,
           yearRange,
           yearDomain,
           tags: [...selectedTags],
@@ -296,6 +316,7 @@ export function useMusicFilters(items: Music[]) {
     durationRange,
     favouritesDomain,
     favouritesRange,
+    favouriteStatus,
     selectedGenres,
     selectedTags,
     selectedTypes,
@@ -310,6 +331,7 @@ export function useMusicFilters(items: Music[]) {
     durationRange[1] !== durationDomain[1] ||
     favouritesRange[0] !== favouritesDomain[0] ||
     favouritesRange[1] !== favouritesDomain[1] ||
+    favouriteStatus !== 'all' ||
     yearRange[0] !== yearDomain[0] ||
     yearRange[1] !== yearDomain[1] ||
     selectedTags.size > 0 ||
@@ -346,6 +368,14 @@ export function useMusicFilters(items: Music[]) {
           return false;
         }
 
+        if (userId && favouriteStatus !== 'all') {
+          const favourite = favourites[JSON.stringify([userId, item.slug])];
+          if (favourite && favourite.error === null && favourite.loadedAt > 0) {
+            if (favouriteStatus === 'favourited' && !favourite.isFavourite) return false;
+            if (favouriteStatus === 'not-favourited' && favourite.isFavourite) return false;
+          }
+        }
+
         const year = item.date.getFullYear();
         if (
           (yearRange[0] !== yearDomain[0] || yearRange[1] !== yearDomain[1]) &&
@@ -380,8 +410,11 @@ export function useMusicFilters(items: Music[]) {
       durationRange,
       favouritesDomain,
       favouritesRange,
+      favouriteStatus,
       items,
       counts,
+      favourites,
+      userId,
       selectedGenres,
       selectedTags,
       selectedTypes,
@@ -417,6 +450,7 @@ export function useMusicFilters(items: Music[]) {
     setBpmRange([...bpmDomain]);
     setDurationRange([...durationDomain]);
     setFavouritesRange([...favouritesDomain]);
+    setFavouriteStatus('all');
     setYearRange([...yearDomain]);
     setSelectedTags(new Set());
     setSelectedTypes(new Set());
@@ -430,6 +464,9 @@ export function useMusicFilters(items: Music[]) {
     durationRange,
     favouritesDomain,
     favouritesRange,
+    favouriteStatus,
+    canFilterByFavouriteStatus: !isSessionPending && Boolean(userId),
+    showFavouriteStatusSignInHint: !isSessionPending && !userId,
     clearFilters,
     filteredItems,
     genreOptions,
@@ -440,6 +477,7 @@ export function useMusicFilters(items: Music[]) {
     setBpmRange,
     setDurationRange,
     setFavouritesRange,
+    setFavouriteStatus,
     setSelectedGenres,
     setSelectedTags,
     setSelectedTypes,

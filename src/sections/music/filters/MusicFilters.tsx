@@ -59,6 +59,9 @@ export function MusicFilters({
   durationRange,
   favouritesDomain,
   favouritesRange,
+  favouriteStatus,
+  canFilterByFavouriteStatus,
+  showFavouriteStatusSignInHint,
   genreOptions,
   isFiltered,
   selectedGenres,
@@ -67,6 +70,7 @@ export function MusicFilters({
   setBpmRange,
   setDurationRange,
   setFavouritesRange,
+  setFavouriteStatus,
   setSelectedGenres,
   setSelectedTags,
   setSelectedTypes,
@@ -132,6 +136,7 @@ export function MusicFilters({
         </div>
 
         <Accordion type="multiple" className="border-t border-border">
+          {/* Genre */}
           <AccordionItem value="genre">
             <AccordionTrigger>
               <FilterAccordionTriggerLabel label="Genre" count={selectedGenres.size} />
@@ -191,6 +196,7 @@ export function MusicFilters({
             </AccordionContent>
           </AccordionItem>
 
+          {/* BPM */}
           <AccordionItem value="bpm">
             <AccordionTrigger>
               <FilterAccordionTriggerLabel
@@ -217,6 +223,7 @@ export function MusicFilters({
             </AccordionContent>
           </AccordionItem>
 
+          {/* Type */}
           <AccordionItem value="type">
             <AccordionTrigger>
               <FilterAccordionTriggerLabel label="Type" count={selectedTypes.size} />
@@ -274,6 +281,7 @@ export function MusicFilters({
             </AccordionContent>
           </AccordionItem>
 
+          {/* Duration */}
           <AccordionItem value="duration">
             <AccordionTrigger>
               <FilterAccordionTriggerLabel
@@ -302,6 +310,7 @@ export function MusicFilters({
             </AccordionContent>
           </AccordionItem>
 
+          {/* Tags */}
           <AccordionItem value="tags">
             <AccordionTrigger>
               <FilterAccordionTriggerLabel label="Tags" count={selectedTags.size} />
@@ -326,19 +335,45 @@ export function MusicFilters({
             </AccordionContent>
           </AccordionItem>
 
+          {/* Favourites */}
           <AccordionItem value="favourites">
             <AccordionTrigger>
               <FilterAccordionTriggerLabel
                 label="Favourites"
                 active={
                   favouritesRange[0] !== favouritesDomain[0] ||
-                  favouritesRange[1] !== favouritesDomain[1]
+                  favouritesRange[1] !== favouritesDomain[1] ||
+                  favouriteStatus !== 'all'
                 }
               />
             </AccordionTrigger>
             <AccordionContent className="px-1">
               <fieldset>
-                <legend className="sr-only">Favourite count</legend>
+                <legend className="mb-2 text-sm font-medium">Status</legend>
+                <select
+                  aria-label="Favourite status"
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  disabled={!canFilterByFavouriteStatus}
+                  onChange={(event) => {
+                    const { value } = event.currentTarget;
+                    if (value === 'all' || value === 'favourited' || value === 'not-favourited') {
+                      setFavouriteStatus(value);
+                    }
+                  }}
+                  value={favouriteStatus}
+                >
+                  <option value="all">All</option>
+                  <option value="favourited">Favourited by me</option>
+                  <option value="not-favourited">Not favourited by me</option>
+                </select>
+                {showFavouriteStatusSignInHint ? (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Sign in to filter by your favourite status.
+                  </p>
+                ) : null}
+              </fieldset>
+              <fieldset className="mt-4">
+                <legend className="mb-2 text-sm font-medium">Popularity</legend>
                 <div className="mb-2 flex justify-between text-xs text-muted-foreground">
                   <span>{formatFavouriteCount(favouritesRange[0])}</span>
                   <span>{formatFavouriteCount(favouritesRange[1])}</span>
@@ -349,13 +384,14 @@ export function MusicFilters({
                   step={1}
                   value={favouritesRange}
                   onValueChange={(value) => setFavouritesRange([value[0], value[1]])}
-                  aria-label="Favourite count range"
+                  aria-label="Popularity range"
                   disabled={favouritesDomain[1] === 0}
                 />
               </fieldset>
             </AccordionContent>
           </AccordionItem>
 
+          {/* Date */}
           <AccordionItem value="date">
             <AccordionTrigger>
               <FilterAccordionTriggerLabel
