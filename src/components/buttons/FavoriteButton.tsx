@@ -107,13 +107,6 @@ export const FavoriteButton = forwardRef<HTMLButtonElement, FavoriteButtonProps>
             )}
             icon={faHeart}
           />
-          {isLoading && (
-            <span aria-hidden="true" className="favorite-heart__thought">
-              <i />
-              <i />
-              <i />
-            </span>
-          )}
           {animation === 'breaking' && (
             <>
               <svg
