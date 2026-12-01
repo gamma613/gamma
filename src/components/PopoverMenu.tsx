@@ -27,10 +27,10 @@ export type PopoverMenuLink = {
   type: 'link';
 };
 
-/** An accordion-only parent with navigational links as its children. */
+/** An accordion-only parent with links or actions as its children. */
 type PopoverMenuAccordion = {
-  /** Links revealed when this item is expanded. */
-  children: PopoverMenuLink[];
+  /** Items revealed when this item is expanded. */
+  children: (PopoverMenuAction | PopoverMenuLink)[];
   icon?: IconProp;
   /** Stable identifier unique among the menu's sibling items. */
   id: string;
@@ -38,8 +38,10 @@ type PopoverMenuAccordion = {
   type: 'accordion';
 };
 
-/** A button action that closes the popover after its handler runs. */
+/** A button action that optionally closes the popover after its handler runs. */
 type PopoverMenuAction = {
+  /** Whether to close the popover after selecting. Defaults to true. */
+  closeOnSelect?: boolean;
   /** Prevents selecting this action. */
   disabled?: boolean;
   icon?: IconProp;
@@ -154,7 +156,7 @@ export function PopoverMenu({
 
           if (item.type === 'accordion') {
             const isExpanded = expandedItem === item.id;
-            // Accordion: reveal a nested group of navigation links.
+            // Accordion: reveal a nested group of menu items.
             return (
               <li key={item.id}>
                 <AccordionItem value={item.id}>
@@ -163,20 +165,35 @@ export function PopoverMenu({
                     <span className="flex-1">{item.label}</span>
                   </AccordionTrigger>
                   <AccordionContent className="p-0" forceMount hidden={!isExpanded}>
-                    <ul aria-label={`${item.label} links`}>
+                    <ul aria-label={`${item.label} items`} className="pl-3">
                       {item.children.map((child) => (
                         <li key={child.id}>
-                          <AppLink
-                            className={cn(itemClassName, 'pl-8')}
-                            href={child.href}
-                            onNavigate={() => {
-                              child.onNavigate?.();
-                              setPopoverOpen(false);
-                            }}
-                          >
-                            <MenuItemIcon icon={child.icon} />
-                            {child.label}
-                          </AppLink>
+                          {child.type === 'link' ? (
+                            <AppLink
+                              className={itemClassName}
+                              href={child.href}
+                              onNavigate={() => {
+                                child.onNavigate?.();
+                                setPopoverOpen(false);
+                              }}
+                            >
+                              <MenuItemIcon icon={child.icon} />
+                              {child.label}
+                            </AppLink>
+                          ) : (
+                            <button
+                              className={cn('cursor-pointer', itemClassName)}
+                              disabled={child.disabled}
+                              onClick={async () => {
+                                await child.onSelect();
+                                if (child.closeOnSelect !== false) setPopoverOpen(false);
+                              }}
+                              type="button"
+                            >
+                              <MenuItemIcon icon={child.icon} />
+                              {child.label}
+                            </button>
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -208,7 +225,7 @@ export function PopoverMenu({
                 disabled={item.disabled}
                 onClick={async () => {
                   await item.onSelect();
-                  setPopoverOpen(false);
+                  if (item.closeOnSelect !== false) setPopoverOpen(false);
                 }}
                 type="button"
               >

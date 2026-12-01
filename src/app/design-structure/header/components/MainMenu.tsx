@@ -5,13 +5,20 @@ import { IconButton } from '@/components/buttons/IconButton';
 import { trackEvent } from '@/lib/analytics';
 import { ROUTES } from '@/lib/routes';
 import { signOut, useAuthModal, useSession } from '@/modules/auth';
+import { usePlayerMain } from '@/modules/player';
+import { usePlayerControlsReady } from '@/modules/player/context/usePlayerControlsReady';
 import {
+  faBackwardStep,
   faBars,
   faCompress,
   faExpand,
+  faForwardStep,
+  faHeadphones,
   faHeart,
   faListUl,
   faMusic,
+  faPause,
+  faPlay,
   faRightFromBracket,
   faRightToBracket,
 } from '@fortawesome/free-solid-svg-icons';
@@ -23,7 +30,13 @@ export function MainMenu() {
   const { collapsed, setCollapsed, toggleCollapsed } = usePageCollapse();
   const { data: session, isPending } = useSession();
   const { openAuthModal } = useAuthModal();
+  const { isReady } = usePlayerControlsReady();
+  const { history, playNext, playPrevious, playing, toggle, track } = usePlayerMain();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const currentSlug = track?.slug ?? null;
+  const hasPreviousTrack =
+    Boolean(currentSlug) && history.some((entry) => entry.trackId !== currentSlug);
+  const controlsDisabled = !isReady || !track;
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
@@ -60,6 +73,55 @@ export function MainMenu() {
         setCollapsed(false);
       },
       type: 'link',
+    },
+
+    // Current track
+    {
+      children: [
+        {
+          closeOnSelect: false,
+          disabled: controlsDisabled,
+          icon: playing ? faPause : faPlay,
+          id: 'current-track-play-pause',
+          label: playing ? 'Pause' : 'Play',
+          onSelect: () => {
+            if (controlsDisabled) return;
+            trackEvent('now_playing_control_click', { control: playing ? 'pause' : 'play' });
+            toggle();
+          },
+          type: 'action',
+        },
+        {
+          closeOnSelect: false,
+          disabled: controlsDisabled || !hasPreviousTrack,
+          icon: faBackwardStep,
+          id: 'current-track-previous',
+          label: 'Previous track',
+          onSelect: () => {
+            if (controlsDisabled || !hasPreviousTrack) return;
+            trackEvent('now_playing_control_click', { control: 'back' });
+            playPrevious();
+          },
+          type: 'action',
+        },
+        {
+          closeOnSelect: false,
+          disabled: controlsDisabled,
+          icon: faForwardStep,
+          id: 'current-track-next',
+          label: 'Next track',
+          onSelect: () => {
+            if (controlsDisabled) return;
+            trackEvent('now_playing_control_click', { control: 'forward' });
+            playNext();
+          },
+          type: 'action',
+        },
+      ],
+      icon: faHeadphones,
+      id: 'current-track',
+      label: 'Current track',
+      type: 'accordion',
     },
 
     // Favourites
