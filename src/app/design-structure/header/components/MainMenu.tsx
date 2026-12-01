@@ -13,6 +13,8 @@ import {
   faHeart,
   faListUl,
   faMusic,
+  faRightFromBracket,
+  faRightToBracket,
 } from '@fortawesome/free-solid-svg-icons';
 import { useState } from 'react';
 
@@ -81,6 +83,7 @@ export function MainMenu({ className }: { className?: string }) {
   } else if (session?.user) {
     items.push({
       disabled: isSigningOut,
+      icon: faRightFromBracket,
       id: 'logout',
       label: isSigningOut ? 'Logging out …' : 'Log out',
       onSelect: handleSignOut,
@@ -88,6 +91,7 @@ export function MainMenu({ className }: { className?: string }) {
     });
   } else {
     items.push({
+      icon: faRightToBracket,
       id: 'login',
       label: 'Log in',
       onSelect: () => {
