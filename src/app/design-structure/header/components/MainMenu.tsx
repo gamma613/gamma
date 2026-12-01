@@ -4,7 +4,6 @@ import { PopoverMenu, usePageCollapse, type PopoverMenuItem } from '@/components
 import { IconButton } from '@/components/buttons/IconButton';
 import { trackEvent } from '@/lib/analytics';
 import { ROUTES } from '@/lib/routes';
-import { cn } from '@/lib/utils';
 import { signOut, useAuthModal, useSession } from '@/modules/auth';
 import {
   faBars,
@@ -20,7 +19,7 @@ import { useState } from 'react';
 
 // ----------------------------------------------------------------------
 
-export function MainMenu({ className }: { className?: string }) {
+export function MainMenu() {
   const { collapsed, setCollapsed, toggleCollapsed } = usePageCollapse();
   const { data: session, isPending } = useSession();
   const { openAuthModal } = useAuthModal();
@@ -37,6 +36,7 @@ export function MainMenu({ className }: { className?: string }) {
   };
 
   const items: PopoverMenuItem[] = [
+    // Music
     {
       href: ROUTES.music().root,
       icon: faMusic,
@@ -48,6 +48,8 @@ export function MainMenu({ className }: { className?: string }) {
       },
       type: 'link',
     },
+
+    // Playlist
     {
       href: '/playlist',
       icon: faListUl,
@@ -59,6 +61,8 @@ export function MainMenu({ className }: { className?: string }) {
       },
       type: 'link',
     },
+
+    // Favourites
     {
       href: '/favourites',
       icon: faHeart,
@@ -72,7 +76,29 @@ export function MainMenu({ className }: { className?: string }) {
     },
   ];
 
+  // Separator
+  // items.push({ id: 'page-actions-divider', type: 'separator' });
+
+  // Collapse / expand page
+  items.push({
+    icon: collapsed ? faExpand : faCompress,
+    id: 'page-collapse',
+    label: collapsed ? 'Expand page' : 'Collapse page',
+    onSelect: () => {
+      trackEvent('navigation_menu_item_click', {
+        item_name: collapsed ? 'expand_page' : 'collapse_page',
+      });
+      toggleCollapsed();
+    },
+    type: 'action',
+  });
+
+  // Separator
+  // items.push({ id: 'page-actions-divider', type: 'separator' });
+
+  // Login / Logout
   if (isPending) {
+    // Cannot determine logged in status yet
     items.push({
       content: (
         <div aria-hidden="true" className="mx-3 my-1.5 h-5 w-20 animate-pulse rounded bg-muted" />
@@ -81,6 +107,7 @@ export function MainMenu({ className }: { className?: string }) {
       type: 'custom',
     });
   } else if (session?.user) {
+    // Log out
     items.push({
       disabled: isSigningOut,
       icon: faRightFromBracket,
@@ -90,6 +117,7 @@ export function MainMenu({ className }: { className?: string }) {
       type: 'action',
     });
   } else {
+    // Log In
     items.push({
       icon: faRightToBracket,
       id: 'login',
@@ -102,26 +130,10 @@ export function MainMenu({ className }: { className?: string }) {
     });
   }
 
-  items.push(
-    { id: 'page-actions-divider', type: 'separator' },
-    {
-      icon: collapsed ? faExpand : faCompress,
-      id: 'page-collapse',
-      label: collapsed ? 'Expand page' : 'Collapse page',
-      onSelect: () => {
-        trackEvent('navigation_menu_item_click', {
-          item_name: collapsed ? 'expand_page' : 'collapse_page',
-        });
-        toggleCollapsed();
-      },
-      type: 'action',
-    }
-  );
-
   return (
     <PopoverMenu
       align="start"
-      className={cn('w-max max-w-[320px]', className)}
+      className="w-max max-w-[320px]"
       contentWrapper={(content) => <nav aria-label="Primary navigation">{content}</nav>}
       items={items}
       label="Main navigation menu"
