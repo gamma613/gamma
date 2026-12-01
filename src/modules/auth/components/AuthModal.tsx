@@ -3,7 +3,7 @@
 import { Button } from '@/components';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useState, type SubmitEvent } from 'react';
-import { signIn, signUp } from '../auth-client';
+import { signIn, signUp } from '../authClient';
 
 export type AuthMode = 'signin' | 'signup';
 

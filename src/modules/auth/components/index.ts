@@ -1,2 +1,2 @@
-export * from './auth-modal';
-export * from './auth-modal-provider';
+export * from './AuthModal';
+export * from './AuthModalProvider';

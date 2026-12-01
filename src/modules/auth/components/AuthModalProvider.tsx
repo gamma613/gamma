@@ -10,8 +10,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { useSession } from '../auth-client';
-import { AuthModal, type AuthMode } from './auth-modal';
+import { useSession } from '../authClient';
+import { AuthModal, type AuthMode } from './AuthModal';
 
 export interface AuthModalContextValue {
   openAuthModal: (defaultMode?: AuthMode) => void;

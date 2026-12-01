@@ -1,7 +1,7 @@
 'use client';
 
-import { useSession } from '@/modules/auth/auth-client';
-import { useAuthModal } from '@/modules/auth/components/auth-modal-provider';
+import { useSession } from '@/modules/auth/authClient';
+import { useAuthModal } from '@/modules/auth/components/AuthModalProvider';
 import { useCallback } from 'react';
 
 export function useLoggedInAction<Args extends unknown[], Result>(
