@@ -23,6 +23,7 @@ export type PlaylistSectionRenderContext<TMeta = undefined> = {
 export function PlaylistSection<TMeta = undefined>({
   empty,
   headerRight,
+  hideInlineFavourite = false,
   hideWhenEmpty,
   itemKey,
   items,
@@ -39,6 +40,7 @@ export function PlaylistSection<TMeta = undefined>({
 }: {
   empty?: React.ReactNode;
   headerRight?: React.ReactNode;
+  hideInlineFavourite?: boolean;
   hideWhenEmpty?: boolean;
   itemKey: string;
   items: PlaylistSectionItem<TMeta>[];
@@ -91,6 +93,7 @@ export function PlaylistSection<TMeta = undefined>({
     <PlaylistSectionReady
       empty={empty}
       headerRight={headerRight}
+      hideInlineFavourite={hideInlineFavourite}
       hideWhenEmpty={hideWhenEmpty}
       itemKey={itemKey}
       items={items}
@@ -111,6 +114,7 @@ export function PlaylistSection<TMeta = undefined>({
 function PlaylistSectionReady<TMeta = undefined>({
   empty,
   headerRight,
+  hideInlineFavourite,
   hideWhenEmpty,
   itemKey,
   items,
@@ -127,6 +131,7 @@ function PlaylistSectionReady<TMeta = undefined>({
 }: {
   empty?: React.ReactNode;
   headerRight?: React.ReactNode;
+  hideInlineFavourite: boolean;
   hideWhenEmpty?: boolean;
   itemKey: string;
   items: PlaylistSectionItem<TMeta>[];
@@ -229,6 +234,7 @@ function PlaylistSectionReady<TMeta = undefined>({
                   <MusicRow
                     actions={renderActions?.(trackId, ctx)}
                     beforeActions={renderBeforeActions?.(trackId, ctx)}
+                    hideInlineFavourite={hideInlineFavourite}
                     item={playlistItem}
                     left={renderLeft?.(trackId, ctx)}
                     menuItems={renderMenuItems?.(trackId, ctx)}

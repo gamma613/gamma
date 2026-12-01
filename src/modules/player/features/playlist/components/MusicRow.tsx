@@ -16,7 +16,11 @@ import { MusicMetadata } from '@/components/music/MusicMetadata';
 import type { MixType } from '@/components/music/MusicTypeLabel';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
-import { useTrackFavourite } from '@/modules/favourites';
+import {
+  formatFavouriteCount,
+  useTrackFavourite,
+  useTrackFavouriteCount,
+} from '@/modules/favourites';
 import { faEllipsisVertical } from '@fortawesome/free-solid-svg-icons';
 import Image from 'next/image';
 import { useState } from 'react';
@@ -39,6 +43,7 @@ export type PlaylistMusicItem = {
 export function MusicRow({
   actions,
   beforeActions,
+  hideInlineFavourite = false,
   item,
   left,
   menuItems,
@@ -46,6 +51,7 @@ export function MusicRow({
 }: {
   actions?: React.ReactNode;
   beforeActions?: React.ReactNode;
+  hideInlineFavourite?: boolean;
   item: PlaylistMusicItem | null;
   left?: React.ReactNode;
   menuItems?: PopoverMenuItem[];
@@ -58,8 +64,11 @@ export function MusicRow({
   const hasMenuItems = Boolean(menuItems?.length);
   const [menuOpen, setMenuOpen] = useState(false);
   const favourite = useTrackFavourite(slug, {
-    enabled: menuOpen && hasMenuItems,
+    enabled: !hideInlineFavourite || (menuOpen && hasMenuItems),
   });
+  const favouriteCount = useTrackFavouriteCount(hideInlineFavourite ? null : slug);
+  const favouriteCountLabel =
+    favouriteCount.count === null ? '...' : formatFavouriteCount(favouriteCount.count);
   const items: PopoverMenuItem[] = hasMenuItems
     ? [
         ...(menuItems ?? []),
@@ -119,8 +128,22 @@ export function MusicRow({
           </div>
 
           {/* Actions */}
-          {(beforeActions || actions || hasMenuItems) && (
+          {(beforeActions || actions || hasMenuItems || !hideInlineFavourite) && (
             <CardAction className={cn('ml-auto flex items-center gap-1 self-center shrink-0')}>
+              {!hideInlineFavourite && (
+                <FavoriteButton
+                  className="hidden sm:inline-flex"
+                  actionLabel={favourite.actionLabel}
+                  isFavourite={favourite.isFavourite}
+                  isBusy={favourite.isRefreshing || favourite.isPending}
+                  isLoading={favourite.isLoading}
+                  label={favouriteCountLabel}
+                  onToggle={favourite.toggle}
+                  size="sm"
+                  iconSize="sm"
+                  variant="outline"
+                />
+              )}
               {beforeActions}
               {hasMenuItems ? (
                 <PopoverMenu
