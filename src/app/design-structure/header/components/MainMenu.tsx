@@ -16,7 +16,6 @@ import {
   faExpand,
   faForwardStep,
   faHeadphones,
-  faHeart,
   faListUl,
   faMusic,
   faPause,
@@ -143,19 +142,6 @@ export function MainMenu() {
       id: 'current-track',
       label: 'Current track',
       type: 'accordion',
-    },
-
-    // Favourites
-    {
-      href: '/favourites',
-      icon: faHeart,
-      id: 'favourites',
-      label: 'Favourites',
-      onNavigate: () => {
-        trackEvent('navigation_menu_item_click', { item_name: 'favourites' });
-        setCollapsed(false);
-      },
-      type: 'link',
     },
   ];
 
