@@ -39,7 +39,6 @@ export function MusicRow({
   item,
   left,
   menuItems,
-  showArtist = true,
   trackId,
 }: {
   actions?: React.ReactNode;
@@ -47,13 +46,12 @@ export function MusicRow({
   item: PlaylistMusicItem | null;
   left?: React.ReactNode;
   menuItems?: PopoverMenuItem[];
-  showArtist?: boolean;
   trackId: PlayerTrackId;
 }) {
   const slug = item?.slug ?? trackId;
   const href = ROUTES.music(slug).root;
   const title = item?.title ?? slug;
-  const artist = showArtist ? (item?.artist ?? undefined) : undefined;
+  const artist = item?.artist ?? undefined;
   const hasMenuItems = Boolean(menuItems?.length);
 
   return (
