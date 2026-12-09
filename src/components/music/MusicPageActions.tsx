@@ -4,6 +4,8 @@ import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@/components';
 import { FavoriteButton } from '@/components/buttons/FavoriteButton';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
+import { useSession } from '@/modules/auth/authClient';
+import { useAuthModal } from '@/modules/auth/components/AuthModalProvider';
 import {
   formatFavouriteCount,
   useTrackFavourite,
@@ -13,12 +15,9 @@ import { PlayInPlayerButton } from '@/modules/player';
 import { faDownload, faShareNodes } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Popover } from 'radix-ui';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // ----------------------------------------------------------------------
-
-/** Download feature gate */
-const ALLOW_DOWNLOAD = false;
 
 export function MusicPageActions({
   className,
@@ -32,14 +31,48 @@ export function MusicPageActions({
   title: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const downloadLinkRef = useRef<HTMLAnchorElement>(null);
+  const pendingDownloadRef = useRef(false);
+  const authPromptedRef = useRef(false);
+  const { data: session, isPending: isSessionPending } = useSession();
+  const { openAuthModal } = useAuthModal();
   const favourite = useTrackFavourite(slug);
   const favouriteCount = useTrackFavouriteCount(slug);
   const filename = `${safeFilename(`${artist} - ${title}`)}.mp3`;
+  const downloadUrl = `/api/stream/music/${encodeURIComponent(slug)}?download=1`;
   let favouriteCountLabel = '';
   if (favouriteCount.error) {
     // favouriteCountLabel = 'Unavailable';
   } else if (favouriteCount.count !== null) {
     favouriteCountLabel = formatFavouriteCount(favouriteCount.count);
+  }
+
+  useEffect(() => {
+    if (!pendingDownloadRef.current || isSessionPending) return;
+
+    if (session?.user) {
+      pendingDownloadRef.current = false;
+      authPromptedRef.current = false;
+      downloadLinkRef.current?.click();
+    } else if (!authPromptedRef.current) {
+      authPromptedRef.current = true;
+      openAuthModal('signin');
+    }
+  }, [isSessionPending, openAuthModal, session?.user]);
+
+  function handleDownloadClick(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (session?.user && !isSessionPending) {
+      trackEvent('music_download', { item_id: slug, file_name: filename });
+      return;
+    }
+
+    event.preventDefault();
+    pendingDownloadRef.current = true;
+    authPromptedRef.current = false;
+    if (!isSessionPending && !authPromptedRef.current) {
+      authPromptedRef.current = true;
+      openAuthModal('signin');
+    }
   }
 
   async function copyLink() {
@@ -56,6 +89,7 @@ export function MusicPageActions({
   return (
     <div className={cn('mt-6 flex flex-wrap items-center gap-3', className)}>
       <PlayInPlayerButton slug={slug} />
+
       <Tooltip>
         <TooltipTrigger asChild>
           <FavoriteButton
@@ -71,27 +105,28 @@ export function MusicPageActions({
         </TooltipTrigger>
         <TooltipContent side="top">{favourite.actionLabel}</TooltipContent>
       </Tooltip>
-      {ALLOW_DOWNLOAD && (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="outline"
-              className="h-10 gap-2 rounded-full px-4"
-              aria-label="Download"
-              asChild
+
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="outline"
+            className="h-10 gap-2 rounded-full px-4"
+            aria-label="Download"
+            asChild
+          >
+            <a
+              ref={downloadLinkRef}
+              href={downloadUrl}
+              download={filename}
+              onClick={handleDownloadClick}
             >
-              <a
-                href={`/api/stream/music/${encodeURIComponent(slug)}`}
-                download={filename}
-                onClick={() => trackEvent('music_download', { item_id: slug, file_name: filename })}
-              >
-                <FontAwesomeIcon icon={faDownload} />
-              </a>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="top">Download</TooltipContent>
-        </Tooltip>
-      )}
+              <FontAwesomeIcon icon={faDownload} />
+            </a>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="top">Download</TooltipContent>
+      </Tooltip>
+
       <Popover.Root>
         <Tooltip>
           <TooltipTrigger asChild>
