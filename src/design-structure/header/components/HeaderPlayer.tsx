@@ -8,8 +8,10 @@ import {
   TooltipTrigger,
   usePageCollapse,
 } from '@/components';
+import { CommentButton } from '@/components/buttons/CommentButton';
 import { FavoriteButton } from '@/components/buttons/FavoriteButton';
 import { ROUTES } from '@/lib/routes';
+import { useCommentsContext } from '@/modules/comments';
 import { useTrackFavourite } from '@/modules/favourites';
 import {
   NextButton,
@@ -31,6 +33,7 @@ export function HeaderPlayer() {
   const { track } = usePlayerMain();
   const { setCollapsed } = usePageCollapse();
   const favourite = useTrackFavourite(track?.slug ?? null);
+  const { initiateComment } = useCommentsContext();
 
   if (!track) return null;
   const trackHref = ROUTES.music(track.slug).root;
@@ -111,6 +114,25 @@ export function HeaderPlayer() {
             <TrackDuration />
           </div>
         </div>
+
+        {/* Comment (screens 360px and up) */}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <CommentButton
+              className="max-[359px]:hidden h-11 shrink-0 whitespace-nowrap"
+              iconSize="lg"
+              actionLabel="Add a comment"
+              onComment={() =>
+                initiateComment({
+                  slug: track.slug,
+                  title: track.title,
+                  source: 'header',
+                })
+              }
+            />
+          </TooltipTrigger>
+          <TooltipContent side="top">Add a comment</TooltipContent>
+        </Tooltip>
 
         {/* Favourite (screens 360px and up) */}
         <Tooltip>

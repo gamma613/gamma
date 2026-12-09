@@ -12,6 +12,7 @@ declare global {
       BETTER_AUTH_SECRET: string;
       BETTER_AUTH_URL: string;
       NEXT_PUBLIC_SITE_URL?: string;
+      ADMIN_EMAIL: string;
       RESEND_API_KEY: string;
       VERCEL_BRANCH_URL?: string;
       VERCEL_PROJECT_PRODUCTION_URL?: string;

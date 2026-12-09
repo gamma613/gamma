@@ -1,5 +1,6 @@
 export * from './BackButton';
 export * from './Button';
+export * from './CommentButton';
 export * from './FavoriteButton';
 export * from './IconButton';
 export * from './RemoveButton';
