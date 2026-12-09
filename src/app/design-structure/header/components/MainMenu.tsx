@@ -50,6 +50,40 @@ export function MainMenu() {
     }
   };
 
+  let loginItem: PopoverMenuItem;
+  if (isPending) {
+    // Cannot determine logged in status yet
+    loginItem = {
+      content: (
+        <div aria-hidden="true" className="mx-3 my-1.5 h-5 animate-pulse rounded bg-muted" />
+      ),
+      id: 'auth-loading',
+      type: 'custom',
+    };
+  } else if (session?.user) {
+    // Log out
+    loginItem = {
+      disabled: isSigningOut,
+      icon: faRightFromBracket,
+      id: 'logout',
+      label: isSigningOut ? 'Logging out …' : 'Log out',
+      onSelect: handleSignOut,
+      type: 'action',
+    };
+  } else {
+    // Log In
+    loginItem = {
+      icon: faRightToBracket,
+      id: 'login',
+      label: 'Log in',
+      onSelect: () => {
+        trackEvent('navigation_menu_item_click', { item_name: 'login' });
+        openAuthModal('signin');
+      },
+      type: 'action',
+    };
+  }
+
   const items: PopoverMenuItem[] = [
     // Music
     {
@@ -77,7 +111,10 @@ export function MainMenu() {
       type: 'link',
     },
 
-    // Current track
+    // Separator
+    // { id: 'page-actions-divider', type: 'separator' },
+
+    // Media player
     {
       children: [
         {
@@ -140,64 +177,27 @@ export function MainMenu() {
       ],
       icon: faHeadphones,
       id: 'current-track',
-      label: 'Current track',
+      label: 'Media player',
       type: 'accordion',
     },
-  ];
 
-  // Separator
-  // items.push({ id: 'page-actions-divider', type: 'separator' });
-
-  // Collapse / expand page
-  items.push({
-    icon: collapsed ? faExpand : faCompress,
-    id: 'page-collapse',
-    label: collapsed ? 'Expand page' : 'Collapse page',
-    onSelect: () => {
-      trackEvent('navigation_menu_item_click', {
-        item_name: collapsed ? 'expand_page' : 'collapse_page',
-      });
-      toggleCollapsed();
-    },
-    type: 'action',
-  });
-
-  // Separator
-  // items.push({ id: 'page-actions-divider', type: 'separator' });
-
-  // Login / Logout
-  if (isPending) {
-    // Cannot determine logged in status yet
-    items.push({
-      content: (
-        <div aria-hidden="true" className="mx-3 my-1.5 h-5 animate-pulse rounded bg-muted" />
-      ),
-      id: 'auth-loading',
-      type: 'custom',
-    });
-  } else if (session?.user) {
-    // Log out
-    items.push({
-      disabled: isSigningOut,
-      icon: faRightFromBracket,
-      id: 'logout',
-      label: isSigningOut ? 'Logging out …' : 'Log out',
-      onSelect: handleSignOut,
-      type: 'action',
-    });
-  } else {
-    // Log In
-    items.push({
-      icon: faRightToBracket,
-      id: 'login',
-      label: 'Log in',
+    // Collapse / expand page
+    {
+      icon: collapsed ? faExpand : faCompress,
+      id: 'page-collapse',
+      label: collapsed ? 'Expand page' : 'Collapse page',
       onSelect: () => {
-        trackEvent('navigation_menu_item_click', { item_name: 'login' });
-        openAuthModal('signin');
+        trackEvent('navigation_menu_item_click', {
+          item_name: collapsed ? 'expand_page' : 'collapse_page',
+        });
+        toggleCollapsed();
       },
       type: 'action',
-    });
-  }
+    },
+
+    // Login
+    ...[loginItem],
+  ];
 
   return (
     <PopoverMenu
