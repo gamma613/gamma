@@ -1,4 +1,4 @@
-import { BackButton, DD, DL, DLRow, DT, PageWrapper, TitleArtist } from '@/components';
+import { BackButton, DD, DL, DLRow, DT, PageWrapper } from '@/components';
 import { ArtworkWithBlurFill } from '@/components/music/ArtworkWithBlurFill';
 import { GenreList } from '@/components/music/GenreList';
 import { MusicPageActions } from '@/components/music/MusicPageActions';
@@ -10,6 +10,7 @@ import { allMusic } from 'content-collections';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { NOT_FOUND_TITLE } from '../../not-found';
+import { MusicItemSections } from './MusicItemSections';
 
 // ----------------------------------------------------------------------
 
@@ -56,95 +57,82 @@ export default async function MusicItemPage({ params }: Props) {
   if (!item) notFound();
 
   const released = formatDateYmd(item.date);
+  const details = (
+    <DL variant="table">
+      <DLRow>
+        <DT>BPM</DT>
+        <DD>
+          {item.bpm}
+          {item.bpm2 && ` — ${item.bpm2}`}
+        </DD>
+      </DLRow>
+
+      <DLRow>
+        <DT>Released</DT>
+        <DD>{released}</DD>
+      </DLRow>
+
+      <DLRow>
+        <DT>Type</DT>
+        <DD>
+          {item.type}
+          {item.type === 'mix' && item.mixType ? ` (${item.mixType})` : null}
+        </DD>
+      </DLRow>
+
+      {item.durationSeconds != null ? (
+        <DLRow>
+          <DT>Duration</DT>
+          <DD>{formatTrackTime(item.durationSeconds)}</DD>
+        </DLRow>
+      ) : null}
+
+      {item.genres?.length ? (
+        <DLRow>
+          <DT>Genres</DT>
+          <DD>
+            <GenreList genres={item.genres} layout="expanded" />
+          </DD>
+        </DLRow>
+      ) : null}
+
+      {item.tags?.length ? (
+        <DLRow>
+          <DT>Tags</DT>
+          <DD>{item.tags.join(', ')}</DD>
+        </DLRow>
+      ) : null}
+    </DL>
+  );
 
   return (
     <PageWrapper>
       <BackButton />
-      <h1 className="xs:text-lg sm:text-xl md:text-2xl lg:text-3xl">
-        <TitleArtist title={item.title} artist={item.artist} />
+
+      <ArtworkWithBlurFill src={ROUTES.music(slug).art('cover')} />
+
+      <h1 className="text-2xl font-semibold sm:text-3xl mt-3">
+        <span className="block">{item.title}</span>
+        {item.artist ? (
+          <span className="mt-1 block text-lg font-normal text-muted-foreground sm:text-xl">
+            {item.artist}
+          </span>
+        ) : null}
       </h1>
 
-      <div className="flex flex-col sm:flex-row gap-4 items-start mt-10">
-        <ArtworkWithBlurFill
-          src={ROUTES.music(slug).art('cover')}
-          alt={`Artwork for ${item.title}`}
-        />
-        <div className="w-full min-w-0 sm:flex-1">
-          <MusicPageActions
-            slug={slug}
-            artist={item.artist ?? ''}
-            title={item.title}
-            className="my-5"
-          />
-          <DL variant="table">
-            <DLRow>
-              <DT>BPM</DT>
-              <DD>
-                {item.bpm}
-                {item.bpm2 && ` — ${item.bpm2}`}
-              </DD>
-            </DLRow>
+      <MusicPageActions
+        artist={item.artist ?? ''}
+        className="mt-6"
+        title={item.title}
+        slug={slug}
+      />
 
-            <DLRow>
-              <DT>Released</DT>
-              <DD>{released}</DD>
-            </DLRow>
-
-            <DLRow>
-              <DT>Type</DT>
-              <DD>
-                {item.type}
-                {item.type === 'mix' && item.mixType ? ` (${item.mixType})` : null}
-              </DD>
-            </DLRow>
-
-            {item.durationSeconds != null ? (
-              <DLRow>
-                <DT>Duration</DT>
-                <DD>{formatTrackTime(item.durationSeconds)}</DD>
-              </DLRow>
-            ) : null}
-
-            {item.genres?.length ? (
-              <DLRow>
-                <DT>Genres</DT>
-                <DD>
-                  <GenreList genres={item.genres} layout="expanded" />
-                </DD>
-              </DLRow>
-            ) : null}
-
-            {item.tags?.length ? (
-              <DLRow>
-                <DT>Tags</DT>
-                <DD>{item.tags.join(', ')}</DD>
-              </DLRow>
-            ) : null}
-          </DL>
-        </div>
-      </div>
-
-      {item.content && (
-        <section className="mt-10" aria-labelledby="description-heading">
-          <h2 id="description-heading" className="text-lg font-semibold">
-            Description
-          </h2>
-          {item.content}
-        </section>
-      )}
-
-      {item.tracklist?.length ? (
-        <section className="mt-10" aria-labelledby="tracklist-heading">
-          <h2 id="tracklist-heading" className="text-lg font-semibold">
-            Tracklist
-          </h2>
-          <ol className="mt-3 list-decimal pl-6 space-y-1">
-            {item.tracklist.map((track, index) => (
-              <li key={`${index}-${track}`}>{track}</li>
-            ))}
-          </ol>
-        </section>
-      ) : null}
+      <MusicItemSections
+        className="mt-3"
+        details={details}
+        description={item.content || item.description}
+        tracklist={item.tracklist}
+      />
     </PageWrapper>
   );
 }

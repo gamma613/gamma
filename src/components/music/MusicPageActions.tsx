@@ -20,8 +20,8 @@ import { useEffect, useRef, useState } from 'react';
 // ----------------------------------------------------------------------
 
 export function MusicPageActions({
-  className,
   artist,
+  className,
   slug,
   title,
 }: {
@@ -46,7 +46,6 @@ export function MusicPageActions({
   } else if (favouriteCount.count !== null) {
     favouriteCountLabel = formatFavouriteCount(favouriteCount.count);
   }
-
   useEffect(() => {
     if (!pendingDownloadRef.current || isSessionPending) return;
 
@@ -87,7 +86,7 @@ export function MusicPageActions({
   }
 
   return (
-    <div className={cn('mt-6 flex flex-wrap items-center gap-3', className)}>
+    <div className={cn('flex flex-wrap items-center gap-3', className)}>
       <PlayInPlayerButton slug={slug} />
 
       <Tooltip>
@@ -148,7 +147,7 @@ export function MusicPageActions({
             align="start"
             sideOffset={8}
             aria-label="Share this item"
-            className="z-50 rounded-lg border bg-background/90 p-1 text-popover-foreground shadow-md supports-[backdrop-filter]:backdrop-blur-md"
+            className="z-50 rounded-lg border bg-background/90 p-1 text-popover-foreground shadow-md supports-backdrop-filter:backdrop-blur-md"
           >
             <Button
               type="button"

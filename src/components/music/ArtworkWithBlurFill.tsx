@@ -1,8 +1,9 @@
+import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
-export function ArtworkWithBlurFill({ alt, src }: { alt: string; src: string }) {
+export function ArtworkWithBlurFill({ className, src }: { className?: string; src: string }) {
   return (
-    <div className="relative isolate w-full overflow-hidden sm:w-1/2 sm:max-w-[400px]">
+    <div aria-hidden="true" className={cn('relative isolate w-full overflow-hidden', className)}>
       <Image
         fill
         src={src}
@@ -17,7 +18,7 @@ export function ArtworkWithBlurFill({ alt, src }: { alt: string; src: string }) 
         width={400}
         height={400}
         src={src}
-        alt={alt}
+        alt=""
         unoptimized
         className="relative z-10 mx-auto block h-auto w-full max-w-[400px]"
       />
