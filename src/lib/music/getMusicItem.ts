@@ -16,3 +16,5 @@ export const getMusicItem = cache((slug: string) => {
     },
   };
 });
+
+export type MusicItem = NonNullable<ReturnType<typeof getMusicItem>>;

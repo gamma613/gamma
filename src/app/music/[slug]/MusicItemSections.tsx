@@ -1,6 +1,8 @@
 'use client';
 
 import { Button } from '@/components';
+import { hasMusicItemDetails, MusicItemDetails } from '@/components/music/MusicItemDetails';
+import type { MusicItem } from '@/lib/music/getMusicItem';
 import { cn } from '@/lib/utils';
 import { faCommentDots, faFileLines, faListOl, faTags } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -10,23 +12,25 @@ type SectionId = 'details' | 'description' | 'tracklist' | 'comments';
 
 type Props = {
   className?: string;
-  details: ReactNode;
-  description?: string | null;
-  tracklist?: string[] | null;
+  item: MusicItem;
 };
 
-export function MusicItemSections({ className, details, description, tracklist }: Props) {
+export function MusicItemSections({ className, item }: Props) {
   const [activeSection, setActiveSection] = useState<SectionId>('details');
+  const hasDetails = hasMusicItemDetails(item);
+  const description = item.content || item.description;
+  const { tracklist } = item;
   const hasDescription = Boolean(description?.trim());
   const hasTracklist = Boolean(tracklist?.length);
 
   const sections = useMemo(() => {
-    const result: { id: SectionId; label: string }[] = [{ id: 'details', label: 'Details' }];
+    const result: { id: SectionId; label: string }[] = [];
+    if (hasDetails) result.push({ id: 'details', label: 'Details' });
     if (hasDescription) result.push({ id: 'description', label: 'Description' });
     if (hasTracklist) result.push({ id: 'tracklist', label: 'Track list' });
     result.push({ id: 'comments', label: 'Comments' });
     return result;
-  }, [hasDescription, hasTracklist]);
+  }, [hasDescription, hasDetails, hasTracklist]);
 
   useEffect(() => {
     const updateActiveSection = () => {
@@ -84,10 +88,12 @@ export function MusicItemSections({ className, details, description, tracklist }
       ) : null}
 
       <div className="space-y-12">
-        <section id="music-item-details" className="scroll-mt-20 space-y-3">
-          <SectionHeading icon={faTags}>Details</SectionHeading>
-          {details}
-        </section>
+        {hasDetails ? (
+          <section id="music-item-details" className="scroll-mt-20 space-y-3">
+            <SectionHeading icon={faTags}>Details</SectionHeading>
+            <MusicItemDetails item={item} />
+          </section>
+        ) : null}
         {hasDescription ? (
           <section id="music-item-description" className="scroll-mt-20 space-y-3">
             <SectionHeading icon={faFileLines}>Description</SectionHeading>
