@@ -1,5 +1,5 @@
-import fs from 'fs';
-import fsp from 'fs/promises';
+import { createHash } from 'node:crypto';
+import fsp from 'node:fs/promises';
 import path from 'path';
 import { resolveMusicArtFile } from '@/lib/music/resolveAsset';
 import { imageContentTypeFromExt, MUSIC_ART_TYPES, type MusicArtType } from '@/lib/music/supported';
@@ -45,7 +45,7 @@ export async function GET(
     const imageFile = await resolveMusicArtFile(slug, type as MusicArtType);
     if (!imageFile) throw new Error(`No ${type} art found for ${slug}`);
 
-    return await renderImage(imageFile);
+    return await renderImage(imageFile, req);
   } catch (err) {
     CONFIG.debug && console.log(err);
     // Try fallback cover
@@ -54,7 +54,7 @@ export async function GET(
         /*turbopackIgnore: true*/ process.cwd(),
         artConfig.fallback
       );
-      return await renderImage(fallbackImageFile);
+      return await renderImage(fallbackImageFile, req);
     } catch (err2) {
       CONFIG.debug && console.log(err2);
       // Final fallback - 404
@@ -63,25 +63,24 @@ export async function GET(
   }
 }
 
-async function renderImage(filePath: string) {
-  // Check file exists
-  await fsp.access(filePath);
-
+async function renderImage(filePath: string, req: Request) {
+  const image = await fsp.readFile(filePath);
   const ext = filePath.split('.').pop()!;
-  const stream = fs.createReadStream(filePath);
-  return new NextResponse(stream as unknown as BodyInit, {
-    headers: {
-      'Content-Type': imageContentTypeFromExt(ext),
-      'Cache-Control':
-        process.env.NODE_ENV === 'development'
-          ? // No cache for local dev
-            'no-store'
-          : /**
-             * browser caches for 5 minutes
-             * CDN caches for 30 minutes
-             * CDN may serve stale for 24h while refreshing in background
-             */
-            'public, max-age=300, s-maxage=1800, stale-while-revalidate=604800',
-    },
+  const etag = `"${createHash('sha256').update(image).digest('hex')}"`;
+  const headers = new Headers({
+    'Cache-Control':
+      process.env.NODE_ENV === 'development' ? 'no-store' : 'public, max-age=0, must-revalidate',
+    'Content-Type': imageContentTypeFromExt(ext),
+    ETag: etag,
   });
+
+  const ifNoneMatch = req.headers.get('if-none-match');
+  const isNotModified =
+    ifNoneMatch === '*' ||
+    ifNoneMatch?.split(',').some((candidate) => candidate.trim().replace(/^W\//, '') === etag);
+  if (isNotModified) {
+    return new NextResponse(null, { headers, status: 304 });
+  }
+
+  return new NextResponse(image, { headers });
 }

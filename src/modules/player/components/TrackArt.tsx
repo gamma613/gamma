@@ -31,5 +31,5 @@ export function TrackArt(props: TrackArtProps) {
 
   const resolvedAlt = alt ?? `${artType} art${track?.title ? ` for ${track.title}` : ''}`;
 
-  return <Image src={artSrc} alt={resolvedAlt} {...imageProps} />;
+  return <Image src={artSrc} alt={resolvedAlt} {...imageProps} unoptimized />;
 }
