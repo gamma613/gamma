@@ -23,6 +23,7 @@ export function MusicItemDetails({ item }: { item: MusicItem }) {
 
   return (
     <DL variant="table">
+      {/* BPM */}
       {bpm != null || bpm2 != null ? (
         <DLRow>
           <DT>BPM</DT>
@@ -33,6 +34,7 @@ export function MusicItemDetails({ item }: { item: MusicItem }) {
         </DLRow>
       ) : null}
 
+      {/* Date */}
       {date != null ? (
         <DLRow>
           <DT>Released</DT>
@@ -40,6 +42,7 @@ export function MusicItemDetails({ item }: { item: MusicItem }) {
         </DLRow>
       ) : null}
 
+      {/* Type */}
       {type?.trim() ? (
         <DLRow>
           <DT>Type</DT>
@@ -50,6 +53,7 @@ export function MusicItemDetails({ item }: { item: MusicItem }) {
         </DLRow>
       ) : null}
 
+      {/* Duration */}
       {durationSeconds != null ? (
         <DLRow>
           <DT>Duration</DT>
@@ -57,6 +61,7 @@ export function MusicItemDetails({ item }: { item: MusicItem }) {
         </DLRow>
       ) : null}
 
+      {/* Genres */}
       {genres?.some(Boolean) ? (
         <DLRow>
           <DT>Genres</DT>
@@ -66,6 +71,7 @@ export function MusicItemDetails({ item }: { item: MusicItem }) {
         </DLRow>
       ) : null}
 
+      {/* Tags */}
       {tags?.some((tag) => tag.trim()) ? (
         <DLRow>
           <DT>Tags</DT>
