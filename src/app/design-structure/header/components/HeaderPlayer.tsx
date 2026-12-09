@@ -37,11 +37,7 @@ export function HeaderPlayer() {
   const trackLinkAriaLabel = `Open page for ${track.title}`;
   const trackLinkCallback = () => setCollapsed(false);
   const trackTitleMarquee = (
-    <PingPong
-      speed={30}
-      pause={1000}
-      className="text-foreground text-xs/4 xs:text-sm/4 sm:text-md/4"
-    >
+    <PingPong speed={30} pause={1000} className="text-foreground text-xs/4 md:text-sm/4">
       <TrackTitleArtist />
     </PingPong>
   );
@@ -57,14 +53,17 @@ export function HeaderPlayer() {
       <div
         role="toolbar"
         aria-label="Media controls"
-        className="flex flex-row items-center gap-1 xs:gap-2 sm:gap-3 md:gap-4"
+        className="flex flex-row items-center gap-1 min-[400px]:gap-2 md:gap-4"
       >
-        {/* Prev (sm:up) */}
-        <PreviousButton className="h-11 w-11 hidden sm:block" variant="ghost" />
+        {/* Prev (530px and up) */}
+        <PreviousButton className="h-11 w-11 max-[529px]:hidden" variant="ghost" />
+
         {/* Play toggle */}
         <PlayToggleButton className="h-11 w-11" pulseWhenPaused />
-        {/* Next (sm:up) */}
-        <NextButton className="h-11 w-11 hidden sm:block" variant="ghost" />
+
+        {/* Next (xs / 475 and up) */}
+        <NextButton className="h-11 w-11 max-xs:hidden" variant="ghost" />
+
         {/* Volume popover (sm:up) */}
         <VolumePopover
           buttonProps={{
@@ -72,12 +71,13 @@ export function HeaderPlayer() {
           }}
           className="hidden sm:block"
         />
-        {/* Art (xs:up) */}
+
+        {/* Artwork (400px and up) */}
         {trackHref ? (
           <AppLink
             href={trackHref}
             onClick={trackLinkCallback}
-            className="hidden xs:block shrink-0"
+            className="max-[399px]:hidden xs:block shrink-0"
             aria-label={trackLinkAriaLabel}
           >
             <TrackArt width={44} height={44} />
@@ -85,6 +85,7 @@ export function HeaderPlayer() {
         ) : (
           <TrackArt width={44} height={44} className="hidden xs:block" />
         )}
+
         {/* Track info: shrinkable container */}
         <div className="flex-1 min-w-0 flex flex-col">
           <div className="shrink min-w-0">
@@ -111,12 +112,12 @@ export function HeaderPlayer() {
           </div>
         </div>
 
-        {/* Favourite (screens wider than 370px) */}
+        {/* Favourite (screens 360px and up) */}
         <Tooltip>
           <TooltipTrigger asChild>
             <FavoriteButton
               key={track.slug}
-              className="hidden min-[371px]:inline-flex h-11 shrink-0 whitespace-nowrap"
+              className="max-[359px]:hidden h-11 shrink-0 whitespace-nowrap"
               iconSize="lg"
               actionLabel={favourite.actionLabel}
               isFavourite={favourite.isFavourite}
