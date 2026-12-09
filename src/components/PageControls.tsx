@@ -22,8 +22,9 @@ export function PageControls() {
   return createPortal(
     <div
       className={cn(
-        'fixed right-3 top-3 z-40 transition-[top,opacity] duration-300',
-        collapsed && 'top-[calc(100dvh-var(--header-height)-3rem)] opacity-90'
+        'fixed right-3 z-40 transition-[top,opacity] duration-300',
+        (collapsed && 'top-[calc(100dvh-var(--header-height)-3rem)] opacity-90') ||
+          'top-3 opacity-0 pointer-events-none'
       )}
     >
       <Tooltip>
