@@ -317,11 +317,10 @@ export function PlayerProvider({
       return {
         ...s,
         track,
-        // Restore "playing" state from persistence (browser may still block autoplay).
-        playing:
-          persisted && typeof (persisted as { playing?: unknown }).playing === 'boolean'
-            ? (persisted as { playing: boolean }).playing
-            : s.playing,
+        // Restore the track and position, but wait for a user gesture before
+        // starting audible playback after a page load. Browsers may reject
+        // autoplay here, and ReactPlayer's rejected play() promise is unhandled.
+        playing: false,
         muted:
           persisted && typeof (persisted as { muted?: unknown }).muted === 'boolean'
             ? (persisted as { muted: boolean }).muted
