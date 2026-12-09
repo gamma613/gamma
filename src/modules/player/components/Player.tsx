@@ -2,7 +2,7 @@
 
 import { ROUTES } from '@/lib/routes';
 import { useHydrated } from '@/lib/useHydrated';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import ReactPlayer from 'react-player';
 import { usePlayerMain } from '../context/usePlayerMain';
 import { usePlayerMedia } from '../context/usePlayerMedia';
@@ -19,6 +19,7 @@ export const Player = () => {
   const { muted, volume } = usePlayerVolume();
   const { positionSeconds, setPositionSeconds } = usePlayerProgress();
   const hasRestoredRef = useRef(false);
+  const [streamRetry, setStreamRetry] = useState(0);
   const trackSlug = track?.slug;
   const trackTitle = track?.title;
   const trackArtist = track?.artist;
@@ -78,6 +79,7 @@ export const Player = () => {
   useEffect(() => {
     // New track: allow restoring again (typically to 0 unless a seek is set externally).
     hasRestoredRef.current = false;
+    setStreamRetry(0);
   }, [track?.src]);
 
   // Early return if there's no track
@@ -89,7 +91,11 @@ export const Player = () => {
   return (
     <ReactPlayer
       ref={playerRef}
-      src={track.src}
+      src={
+        streamRetry
+          ? `${track.src}${track.src.includes('?') ? '&' : '?'}refresh=${streamRetry}`
+          : track.src
+      }
       crossOrigin="anonymous"
       playing={playing}
       controls={false}
@@ -100,6 +106,10 @@ export const Player = () => {
       onPlay={() => setPlaying(true)}
       onPause={() => setPlaying(false)}
       onEnded={() => playNext()}
+      onError={() => {
+        // R2 URLs expire after an hour. Reload the stable app URL once to get a fresh redirect.
+        if (streamRetry === 0) setStreamRetry(1);
+      }}
       onLoadedMetadata={() => {
         // Ensure we capture the real underlying media element for visualization/analysis.
         if (playerRef.current) setMediaEl(playerRef.current);

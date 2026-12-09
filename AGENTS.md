@@ -25,6 +25,7 @@ Gamma is built with **Next.js (App Router)**, **React 19**, and **TypeScript**, 
 - Local and R2 audio/video files always live flat at their respective media roots, named `<slug>.<extension>`. The R2 audio reader fetches `<slug>.mp3` directly. Use `scripts/sync-media.sh push|pull` to preview directional copies; append `--execute` to transfer. It uses available checksums and does not delete destination-only files.
 - The project README documents the rclone upload command for future MP3/MP4 files.
 - Local audio playback defaults to filesystem. `MEDIA_STORAGE=r2` switches the server-side stream route to R2; configure credentials in ignored `.env.local`. Use a separate bucket-scoped Object Read Only token for playback, never the write-enabled rclone token. The route must continue supporting HTTP byte ranges for seeking.
+- **Imperative: production audio must stream directly from Cloudflare R2 to the browser and must never pass through Next.js/Vercel.** The app route may issue a short-lived signed R2 redirect, but must not fetch and relay audio bytes. The player should recover from an expired signed URL by retrying the stable app stream URL to obtain a fresh redirect.
 - Do not commit Cloudflare R2 credentials. Use local environment files such as `.env.local` (ignored by `.gitignore`) or local rclone configuration. Never expose R2 credentials to browser code.
 
 ---

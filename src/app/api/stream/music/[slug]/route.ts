@@ -29,8 +29,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     const contentDisposition = isDownload ? createAttachmentDisposition(filename) : undefined;
 
     if (process.env.MEDIA_STORAGE === 'r2') {
-      // Keep bytes on R2. Downloads use a signed response override so R2 returns an
-      // attachment; playback keeps the object's normal inline audio disposition.
+      // Redirect so audio bytes stream directly from R2, never through Vercel.
       return NextResponse.redirect(getR2AudioUrl(slug, contentDisposition), {
         status: 307,
         headers: { 'Cache-Control': 'private, no-store' },
