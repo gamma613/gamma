@@ -7,6 +7,7 @@ import { SITE_CONFIG } from './config';
 // ----------------------------------------------------------------------
 
 export const auth = betterAuth({
+  trustedOrigins: getTrustedOrigins(),
   database: drizzleAdapter(db, {
     provider: 'sqlite',
     schema,
@@ -34,3 +35,29 @@ export const auth = betterAuth({
     },
   },
 });
+
+function getTrustedOrigins() {
+  const configuredOrigins = [
+    process.env.BETTER_AUTH_URL,
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.VERCEL_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.VERCEL_BRANCH_URL,
+    'https://gamma613.ca',
+    'https://www.gamma613.ca',
+  ];
+
+  return Array.from(
+    new Set(
+      configuredOrigins.flatMap((value) => {
+        if (!value) return [];
+
+        try {
+          return [new URL(value.includes('://') ? value : `https://${value}`).origin];
+        } catch {
+          return [];
+        }
+      })
+    )
+  );
+}
