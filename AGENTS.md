@@ -40,6 +40,8 @@ Gamma is built with **Next.js (App Router)**, **React 19**, and **TypeScript**, 
 - **Content Management**: Content Collections (`@content-collections/core`)
 - **Testing**: Node.js native test runner (`node --test`)
 - **Linting & Formatting**: ESLint 9 + Prettier
+- **Auth**: BetterAuth
+- **Email**: Resend
 
 ---
 
@@ -76,16 +78,22 @@ npm run build
 1. **TypeScript First**:
    - Provide explicit types/interfaces for component props, player actions, and state.
    - Avoid `any` where possible.
-2. **Component Architecture**:
+2. **Code organization**
+   - Prefer PascalCase for component files, matched to the component name.
+   - Prefer camelCase for other files.
+   - `src/app` should be kept lean.
+   - `src/app/api` should generally only contain routes. Additional code (helpers, etc) should be placed elsewhere - for example, into `src/utils/api` if its generally shaerd code, or into `src/modules/{moduleName}/src/utils/api`
+     ****- Otherwise the remainder of /app should be for pages - which should be lean and generally server compoennts - and potentially also route layouts, route-level guards, etc.
+3. **Component Architecture**:
    - Keep components modular. Separate pure UI display from player business logic.
    - Domain-specific features belong inside `src/modules/<feature>/`, while generic UI belongs in `src/components/`.
-3. **Styling**:
+4. **Styling**:
    - Use Tailwind CSS utility classes. Combine conditional classes using `cn(...)` (`clsx` + `tailwind-merge`).
-4. **Accessibility (a11y)**:
+5. **Accessibility (a11y)**:
    - Ensure interactive controls (play/pause, sliders, drag handles) have appropriate ARIA attributes, semantic roles, and keyboard navigation support.
-5. **Quality Checks**:
+6. **Quality Checks**:
    - Always verify that new or modified files pass `npm run tsc` or `npm run lint`.
-6. **Dependencies**:
+7. **Dependencies**:
    - Do not install new third-party npm packages without checking with the user first.
 
 ---
@@ -104,24 +112,20 @@ Use this section to track upcoming features, architectural ideas, and long-term 
 ### Playlists & Library Management
 
 - [ ] Enhanced playlist drag-and-drop reordering with animations
-- [ ] Custom user-created playlists and local export/import (JSON / M3U)
-- [ ] Search, filter, and sorting options for the music library index page
-- [ ] Track lyrics or liner notes viewer
+- [ ] Search and sorting options for the music library index page
 
 ### UI & Polish
 
-- [ ] Mini-player floating bar when scrolling away from main player view
-- [ ] Smooth page transitions and optimistic playback state updates
+- [ ] Optimistic playback state updates
 - [ ] Expanded dark/light mode accents and customizable player color themes
 
 ### Community, Auth & Downloads
 
-- [ ] User authentication to gate interactive features from bots. Will be on D1 with BetterAuth.
+- [ ] Add more sharing options
 - [ ] Timeline-anchored comments (Mixcloud-style comments tied to specific timestamps in a track)
-- [ ] Comment moderation (spam filtering or manual approval)
-- [ ] Authenticated track downloads (gated behind login, alongside commenting)
-- [ ] Favouriting items
-- [ ] Maybe eventualy show a fav count, and listen count for tracks
+- [ ] Comments also appear on media item page
+- [ ] Comment moderation (spam filtering or manual approval)****
+- [ ] Show a listen count for tracks
 
 ---
 
