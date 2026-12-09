@@ -17,8 +17,6 @@ import { usePlayerControlsReady } from '@/modules/player/context/usePlayerContro
 import {
   faBackwardStep,
   faBars,
-  faCompress,
-  faExpand,
   faForwardStep,
   faHeadphones,
   faListUl,
@@ -203,7 +201,6 @@ export function MainMenu() {
           ? [
               {
                 closeOnSelect: false,
-                icon: collapsed ? faExpand : faCompress,
                 id: 'page-collapse',
                 label: collapsed ? 'Expand page' : 'Collapse page',
                 onSelect: () => {
