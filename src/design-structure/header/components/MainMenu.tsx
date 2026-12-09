@@ -1,6 +1,11 @@
 'use client';
 
-import { PopoverMenu, usePageCollapse, type PopoverMenuItem } from '@/components';
+import {
+  PopoverMenu,
+  usePageCollapse,
+  useVisualizerSettings,
+  type PopoverMenuItem,
+} from '@/components';
 import { FavoriteButton } from '@/components/buttons/FavoriteButton';
 import { IconButton } from '@/components/buttons/IconButton';
 import { trackEvent } from '@/lib/analytics';
@@ -22,6 +27,7 @@ import {
   faPlay,
   faRightFromBracket,
   faRightToBracket,
+  faTv,
 } from '@fortawesome/free-solid-svg-icons';
 import { useState } from 'react';
 
@@ -29,6 +35,8 @@ import { useState } from 'react';
 
 export function MainMenu() {
   const { collapsed, setCollapsed, toggleCollapsed } = usePageCollapse();
+  const { backgroundEnabled, analyserEnabled, setBackgroundEnabled, setAnalyserEnabled } =
+    useVisualizerSettings();
   const { data: session, isPending } = useSession();
   const { openAuthModal } = useAuthModal();
   const { isReady } = usePlayerControlsReady();
@@ -188,20 +196,46 @@ export function MainMenu() {
       type: 'accordion',
     },
 
-    // Collapse / expand page
+    // Display
     {
-      icon: collapsed ? faExpand : faCompress,
-      id: 'page-collapse',
-      label: collapsed ? 'Expand page' : 'Collapse page',
-      onSelect: () => {
-        trackEvent('navigation_menu_item_click', {
-          item_name: collapsed ? 'expand_page' : 'collapse_page',
-        });
-        toggleCollapsed();
-      },
-      type: 'action',
+      children: [
+        ...(backgroundEnabled || analyserEnabled
+          ? [
+              {
+                closeOnSelect: false,
+                icon: collapsed ? faExpand : faCompress,
+                id: 'page-collapse',
+                label: collapsed ? 'Expand page' : 'Collapse page',
+                onSelect: () => {
+                  trackEvent('navigation_menu_item_click', {
+                    item_name: collapsed ? 'expand_page' : 'collapse_page',
+                  });
+                  toggleCollapsed();
+                },
+                type: 'action' as const,
+              },
+            ]
+          : []),
+        {
+          closeOnSelect: false,
+          id: 'background-toggle',
+          label: backgroundEnabled ? 'Disable background' : 'Enable background',
+          onSelect: () => setBackgroundEnabled(!backgroundEnabled),
+          type: 'action',
+        },
+        {
+          closeOnSelect: false,
+          id: 'analyser-toggle',
+          label: analyserEnabled ? 'Disable visualizer' : 'Enable visualizer',
+          onSelect: () => setAnalyserEnabled(!analyserEnabled),
+          type: 'action',
+        },
+      ],
+      icon: faTv,
+      id: 'display',
+      label: 'Display',
+      type: 'accordion',
     },
-
     // Login
     ...[loginItem],
   ];

@@ -4,6 +4,7 @@ import {
   NavigationProgressProvider,
   PageCollapseProvider,
   TooltipProvider,
+  VisualizerSettingsProvider,
 } from '@/components';
 import { HeaderProvider } from '@/design-structure/header';
 import { AuthModalProvider } from '@/modules/auth/components/AuthModalProvider';
@@ -19,16 +20,18 @@ export default function ClientProviders({ children }: { children: React.ReactNod
       <NavigationProgressBar />
       <TooltipProvider>
         <PageCollapseProvider>
-          <AuthModalProvider>
-            <FavouritesProvider>
-              <HeaderProvider>
-                <PlayerProvider>
-                  <GoogleAnalytics />
-                  {children}
-                </PlayerProvider>
-              </HeaderProvider>
-            </FavouritesProvider>
-          </AuthModalProvider>
+          <VisualizerSettingsProvider>
+            <AuthModalProvider>
+              <FavouritesProvider>
+                <HeaderProvider>
+                  <PlayerProvider>
+                    <GoogleAnalytics />
+                    {children}
+                  </PlayerProvider>
+                </HeaderProvider>
+              </FavouritesProvider>
+            </AuthModalProvider>
+          </VisualizerSettingsProvider>
         </PageCollapseProvider>
       </TooltipProvider>
     </NavigationProgressProvider>

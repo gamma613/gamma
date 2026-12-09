@@ -5,7 +5,7 @@ import {
   VisualizerBarsConfig,
   VisualizerBarsProps,
 } from '../components/animation/VisualizerBars';
-import { usePageCollapse } from '../components/layout';
+import { usePageCollapse, useVisualizerSettings } from '../components/layout';
 
 // ----------------------------------------------------------------------
 
@@ -20,6 +20,8 @@ export function VisualizerBarsLayer({
   config: Omit<VisualizerBarsConfig, 'opacity'>;
 }) {
   const { collapsed } = usePageCollapse();
+  const { analyserEnabled } = useVisualizerSettings();
+  if (!analyserEnabled) return null;
   return (
     <VisualizerBars
       config={{
