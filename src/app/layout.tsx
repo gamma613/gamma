@@ -1,14 +1,14 @@
-import { Header } from '@/app/design-structure/header';
-import { VisualizerBarsLayer } from '@/app/design-structure/VisualizerBarsLayer';
 import { BokehBackground } from '@/components';
+import { Header } from '@/design-structure/header';
+import { VisualizerBarsLayer } from '@/design-structure/VisualizerBarsLayer';
 import { DEFAULT_SOCIAL_IMAGE } from '@/lib/metadata';
 import { cn } from '@/lib/utils';
 import { monoFonts, sansFonts } from '@/theme/fonts';
 import '@/theme/styles/app.css';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import type { Metadata } from 'next';
-import ClientProviders from './design-structure/ClientProviders';
-import { DevVersionMeta } from './design-structure/DevVersionMeta';
+import ClientProviders from '../design-structure/ClientProviders';
+import { DevVersionMeta } from '../design-structure/DevVersionMeta';
 
 const fontVars = [
   ...Object.values(sansFonts).map((f) => f.variable),

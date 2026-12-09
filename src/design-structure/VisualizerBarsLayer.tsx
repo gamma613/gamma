@@ -4,8 +4,8 @@ import {
   VisualizerBars,
   VisualizerBarsConfig,
   VisualizerBarsProps,
-} from '../../components/animation/VisualizerBars';
-import { usePageCollapse } from '../../components/layout';
+} from '../components/animation/VisualizerBars';
+import { usePageCollapse } from '../components/layout';
 
 // ----------------------------------------------------------------------
 

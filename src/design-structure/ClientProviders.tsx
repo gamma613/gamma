@@ -1,11 +1,11 @@
-import '@/app/fontawesome';
-import { HeaderProvider } from '@/app/design-structure/header';
+import '@/lib/fontawesome';
 import {
   NavigationProgressBar,
   NavigationProgressProvider,
   PageCollapseProvider,
   TooltipProvider,
 } from '@/components';
+import { HeaderProvider } from '@/design-structure/header';
 import { AuthModalProvider } from '@/modules/auth/components/AuthModalProvider';
 import { FavouritesProvider } from '@/modules/favourites';
 import { PlayerProvider } from '@/modules/player';
