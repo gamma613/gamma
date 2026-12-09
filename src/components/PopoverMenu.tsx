@@ -12,6 +12,7 @@ import type { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { Popover, PopoverContent, PopoverTrigger, type PopoverContentProps } from './Popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from './Tooltip';
 
 /** A navigational link displayed as a row in a popover menu. */
 export type PopoverMenuLink = {
@@ -96,6 +97,8 @@ type PopoverMenuProps = {
   sideOffset?: number;
   /** Single element used as the popover trigger. */
   trigger: ReactElement;
+  /** Optional accessible tooltip shown for the popover trigger. */
+  triggerTooltip?: string;
 };
 
 // ----------------------------------------------------------------------
@@ -120,6 +123,7 @@ export function PopoverMenu({
   side = 'top',
   sideOffset = 8,
   trigger,
+  triggerTooltip,
 }: PopoverMenuProps) {
   const [open, setOpen] = useState(false);
   const [expandedItem, setExpandedItem] = useState<string | undefined>();
@@ -252,7 +256,16 @@ export function PopoverMenu({
 
   return (
     <Popover onOpenChange={setPopoverOpen} open={open}>
-      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+      {triggerTooltip ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+          </TooltipTrigger>
+          <TooltipContent side="top">{triggerTooltip}</TooltipContent>
+        </Tooltip>
+      ) : (
+        <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+      )}
       <PopoverContent
         align={align}
         aria-label={label}
