@@ -26,11 +26,11 @@ function requiredEnv(name: string): string {
   return value;
 }
 
-function createPresignedGetUrl(key: string): URL {
-  const accountId = requiredEnv('R2_ACCOUNT_ID');
-  const bucket = process.env.R2_BUCKET || 'gamma-media';
-  const accessKeyId = requiredEnv('R2_ACCESS_KEY_ID');
-  const secretAccessKey = requiredEnv('R2_SECRET_ACCESS_KEY');
+function createPresignedGetUrl(key: string, responseContentDisposition?: string): URL {
+  const accountId = requiredEnv('CLOUDFLARE_ACCOUNT_ID');
+  const bucket = process.env.MEDIA_R2_BUCKET || 'gamma-media';
+  const accessKeyId = requiredEnv('MEDIA_R2_ACCESS_KEY_ID');
+  const secretAccessKey = requiredEnv('MEDIA_R2_SECRET_ACCESS_KEY');
   const endpoint = new URL(`https://${accountId}.r2.cloudflarestorage.com`);
   const canonicalUri = `/${awsEncode(bucket)}/${key.split('/').map(awsEncode).join('/')}`;
   const now = new Date();
@@ -38,19 +38,22 @@ function createPresignedGetUrl(key: string): URL {
   const dateStamp = amzDate.slice(0, 8);
   const credentialScope = `${dateStamp}/${R2_REGION}/${R2_SERVICE}/aws4_request`;
 
-  const query = [
+  const query: [string, string][] = [
     ['X-Amz-Algorithm', 'AWS4-HMAC-SHA256'],
     ['X-Amz-Credential', `${accessKeyId}/${credentialScope}`],
     ['X-Amz-Date', amzDate],
     ['X-Amz-Expires', String(SIGNED_URL_TTL_SECONDS)],
     ['X-Amz-SignedHeaders', 'host'],
-  ] as const;
+  ];
+  if (responseContentDisposition) {
+    query.push(['response-content-disposition', responseContentDisposition]);
+  }
   const canonicalQuery = [...query]
     .map(([name, value]) => [awsEncode(name), awsEncode(value)] as const)
     .sort(([leftName, leftValue], [rightName, rightValue]) =>
       leftName === rightName
-        ? leftValue.localeCompare(rightValue)
-        : leftName.localeCompare(rightName)
+        ? compareCanonicalValues(leftValue, rightValue)
+        : compareCanonicalValues(leftName, rightName)
     )
     .map(([name, value]) => `${name}=${value}`)
     .join('&');
@@ -82,6 +85,10 @@ function createPresignedGetUrl(key: string): URL {
 }
 
 /** Returns a short-lived presigned R2 GET URL so clients stream audio directly from R2. */
-export function getR2AudioUrl(slug: string): URL {
-  return createPresignedGetUrl(`${slug}.mp3`);
+export function getR2AudioUrl(slug: string, responseContentDisposition?: string): URL {
+  return createPresignedGetUrl(`${slug}.mp3`, responseContentDisposition);
+}
+
+function compareCanonicalValues(left: string, right: string) {
+  return left < right ? -1 : left > right ? 1 : 0;
 }

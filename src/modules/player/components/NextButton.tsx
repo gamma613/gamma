@@ -26,7 +26,7 @@ export function NextButton({ className, ...buttonProps }: NextButtonProps) {
           onClick={() => {
             if (disabled) return;
             trackEvent('now_playing_control_click', { control: 'forward' });
-            playNext();
+            playNext({ preservePlaying: true });
           }}
           className={className}
           {...buttonProps}

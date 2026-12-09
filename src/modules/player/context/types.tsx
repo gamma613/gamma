@@ -38,6 +38,7 @@ export type PlayerActions = {
     opts?: {
       seekSeconds?: number;
       suppressHistory?: boolean;
+      preservePlaying?: boolean;
       /**
        * Controls whether a playback change should push onto the navigation stacks.
        * - `push` (default): push previous track to `backStack` and clear `forwardStack`
@@ -48,11 +49,16 @@ export type PlayerActions = {
   ) => void;
   playId: (
     track: PlayerTrackId,
-    opts?: { seekSeconds?: number; suppressHistory?: boolean; navigation?: 'push' | 'none' }
+    opts?: {
+      seekSeconds?: number;
+      suppressHistory?: boolean;
+      preservePlaying?: boolean;
+      navigation?: 'push' | 'none';
+    }
   ) => void;
-  playFromHistory: (trackId: PlayerTrackId) => void;
+  playFromHistory: (trackId: PlayerTrackId, opts?: { preservePlaying?: boolean }) => void;
   playPrevious: () => void;
-  playNext: () => void;
+  playNext: (opts?: { preservePlaying?: boolean }) => void;
   queueNext: (trackId: PlayerTrackId, opts?: { removeFromHistory?: boolean }) => void;
   enqueue: (trackId: PlayerTrackId, opts?: { removeFromHistory?: boolean }) => void;
   reorderQueue: (fromIndex: number, toIndex: number) => void;

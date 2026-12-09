@@ -12,12 +12,13 @@ export function NowPlaying() {
 
   return (
     <PlaylistSection
-      title="Now playing"
+      hideWhenEmpty
+      hideInlineFavourite
       itemKey="now-playing"
       items={items}
       itemsPerPage={1}
-      hideWhenEmpty
       renderActions={(trackId) => <PlayInPlayerButton slug={trackId} className="size-11" />}
+      title="Now playing"
     />
   );
 }

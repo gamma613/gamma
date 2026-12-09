@@ -1,6 +1,7 @@
 import fs from 'fs';
 import fsp from 'fs/promises';
 import path from 'path';
+import { auth } from '@/lib/auth';
 import { getMusicItem } from '@/lib/music/getMusicItem';
 import { getR2AudioUrl } from '@/lib/music/r2Audio';
 import { resolveMusicAudioFile } from '@/lib/music/resolveAsset';
@@ -11,19 +12,28 @@ import { NextResponse } from 'next/server';
 
 export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const isDownload = new URL(req.url).searchParams.get('download') === '1';
+
+  // Downloads require auth
+  if (isDownload) {
+    const session = await auth.api.getSession({ headers: req.headers });
+    if (!session) {
+      return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+    }
+  }
 
   try {
     const item = getMusicItem(slug);
     if (!item) throw new Error(`Music item not found: ${slug}`);
+    const filename = `${item.artist ? `${item.artist} - ` : ''}${item.title || slug}.mp3`;
+    const contentDisposition = isDownload ? createAttachmentDisposition(filename) : undefined;
 
     if (process.env.MEDIA_STORAGE === 'r2') {
-      // Redirect so audio bytes stream directly from R2 rather than through Next.js/Vercel.
-      // Never CDN-cache a presigned URL response, or expired signatures will be served.
-      return NextResponse.redirect(getR2AudioUrl(slug), {
+      // Keep bytes on R2. Downloads use a signed response override so R2 returns an
+      // attachment; playback keeps the object's normal inline audio disposition.
+      return NextResponse.redirect(getR2AudioUrl(slug, contentDisposition), {
         status: 307,
-        headers: {
-          'Cache-Control': 'private, no-store',
-        },
+        headers: { 'Cache-Control': 'private, no-store' },
       });
     }
 
@@ -47,6 +57,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
           'Content-Length': fileSize.toString(),
           'Accept-Ranges': 'bytes',
           'Cache-Control': 'public, max-age=300, s-maxage=1800, stale-while-revalidate=604800',
+          ...(contentDisposition ? { 'Content-Disposition': contentDisposition } : {}),
         },
       });
     }
@@ -67,9 +78,19 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
         'Content-Length': chunkSize.toString(),
         'Content-Type': contentType,
         'Cache-Control': 'public, max-age=300, s-maxage=1800, stale-while-revalidate=604800',
+        ...(contentDisposition ? { 'Content-Disposition': contentDisposition } : {}),
       },
     });
   } catch {
     return new NextResponse('Not found', { status: 404 });
   }
+}
+
+function createAttachmentDisposition(filename: string) {
+  const fallback = filename.replace(/[\r\n"\\]/g, '_').replace(/[^\x20-\x7E]/g, '_');
+  const encoded = encodeURIComponent(filename).replace(
+    /['()*]/g,
+    (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`
+  );
+  return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { H2 } from '@/components';
+import { H2, type PopoverMenuItem } from '@/components';
 import { getMusicBySlug } from '@/lib/music/allMusicIndex';
 import type { PlayerTrackId } from '../../../context/types';
 import { usePlayerMain } from '../../../context/usePlayerMain';
@@ -23,13 +23,14 @@ export type PlaylistSectionRenderContext<TMeta = undefined> = {
 export function PlaylistSection<TMeta = undefined>({
   empty,
   headerRight,
+  hideInlineFavourite = false,
   hideWhenEmpty,
   itemKey,
   items,
   itemsPerPage = 10,
   listClassName = 'space-y-2',
-  actionsInPopover,
   renderActions,
+  renderMenuItems,
   renderBeforeActions,
   renderAfterItem,
   renderBeforeItem,
@@ -39,17 +40,20 @@ export function PlaylistSection<TMeta = undefined>({
 }: {
   empty?: React.ReactNode;
   headerRight?: React.ReactNode;
+  hideInlineFavourite?: boolean;
   hideWhenEmpty?: boolean;
   itemKey: string;
   items: PlaylistSectionItem<TMeta>[];
   itemsPerPage?: number;
   listClassName?: string;
-  /** When true, actions render inside an ellipsis popover. */
-  actionsInPopover?: boolean;
   renderActions?: (
     trackId: PlayerTrackId,
     ctx: PlaylistSectionRenderContext<TMeta>
   ) => React.ReactNode;
+  renderMenuItems?: (
+    trackId: PlayerTrackId,
+    ctx: PlaylistSectionRenderContext<TMeta>
+  ) => PopoverMenuItem[];
   renderBeforeActions?: (
     trackId: PlayerTrackId,
     ctx: PlaylistSectionRenderContext<TMeta>
@@ -89,13 +93,14 @@ export function PlaylistSection<TMeta = undefined>({
     <PlaylistSectionReady
       empty={empty}
       headerRight={headerRight}
+      hideInlineFavourite={hideInlineFavourite}
       hideWhenEmpty={hideWhenEmpty}
       itemKey={itemKey}
       items={items}
       itemsPerPage={itemsPerPage}
       listClassName={listClassName}
-      actionsInPopover={actionsInPopover}
       renderActions={renderActions}
+      renderMenuItems={renderMenuItems}
       renderBeforeActions={renderBeforeActions}
       renderAfterItem={renderAfterItem}
       renderBeforeItem={renderBeforeItem}
@@ -109,13 +114,14 @@ export function PlaylistSection<TMeta = undefined>({
 function PlaylistSectionReady<TMeta = undefined>({
   empty,
   headerRight,
+  hideInlineFavourite,
   hideWhenEmpty,
   itemKey,
   items,
   itemsPerPage,
   listClassName,
-  actionsInPopover,
   renderActions,
+  renderMenuItems,
   renderBeforeActions,
   renderAfterItem,
   renderBeforeItem,
@@ -125,16 +131,20 @@ function PlaylistSectionReady<TMeta = undefined>({
 }: {
   empty?: React.ReactNode;
   headerRight?: React.ReactNode;
+  hideInlineFavourite: boolean;
   hideWhenEmpty?: boolean;
   itemKey: string;
   items: PlaylistSectionItem<TMeta>[];
   itemsPerPage: number;
   listClassName: string;
-  actionsInPopover?: boolean;
   renderActions?: (
     trackId: PlayerTrackId,
     ctx: PlaylistSectionRenderContext<TMeta>
   ) => React.ReactNode;
+  renderMenuItems?: (
+    trackId: PlayerTrackId,
+    ctx: PlaylistSectionRenderContext<TMeta>
+  ) => PopoverMenuItem[];
   renderBeforeActions?: (
     trackId: PlayerTrackId,
     ctx: PlaylistSectionRenderContext<TMeta>
@@ -222,14 +232,13 @@ function PlaylistSectionReady<TMeta = undefined>({
                 <>
                   {renderBeforeItem?.(trackId, ctx)}
                   <MusicRow
-                    trackId={trackId}
+                    actions={renderActions?.(trackId, ctx)}
+                    beforeActions={renderBeforeActions?.(trackId, ctx)}
+                    hideInlineFavourite={hideInlineFavourite}
                     item={playlistItem}
                     left={renderLeft?.(trackId, ctx)}
-                    beforeActions={renderBeforeActions?.(trackId, ctx)}
-                    actions={renderActions?.(trackId, ctx)}
-                    actionsPopover={
-                      actionsInPopover && renderActions ? renderActions(trackId, ctx) : undefined
-                    }
+                    menuItems={renderMenuItems?.(trackId, ctx)}
+                    trackId={trackId}
                   />
                   {renderAfterItem?.(trackId, ctx)}
                 </>

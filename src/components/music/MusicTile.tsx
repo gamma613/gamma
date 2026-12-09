@@ -1,9 +1,17 @@
 'use client';
 
+import { FavoriteButton } from '@/components/buttons/FavoriteButton';
 import { AppLink } from '@/components/navigation';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/Tooltip';
 import type { Music } from '@/lib/music/allMusicIndex';
+import { hasDistinctArtist } from '@/lib/music/hasDistinctArtist';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
+import { useTrackFavourite } from '@/modules/favourites/useTrackFavourite';
+import {
+  formatFavouriteCount,
+  useTrackFavouriteCount,
+} from '@/modules/favourites/useTrackFavouriteCount';
 import { PlayInPlayerButton } from '@/modules/player';
 import Image from 'next/image';
 import { GenreList } from './GenreList';
@@ -28,9 +36,15 @@ export function MusicTile({
   const href = ROUTES.music(slug).root;
   const coverSrc = ROUTES.music(slug).art('cover');
   const mixType = type === 'mix' ? item.mixType : null;
-  const hasDistinctArtist = Boolean(artist && artist.toLowerCase() !== 'gamma');
+  const showArtist = hasDistinctArtist(artist);
   const visibleGenres = (genres ?? []).filter(Boolean);
   const visibleTags = (tags ?? []).filter(Boolean);
+  const favourite = useTrackFavourite(slug);
+  const favouriteCount = useTrackFavouriteCount(slug);
+  const favouriteCountLabel =
+    !favouriteCount.isLoading && favouriteCount.count !== null && favouriteCount.count > 0
+      ? formatFavouriteCount(favouriteCount.count)
+      : undefined;
 
   return (
     <article
@@ -67,7 +81,7 @@ export function MusicTile({
         >
           <h3 className="font-semibold text-foreground text-xs sm:text-sm leading-snug line-clamp-2 group-hover/title:underline">
             {title}
-            {hasDistinctArtist ? ` - ${artist}` : ''}
+            {showArtist ? ` - ${artist}` : ''}
           </h3>
         </AppLink>
 
@@ -97,12 +111,33 @@ export function MusicTile({
         )}
       </div>
 
-      {/* Play button */}
-      <PlayInPlayerButton
-        slug={slug}
-        progressShape="none"
-        className="mt-2.5 sm:mt-3 w-full rounded-lg shadow-xs hover:brightness-110 transition"
-      />
+      {/* Buttons */}
+      <div className="mt-2 flex items-center gap-2">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <FavoriteButton
+              size="md"
+              iconSize="md"
+              variant="outline"
+              className="shrink-0"
+              actionLabel={favourite.actionLabel}
+              isFavourite={favourite.isFavourite}
+              isLoading={favourite.isLoading}
+              isBusy={favourite.isRefreshing || favourite.isPending}
+              label={favouriteCountLabel}
+              onToggle={favourite.toggle}
+            />
+          </TooltipTrigger>
+          <TooltipContent side="top">{favourite.actionLabel}</TooltipContent>
+        </Tooltip>
+
+        {/* Play button */}
+        <PlayInPlayerButton
+          slug={slug}
+          progressShape="none"
+          className="min-w-0 flex-1 rounded-lg shadow-xs hover:brightness-110 transition"
+        />
+      </div>
     </article>
   );
 }

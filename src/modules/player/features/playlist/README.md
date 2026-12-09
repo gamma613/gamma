@@ -49,6 +49,9 @@ When you hit Next:
 3. otherwise recompute On Deck and try again
 4. otherwise loop from the most recent History item when available
 
+Manual Next preserves the current play/pause state; advancing automatically at the end of a
+track continues playback.
+
 ### Previous (`playPrevious`)
 
 When you hit Previous:
@@ -57,6 +60,8 @@ When you hit Previous:
 2. remove that item, plus any more-recent skipped History items, from History
 3. prepend the forward path to User Queue
 4. play the chosen History item
+
+Previous preserves the current play/pause state.
 
 Example:
 
