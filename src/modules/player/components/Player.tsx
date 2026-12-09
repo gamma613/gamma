@@ -1,5 +1,6 @@
 'use client';
 
+import { ROUTES } from '@/lib/routes';
 import { useHydrated } from '@/lib/useHydrated';
 import { useCallback, useEffect, useRef } from 'react';
 import ReactPlayer from 'react-player';
@@ -18,6 +19,27 @@ export const Player = () => {
   const { muted, volume } = usePlayerVolume();
   const { positionSeconds, setPositionSeconds } = usePlayerProgress();
   const hasRestoredRef = useRef(false);
+  const trackSlug = track?.slug;
+  const trackTitle = track?.title;
+  const trackArtist = track?.artist;
+  const trackCover = track?.cover;
+
+  // Ensure currently playing media item is reflected in metadata
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+
+    if (!trackSlug) {
+      navigator.mediaSession.metadata = null;
+      return;
+    }
+
+    const cover = trackCover ?? ROUTES.music(encodeURIComponent(trackSlug)).art('cover');
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: trackTitle ?? trackSlug,
+      ...(trackArtist ? { artist: trackArtist } : {}),
+      artwork: [{ src: new URL(cover, window.location.href).href }],
+    });
+  }, [trackArtist, trackCover, trackSlug, trackTitle]);
 
   const restoreIfNeeded = useCallback(() => {
     if (hasRestoredRef.current) return;
