@@ -95,8 +95,7 @@ export const FavoriteButton = forwardRef<HTMLButtonElement, FavoriteButtonProps>
             className={cn(
               iconClassNameBySize[iconSize ?? size],
               'favorite-heart__icon',
-              isFavourite ? 'text-rose-500' : 'text-zinc-400',
-              !isFavourite && 'dark:text-zinc-500',
+              isFavourite && 'text-rose-500',
               isLoading && 'favorite-heart__icon--thinking',
               animation === 'pop' && 'favorite-heart__icon--pop',
               animation === 'breaking' && 'favorite-heart__icon--breaking'
