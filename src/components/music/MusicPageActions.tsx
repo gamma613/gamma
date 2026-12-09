@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@/components';
+import { Button, PopoverMenu, Tooltip, TooltipContent, TooltipTrigger } from '@/components';
 import { FavoriteButton } from '@/components/buttons/FavoriteButton';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -12,9 +12,8 @@ import {
   useTrackFavouriteCount,
 } from '@/modules/favourites';
 import { PlayInPlayerButton } from '@/modules/player';
-import { faDownload, faShareNodes } from '@fortawesome/free-solid-svg-icons';
+import { faDownload, faLink, faShareNodes } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Popover } from 'radix-ui';
 import { useEffect, useRef, useState } from 'react';
 
 // ----------------------------------------------------------------------
@@ -126,41 +125,31 @@ export function MusicPageActions({
         <TooltipContent side="top">Download</TooltipContent>
       </Tooltip>
 
-      <Popover.Root>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Popover.Trigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                aria-label="Share"
-                className="h-10 gap-2 rounded-full px-4"
-              >
-                <FontAwesomeIcon icon={faShareNodes} />
-              </Button>
-            </Popover.Trigger>
-          </TooltipTrigger>
-          <TooltipContent side="top">Share</TooltipContent>
-        </Tooltip>
-        <Popover.Portal>
-          <Popover.Content
-            align="start"
-            sideOffset={8}
-            aria-label="Share this item"
-            className="z-50 rounded-lg border bg-background/90 p-1 text-popover-foreground shadow-md supports-backdrop-filter:backdrop-blur-md"
+      <PopoverMenu
+        align="start"
+        items={[
+          {
+            closeOnSelect: false,
+            icon: faLink,
+            id: 'copy-link',
+            label: copied ? 'Link Copied' : 'Copy link',
+            onSelect: copyLink,
+            type: 'action',
+          },
+        ]}
+        label="Share this item"
+        triggerTooltip="Share"
+        trigger={
+          <Button
+            type="button"
+            variant="outline"
+            aria-label="Share"
+            className="h-10 gap-2 rounded-full px-4"
           >
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="justify-start px-3"
-              onClick={copyLink}
-            >
-              {copied ? 'Link Copied' : 'Copy link'}
-            </Button>
-          </Popover.Content>
-        </Popover.Portal>
-      </Popover.Root>
+            <FontAwesomeIcon icon={faShareNodes} />
+          </Button>
+        }
+      />
     </div>
   );
 }
