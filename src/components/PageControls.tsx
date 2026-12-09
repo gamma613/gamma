@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@/components';
-import { usePageCollapse } from '@/components/layout';
+import { usePageCollapse, useVisualizerSettings } from '@/components/layout';
 import { trackEvent } from '@/lib/analytics';
 import { useHydrated } from '@/lib/useHydrated';
 import { cn } from '@/lib/utils';
@@ -14,10 +14,11 @@ import { createPortal } from 'react-dom';
 export function PageControls() {
   const hydrated = useHydrated();
   const { collapsed, toggleCollapsed } = usePageCollapse();
+  const { backgroundEnabled, analyserEnabled } = useVisualizerSettings();
 
   const collapseLabel = collapsed ? 'Expand page' : 'Collapse page';
 
-  if (!hydrated) return null;
+  if (!hydrated || (!backgroundEnabled && !analyserEnabled)) return null;
 
   return createPortal(
     <div

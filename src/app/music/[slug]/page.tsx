@@ -75,7 +75,7 @@ export default async function MusicItemPage({ params }: Props) {
         slug={slug}
       />
 
-      <MusicItemSections className="mt-3" item={item} />
+      <MusicItemSections className="my-3" item={item} />
     </PageWrapper>
   );
 }

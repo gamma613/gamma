@@ -1,4 +1,4 @@
-import { BokehBackground } from '@/components';
+import { BokehBackgroundLayer } from '@/design-structure/BokehBackgroundLayer';
 import { Header } from '@/design-structure/header';
 import { VisualizerBarsLayer } from '@/design-structure/VisualizerBarsLayer';
 import { DEFAULT_SOCIAL_IMAGE } from '@/lib/metadata';
@@ -48,7 +48,7 @@ export default function RootLayout({
         {process.env.NODE_ENV === 'development' && <DevVersionMeta />}
         <ClientProviders>
           <div className="relative min-h-screen">
-            <BokehBackground className="z-0" />
+            <BokehBackgroundLayer />
 
             <VisualizerBarsLayer
               className="fixed inset-x-0 top-0 bottom-(--header-height) z-10"
