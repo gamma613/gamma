@@ -98,25 +98,13 @@ export function MainMenu() {
       type: 'link',
     },
 
-    // Playlist
-    {
-      href: '/playlist',
-      icon: faListUl,
-      id: 'playlist',
-      label: 'Playlist',
-      onNavigate: () => {
-        trackEvent('navigation_menu_item_click', { item_name: 'playlist' });
-        setCollapsed(false);
-      },
-      type: 'link',
-    },
-
     // Separator
     // { id: 'page-actions-divider', type: 'separator' },
 
     // Media player
     {
       children: [
+        // Play / pause
         {
           closeOnSelect: false,
           disabled: controlsDisabled,
@@ -130,6 +118,8 @@ export function MainMenu() {
           },
           type: 'action',
         },
+
+        // Previous
         {
           closeOnSelect: false,
           disabled: controlsDisabled || !hasPreviousTrack,
@@ -143,6 +133,8 @@ export function MainMenu() {
           },
           type: 'action',
         },
+
+        // Next
         {
           closeOnSelect: false,
           disabled: controlsDisabled,
@@ -156,6 +148,21 @@ export function MainMenu() {
           },
           type: 'action',
         },
+
+        // Playlist
+        {
+          href: '/playlist',
+          icon: faListUl,
+          id: 'playlist',
+          label: 'Playlist',
+          onNavigate: () => {
+            trackEvent('navigation_menu_item_click', { item_name: 'playlist' });
+            setCollapsed(false);
+          },
+          type: 'link',
+        },
+
+        // Favourite
         {
           content: (
             <FavoriteButton
