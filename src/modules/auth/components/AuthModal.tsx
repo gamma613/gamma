@@ -3,9 +3,10 @@
 import { Button } from '@/components';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useState, type SubmitEvent } from 'react';
-import { signIn, signUp } from '../authClient';
+import { authClient, signIn, signUp } from '../authClient';
 
 export type AuthMode = 'signin' | 'signup';
+type ModalMode = AuthMode | 'reset-request';
 
 export interface AuthModalProps {
   open: boolean;
@@ -14,16 +15,18 @@ export interface AuthModalProps {
 }
 
 export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthModalProps) {
-  const [mode, setMode] = useState<AuthMode>(defaultMode);
+  const [mode, setMode] = useState<ModalMode>(defaultMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [resetRequested, setResetRequested] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const resetForm = (nextMode: AuthMode) => {
+  const resetForm = (nextMode: ModalMode) => {
     setMode(nextMode);
     setError(null);
+    setResetRequested(false);
   };
 
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
@@ -32,7 +35,18 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
     setIsSubmitting(true);
 
     try {
-      if (mode === 'signup') {
+      if (mode === 'reset-request') {
+        const { error: resetError } = await authClient.requestPasswordReset({
+          email,
+          redirectTo: `${window.location.origin}/reset-password`,
+        });
+        if (resetError) {
+          setError(resetError.message ?? 'Could not send a password reset email.');
+          return;
+        }
+        setResetRequested(true);
+        return;
+      } else if (mode === 'signup') {
         const { error: signUpError } = await signUp.email({
           email,
           password,
@@ -74,7 +88,11 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
         >
           <div className="mb-4 flex items-center justify-between">
             <Dialog.Title className="text-lg font-semibold">
-              {mode === 'signin' ? 'Returning user' : 'Create an account'}
+              {mode === 'signin'
+                ? 'Returning user'
+                : mode === 'signup'
+                  ? 'Create an account'
+                  : 'Reset your password'}
             </Dialog.Title>
             <Dialog.Close
               aria-label="Close authentication modal"
@@ -84,109 +102,169 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
             </Dialog.Close>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Authentication mode"
-            className="mb-5 grid grid-cols-2 rounded-lg bg-zinc-900 p-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'signin'}
-              onClick={() => resetForm('signin')}
-              className={`rounded-md py-1.5 text-sm font-medium transition ${
-                mode === 'signin'
-                  ? 'bg-zinc-800 text-white shadow-xs'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
+          {mode !== 'reset-request' && (
+            <div
+              role="tablist"
+              aria-label="Authentication mode"
+              className="mb-5 grid grid-cols-2 rounded-lg bg-zinc-900 p-1"
             >
-              Log in
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'signup'}
-              onClick={() => resetForm('signup')}
-              className={`rounded-md py-1.5 text-sm font-medium transition ${
-                mode === 'signup'
-                  ? 'bg-zinc-800 text-white shadow-xs'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              Register
-            </button>
-          </div>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'signin'}
+                onClick={() => resetForm('signin')}
+                className={`rounded-md py-1.5 text-sm font-medium transition ${
+                  mode === 'signin'
+                    ? 'bg-zinc-800 text-white shadow-xs'
+                    : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                Log in
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'signup'}
+                onClick={() => resetForm('signup')}
+                className={`rounded-md py-1.5 text-sm font-medium transition ${
+                  mode === 'signup'
+                    ? 'bg-zinc-800 text-white shadow-xs'
+                    : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                Register
+              </button>
+            </div>
+          )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {mode === 'signup' && (
+          {resetRequested ? (
+            <div className="space-y-4">
+              <p className="text-sm text-zinc-300" role="status">
+                If an account exists for <span className="font-medium text-zinc-100">{email}</span>,
+                you’ll receive an email with a link to reset your password.
+              </p>
+              <button
+                type="button"
+                onClick={() => resetForm('signin')}
+                className="text-sm text-zinc-300 underline underline-offset-4 hover:text-white"
+              >
+                Back to log in
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {mode === 'signup' && (
+                <div>
+                  <label
+                    htmlFor="auth-name"
+                    className="mb-1 block text-xs font-medium text-zinc-400"
+                  >
+                    Display name
+                  </label>
+                  <input
+                    id="auth-name"
+                    type="text"
+                    required
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-zinc-600 focus:outline-none"
+                  />
+                </div>
+              )}
+
               <div>
-                <label htmlFor="auth-name" className="mb-1 block text-xs font-medium text-zinc-400">
-                  Display name
+                <label
+                  htmlFor="auth-email"
+                  className="mb-1 block text-xs font-medium text-zinc-400"
+                >
+                  Email
                 </label>
                 <input
-                  id="auth-name"
-                  type="text"
+                  id="auth-email"
+                  type="email"
                   required
-                  autoComplete="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Your name"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
                   className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-zinc-600 focus:outline-none"
                 />
               </div>
-            )}
 
-            <div>
-              <label htmlFor="auth-email" className="mb-1 block text-xs font-medium text-zinc-400">
-                Email
-              </label>
-              <input
-                id="auth-email"
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-zinc-600 focus:outline-none"
-              />
-            </div>
+              {mode !== 'reset-request' && (
+                <div>
+                  <label
+                    htmlFor="auth-password"
+                    className="mb-1 block text-xs font-medium text-zinc-400"
+                  >
+                    Password
+                  </label>
+                  <input
+                    id="auth-password"
+                    type="password"
+                    required
+                    minLength={8}
+                    autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-zinc-600 focus:outline-none"
+                  />
+                </div>
+              )}
 
-            <div>
-              <label
-                htmlFor="auth-password"
-                className="mb-1 block text-xs font-medium text-zinc-400"
+              {error && (
+                <p role="alert" className="text-xs text-red-400">
+                  {error}
+                </p>
+              )}
+
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                size="lg"
+                className="w-full font-semibold"
               >
-                Password
-              </label>
-              <input
-                id="auth-password"
-                type="password"
-                required
-                minLength={8}
-                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-zinc-600 focus:outline-none"
-              />
-            </div>
-
-            {error && (
-              <p role="alert" className="text-xs text-red-400">
-                {error}
-              </p>
-            )}
-
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              size="lg"
-              className="w-full font-semibold"
-            >
-              {isSubmitting ? 'Please wait…' : mode === 'signin' ? 'Log in' : 'Create account'}
-            </Button>
-          </form>
+                {isSubmitting
+                  ? 'Please wait…'
+                  : mode === 'signin'
+                    ? 'Log in'
+                    : mode === 'signup'
+                      ? 'Create account'
+                      : 'Send reset link'}
+              </Button>
+              {mode === 'signin' && (
+                <button
+                  type="button"
+                  onClick={() => resetForm('reset-request')}
+                  className="block w-full text-center text-sm text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                >
+                  Forgot your password?
+                </button>
+              )}
+              {mode === 'reset-request' && (
+                <div className="text-center text-sm text-zinc-400">
+                  <button
+                    type="button"
+                    onClick={() => resetForm('signin')}
+                    className="hover:text-zinc-200 cursor-pointer"
+                  >
+                    Back to log in
+                  </button>
+                  <span className="px-2">·</span>
+                  <button
+                    type="button"
+                    onClick={() => resetForm('signup')}
+                    className="hover:text-zinc-200 cursor-pointer"
+                  >
+                    Register
+                  </button>
+                </div>
+              )}
+            </form>
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

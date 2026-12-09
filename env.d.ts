@@ -11,6 +11,7 @@ declare global {
       DB_D1_TOKEN: string;
       BETTER_AUTH_SECRET: string;
       BETTER_AUTH_URL: string;
+      RESEND_API_KEY: string;
       NEXT_PUBLIC_GA_MEASUREMENT_ID?: string;
       VERCEL_OIDC_TOKEN?: string;
     }
