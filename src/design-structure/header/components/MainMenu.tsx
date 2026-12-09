@@ -207,6 +207,7 @@ export function MainMenu() {
       itemClassName="text-md"
       items={items}
       label="Main navigation menu"
+      portalled
       side="top"
       sideOffset={8}
       trigger={

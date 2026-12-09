@@ -89,6 +89,8 @@ type PopoverMenuProps = {
   label: string;
   /** Called when the popover opens or closes. */
   onOpenChange?: (open: boolean) => void;
+  /** Render the popover in a portal, outside surrounding stacking contexts. */
+  portalled?: boolean;
   /** Side of the trigger on which to place the panel. */
   side?: PopoverContentProps['side'];
   sideOffset?: number;
@@ -114,6 +116,7 @@ export function PopoverMenu({
   items,
   label,
   onOpenChange,
+  portalled = false,
   side = 'top',
   sideOffset = 8,
   trigger,
@@ -259,7 +262,7 @@ export function PopoverMenu({
         )}
         forceMount
         hidden={!open}
-        portalled={false}
+        portalled={portalled}
         side={side}
         sideOffset={sideOffset}
       >
