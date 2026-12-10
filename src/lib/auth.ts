@@ -3,6 +3,7 @@ import * as schema from '@/lib/db/schema';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { SITE_CONFIG } from './config';
+import { sendEmail } from './email';
 
 // ----------------------------------------------------------------------
 
@@ -14,24 +15,26 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    requireEmailVerification: true,
     async sendResetPassword({ user, url }) {
-      const response = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: `${SITE_CONFIG.name} <${SITE_CONFIG.email.noReply}>`, // Or onboarding@resend.dev for initial testing
-          to: user.email,
-          subject: `Reset your password for ${SITE_CONFIG.name}`,
-          html: `<p>Click <a href="${url}">here</a> to reset your password. This link expires in 1 hour.</p>`,
-        }),
+      await sendEmail({
+        to: user.email,
+        subject: `Reset your password for ${SITE_CONFIG.name}`,
+        html: `<p>Click <a href="${url}">here</a> to reset your password. This link expires in 1 hour.</p>`,
+        errorLabel: 'password reset email',
       });
-
-      if (!response.ok) {
-        console.error('Failed to send password reset email:', await response.text());
-      }
+    },
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    async sendVerificationEmail({ user, url }) {
+      await sendEmail({
+        to: user.email,
+        subject: `Verify your email for ${SITE_CONFIG.name}`,
+        html: `<p>Click <a href="${url}">here</a> to verify your email address for ${SITE_CONFIG.name}.</p>`,
+        errorLabel: 'verification email',
+      });
     },
   },
 });

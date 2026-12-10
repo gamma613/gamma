@@ -1,7 +1,7 @@
 import { auth } from '@/lib/auth';
-import { SITE_CONFIG } from '@/lib/config';
 import { db } from '@/lib/db';
 import { mediaComment, user } from '@/lib/db/schema';
+import { sendEmail } from '@/lib/email';
 import { getMusicItem } from '@/lib/music/getMusicItem';
 import { ROUTES } from '@/lib/routes';
 import { and, asc, desc, eq, or, sql } from 'drizzle-orm';
@@ -21,8 +21,7 @@ async function notifyAdminOfPendingComment(params: {
   timestampSeconds: number | null;
 }) {
   const adminEmail = process.env.ADMIN_EMAIL.trim();
-  const resendApiKey = process.env.RESEND_API_KEY.trim();
-  if (!adminEmail || !resendApiKey) return;
+  if (!adminEmail) return;
 
   const timestampLabel =
     params.timestampSeconds !== null
@@ -32,30 +31,15 @@ async function notifyAdminOfPendingComment(params: {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://gamma613.ca';
   const mediaUrl = new URL(ROUTES.music(params.mediaSlug).root, siteUrl).toString();
 
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: `${SITE_CONFIG.name} <${SITE_CONFIG.email.noReply}>`,
-        to: adminEmail,
-        subject: `New pending comment on "${params.mediaTitle}"`,
-        html: [
-          `<p><strong>${escapeHtml(params.authorName)}</strong> (${escapeHtml(params.authorEmail)}) left a comment on <a href="${escapeHtml(mediaUrl)}"><strong>${escapeHtml(params.mediaTitle)}</strong></a>${escapeHtml(timestampLabel)}:</p>`,
-          `<blockquote>${escapeHtml(params.body)}</blockquote>`,
-        ].join(''),
-      }),
-    });
-
-    if (!response.ok) {
-      console.error('Failed to send admin comment notification:', await response.text());
-    }
-  } catch (error) {
-    console.error('Error sending admin comment notification:', error);
-  }
+  await sendEmail({
+    to: adminEmail,
+    subject: `New pending comment on "${params.mediaTitle}"`,
+    html: [
+      `<p><strong>${escapeHtml(params.authorName)}</strong> (${escapeHtml(params.authorEmail)}) left a comment on <a href="${escapeHtml(mediaUrl)}"><strong>${escapeHtml(params.mediaTitle)}</strong></a>${escapeHtml(timestampLabel)}:</p>`,
+      `<blockquote>${escapeHtml(params.body)}</blockquote>`,
+    ].join(''),
+    errorLabel: 'admin comment notification',
+  });
 }
 
 function escapeHtml(value: string): string {

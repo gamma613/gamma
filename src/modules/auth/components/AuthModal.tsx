@@ -21,12 +21,18 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [resetRequested, setResetRequested] = useState(false);
+  const [verificationPending, setVerificationPending] = useState(false);
+  const [needsVerificationResend, setNeedsVerificationResend] = useState(false);
+  const [verificationResent, setVerificationResent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const resetForm = (nextMode: ModalMode) => {
     setMode(nextMode);
     setError(null);
     setResetRequested(false);
+    setVerificationPending(false);
+    setNeedsVerificationResend(false);
+    setVerificationResent(false);
   };
 
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
@@ -56,12 +62,19 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
           setError(signUpError.message ?? 'Could not create account.');
           return;
         }
+        setVerificationPending(true);
+        return;
       } else {
         const { error: signInError } = await signIn.email({
           email,
           password,
         });
         if (signInError) {
+          const isUnverified =
+            signInError.code === 'EMAIL_NOT_VERIFIED' ||
+            signInError.status === 403 ||
+            signInError.message?.toLowerCase().includes('verify');
+          setNeedsVerificationResend(Boolean(isUnverified));
           setError(signInError.message ?? 'Invalid email or password.');
           return;
         }
@@ -143,7 +156,45 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
             </div>
           )}
 
-          {resetRequested ? (
+          {verificationPending ? (
+            <div className="space-y-4">
+              <p className="text-sm text-zinc-300" role="status">
+                Account created! We’ve sent a verification link to{' '}
+                <span className="font-medium text-zinc-100">{email}</span>. Please verify your email
+                before logging in.
+              </p>
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setVerificationResent(false);
+                    await authClient.sendVerificationEmail({
+                      email,
+                      callbackURL: window.location.href,
+                    });
+                    setVerificationResent(true);
+                  }}
+                  className="text-sm text-zinc-300 underline underline-offset-4 hover:text-white"
+                >
+                  Resend verification email
+                </button>
+                <button
+                  type="button"
+                  onClick={() => resetForm('signin')}
+                  className="text-sm text-zinc-300 underline underline-offset-4 hover:text-white"
+                >
+                  Back to log in
+                </button>
+              </div>
+              {verificationResent ? (
+                <p className="text-xs text-zinc-400" role="status">
+                  Verification email sent.
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+
+          {!verificationPending && resetRequested ? (
             <div className="space-y-4">
               <p className="text-sm text-zinc-300" role="status">
                 If an account exists for <span className="font-medium text-zinc-100">{email}</span>,
@@ -157,7 +208,9 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
                 Back to log in
               </button>
             </div>
-          ) : (
+          ) : null}
+
+          {!verificationPending && !resetRequested ? (
             <form onSubmit={handleSubmit} className="space-y-4">
               {mode === 'signup' && (
                 <div>
@@ -222,9 +275,32 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
               )}
 
               {error && (
-                <p role="alert" className="text-xs text-red-400">
-                  {error}
-                </p>
+                <div className="space-y-2">
+                  <p role="alert" className="text-xs text-red-400">
+                    {error}
+                  </p>
+                  {needsVerificationResend && email ? (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setVerificationResent(false);
+                        await authClient.sendVerificationEmail({
+                          email,
+                          callbackURL: window.location.href,
+                        });
+                        setVerificationResent(true);
+                      }}
+                      className="text-xs text-zinc-300 underline underline-offset-4 hover:text-white"
+                    >
+                      Resend verification email
+                    </button>
+                  ) : null}
+                  {verificationResent ? (
+                    <p className="text-xs text-zinc-400" role="status">
+                      Verification email sent.
+                    </p>
+                  ) : null}
+                </div>
               )}
 
               <Button
@@ -264,7 +340,7 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
                 </div>
               )}
             </form>
-          )}
+          ) : null}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
