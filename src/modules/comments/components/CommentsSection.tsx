@@ -37,7 +37,11 @@ export function CommentsSection({ slug, title }: { slug: string; title: string }
         <>
           <ul className="space-y-4">
             {comments.map((comment) => (
-              <li key={comment.id} className="rounded-xl border border-border p-4">
+              <li
+                key={comment.id}
+                id={`comment-${comment.id}`}
+                className="scroll-mt-24 rounded-xl border border-border p-4"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">{comment.authorName}</span>

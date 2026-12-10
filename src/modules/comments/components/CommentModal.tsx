@@ -55,6 +55,12 @@ export function CommentModal({
     }
 
     onClose();
+    const commentId = result.comment.id;
+    window.setTimeout(() => {
+      document
+        .getElementById(`comment-${commentId}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
   }
 
   const mediaItem = intent?.slug ? getMusicItem(intent.slug) : undefined;
