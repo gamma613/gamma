@@ -21,6 +21,11 @@
 - Optimistic playback state updates
 - Expanded dark/light mode accents and customizable player color themes
 
+## Backend
+
+- Add role to users. Provide admin to my current user.
+- Determine whether collections should be sent to db for better correlation of data, ex: comments
+
 ## Community, Auth & Downloads
 
 - Add more sharing options
@@ -30,7 +35,9 @@
 
 ## Comments
 
-- Comment approval via email with "approve" link
-- Eventually I will want an interface within the site where I can moderate / approve comments - ideally inline on the media item page (edit, approve, hide).
+- As an admin, the front-end comment section allows me to click a single button to approve, hide, or delete any comment in the comment section.
+- If possible to do securely, include in the email a "Delete" and "Approve" links whcih can be clicked without needing further authentication.
+- Comments on the now playing timeline
+- Timeline view for comments on the music item page
 - Comment spam filtering
 - Hidden comments are not rendered for non-admin. Admin will see toggle button, revealing hidden comments which are initially **collapsed**
