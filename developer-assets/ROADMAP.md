@@ -37,6 +37,9 @@
 
 - As an admin, the front-end comment section allows me to click a single button to approve, hide, or delete any comment in the comment section.
 - If possible to do securely, include in the email a "Delete" and "Approve" links whcih can be clicked without needing further authentication.
+- Admin controls:
+  - disable commenting.
+  - hide commenting entirely.
 - Comments on the now playing timeline
 - Timeline view for comments on the music item page
 - Comment spam filtering
