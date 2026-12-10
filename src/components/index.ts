@@ -4,6 +4,7 @@ export * from './buttons';
 export * from './Card';
 export * from './DL';
 export * from './Headings';
+export * from './LoadingBar';
 export * from './layout';
 export * from './music';
 export * from './navigation';
