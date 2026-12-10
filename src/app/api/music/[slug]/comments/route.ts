@@ -3,6 +3,7 @@ import { SITE_CONFIG } from '@/lib/config';
 import { db } from '@/lib/db';
 import { mediaComment, user } from '@/lib/db/schema';
 import { getMusicItem } from '@/lib/music/getMusicItem';
+import { ROUTES } from '@/lib/routes';
 import { and, asc, desc, eq, or, sql } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import { NextResponse } from 'next/server';
@@ -28,6 +29,9 @@ async function notifyAdminOfPendingComment(params: {
       ? ` at ${Math.floor(params.timestampSeconds / 60)}:${String(params.timestampSeconds % 60).padStart(2, '0')}`
       : '';
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://gamma613.ca';
+  const mediaUrl = new URL(ROUTES.music(params.mediaSlug).root, siteUrl).toString();
+
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -40,9 +44,8 @@ async function notifyAdminOfPendingComment(params: {
         to: adminEmail,
         subject: `New pending comment on "${params.mediaTitle}"`,
         html: [
-          `<p><strong>${escapeHtml(params.authorName)}</strong> (${escapeHtml(params.authorEmail)}) left a comment on <strong>${escapeHtml(params.mediaTitle)}</strong>${escapeHtml(timestampLabel)}:</p>`,
+          `<p><strong>${escapeHtml(params.authorName)}</strong> (${escapeHtml(params.authorEmail)}) left a comment on <a href="${escapeHtml(mediaUrl)}"><strong>${escapeHtml(params.mediaTitle)}</strong></a>${escapeHtml(timestampLabel)}:</p>`,
           `<blockquote>${escapeHtml(params.body)}</blockquote>`,
-          `<p>Slug: <code>${escapeHtml(params.mediaSlug)}</code></p>`,
         ].join(''),
       }),
     });
