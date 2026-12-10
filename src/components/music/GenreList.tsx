@@ -24,19 +24,22 @@ export function GenreList({
         const name = typeof genre === 'string' ? genre : (mapping?.[0] ?? '');
         const subgenres = mapping?.[1] ?? [];
 
+        let genreContent: React.ReactNode = name;
+        if (layout === 'stacked' || layout === 'expanded') {
+          genreContent = (
+            <>
+              {name}
+              {subgenres.length > 0 ? ` (${subgenres.join(', ')})` : null}
+            </>
+          );
+        } else if (subgenres.length > 0) {
+          genreContent = <GenreTooltip name={name} subgenres={subgenres} />;
+        }
+
         return (
           <span key={`${name}-${index}`} className={layout === 'stacked' ? 'block' : undefined}>
             {layout !== 'stacked' && index > 0 ? ', ' : null}
-            {layout === 'stacked' || layout === 'expanded' ? (
-              <>
-                {name}
-                {subgenres.length > 0 ? ` (${subgenres.join(', ')})` : null}
-              </>
-            ) : subgenres.length > 0 ? (
-              <GenreTooltip name={name} subgenres={subgenres} />
-            ) : (
-              name
-            )}
+            {genreContent}
           </span>
         );
       })}

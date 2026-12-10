@@ -27,4 +27,4 @@ Built with **Next.js 16 (App Router)**, **React 19**, and **TypeScript (strict m
 2. **Naming**: `PascalCase` for component files (matching component name); `camelCase` for non-component files.
 3. **Components & Styling**: Separate pure UI from business logic. Use Tailwind CSS v4 utility classes and combine conditional classes with `cn(...)` (`clsx` + `tailwind-merge`). Use Radix UI / Shadcn UI patterns and FontAwesome icons.
 4. **Accessibility**: Interactive controls (play/pause, sliders, `@dnd-kit` drag handles) require proper ARIA attributes, semantic roles, and keyboard navigation.
-5. **Verification & Dependencies**: Verify modified files pass `npm run tsc` and `npm run lint`. Do not install new third-party npm packages without asking first.
+5. **Verification & Dependencies**: Always run `npm run lint` (and `npm run tsc`) after making changes unless instructed otherwise. Do not install new third-party npm packages without asking first.

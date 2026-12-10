@@ -34,21 +34,25 @@ export function MusicMetadata({
   mixType,
   type,
 }: MusicMetadataProps) {
+  let formattedDate: string | null = null;
+  if (date != null) {
+    formattedDate = dateFormat === 'full' ? formatDateYmd(date) : String(date.getUTCFullYear());
+  }
+
+  let formattedType: React.ReactNode = null;
+  if (type) {
+    formattedType = expandedType ? (
+      `${type}${type === 'mix' && mixType ? ` (${mixType})` : ''}`
+    ) : (
+      <MusicTypeLabel type={type} mixType={mixType} />
+    );
+  }
+
   const items = [
     // date
-    date != null
-      ? dateFormat === 'full'
-        ? formatDateYmd(date)
-        : String(date.getUTCFullYear())
-      : null,
+    formattedDate,
     // type
-    type ? (
-      expandedType ? (
-        `${type}${type === 'mix' && mixType ? ` (${mixType})` : ''}`
-      ) : (
-        <MusicTypeLabel type={type} mixType={mixType} />
-      )
-    ) : null,
+    formattedType,
     // tempo
     bpm ? `${bpm} BPM` : null,
     // duration
