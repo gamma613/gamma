@@ -1,6 +1,12 @@
 'use client';
 
-import { IconButton, PopoverMenu, StatusChip, type PopoverMenuItem } from '@/components';
+import {
+  IconButton,
+  LoadingBar,
+  PopoverMenu,
+  StatusChip,
+  type PopoverMenuItem,
+} from '@/components';
 import { CommentButton } from '@/components/buttons/CommentButton';
 import { useAuth } from '@/modules/auth';
 import {
@@ -20,7 +26,7 @@ import { formatCommentBody, formatCommentTimestamp } from '../utils';
 export function CommentsSection({ slug, title }: { slug: string; title: string }) {
   const { initiateComment, moderateComment } = useCommentsContext();
   const { user } = useAuth();
-  const { comments, isLoading, error } = useTrackComments(slug);
+  const { comments, isLoading, hasFetched, error } = useTrackComments(slug);
   const [moderationError, setModerationError] = useState<string | null>(null);
   const isAdmin = user?.isAdmin() ?? false;
 
@@ -47,8 +53,8 @@ export function CommentsSection({ slug, title }: { slug: string; title: string }
   );
 
   let content: React.ReactNode;
-  if (isLoading) {
-    content = <p className="text-sm text-muted-foreground">Loading comments...</p>;
+  if (isLoading || !hasFetched) {
+    content = <LoadingBar text="Loading comments" />;
   } else if (error) {
     content = <p className="text-sm text-destructive">{error}</p>;
   } else if (comments.length === 0) {
