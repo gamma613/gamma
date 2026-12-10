@@ -78,6 +78,18 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
     }
   };
 
+  const modalTitleByMode = {
+    signin: 'Returning user',
+    signup: 'Create an account',
+    'reset-request': 'Reset your password',
+  } as const;
+
+  const submitLabelByMode = {
+    signin: 'Log in',
+    signup: 'Create account',
+    'reset-request': 'Send reset link',
+  } as const;
+
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -87,13 +99,7 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
           className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-zinc-800 bg-zinc-950 p-6 text-zinc-100 shadow-2xl focus:outline-none"
         >
           <div className="mb-4 flex items-center justify-between">
-            <Dialog.Title className="text-lg font-semibold">
-              {mode === 'signin'
-                ? 'Returning user'
-                : mode === 'signup'
-                  ? 'Create an account'
-                  : 'Reset your password'}
-            </Dialog.Title>
+            <Dialog.Title className="text-lg font-semibold">{modalTitleByMode[mode]}</Dialog.Title>
             <Dialog.Close
               aria-label="Close authentication modal"
               className="rounded-md px-2 py-1 text-sm text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
@@ -227,13 +233,7 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
                 size="lg"
                 className="w-full font-semibold"
               >
-                {isSubmitting
-                  ? 'Please wait…'
-                  : mode === 'signin'
-                    ? 'Log in'
-                    : mode === 'signup'
-                      ? 'Create account'
-                      : 'Send reset link'}
+                {isSubmitting ? 'Please wait…' : submitLabelByMode[mode]}
               </Button>
               {mode === 'signin' && (
                 <button

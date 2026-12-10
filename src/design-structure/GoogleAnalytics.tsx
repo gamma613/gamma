@@ -18,7 +18,7 @@ export function GoogleAnalytics() {
     // Set up the standard gtag queue before loading its script so early events are kept.
     window.dataLayer = window.dataLayer || [];
     // Preserve the arguments object used by Google's standard gtag bootstrap.
-    window.gtag = function () {
+    window.gtag = function gtag() {
       window.dataLayer?.push(arguments);
     };
     window.gtag('js', new Date());
