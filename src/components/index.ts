@@ -11,4 +11,5 @@ export * from './PageControls';
 export * from './Popover';
 export * from './PopoverMenu';
 export * from './Slider';
+export * from './StatusChip';
 export * from './Tooltip';

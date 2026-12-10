@@ -1,4 +1,5 @@
-export type CommentStatus = 'pending' | 'approved' | 'rejected';
+export type CommentStatus = 'pending' | 'approved' | 'hidden' | 'rejected';
+export type CommentModerationAction = 'approve' | 'hide' | 'show' | 'delete';
 
 export interface MediaComment {
   id: string;

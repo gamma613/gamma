@@ -27,7 +27,7 @@ function PopoverContent({
       align={align}
       sideOffset={sideOffset}
       className={cn(
-        'z-50 rounded-lg border bg-background text-popover-foreground shadow-md outline-none supports-[backdrop-filter]:backdrop-blur-md',
+        'z-50 rounded-lg border bg-popover text-popover-foreground shadow-md outline-none supports-[backdrop-filter]:backdrop-blur-md',
         className
       )}
       {...props}
