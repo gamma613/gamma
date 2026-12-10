@@ -4,6 +4,7 @@ import { mediaComment, user } from '@/lib/db/schema';
 import { sendEmail } from '@/lib/email';
 import { getMusicItem } from '@/lib/music/getMusicItem';
 import { ROUTES } from '@/lib/routes';
+import { userIsAdmin } from '@/modules/auth/utils/userIsAdmin';
 import { and, asc, desc, eq, or, sql } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import { NextResponse } from 'next/server';
@@ -59,13 +60,20 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
 
   const session = await auth.api.getSession({ headers: await headers() });
   const currentUserId = session?.user?.id ?? null;
+  const isAdmin = userIsAdmin(session);
 
-  const visibilityFilter = currentUserId
-    ? or(
+  let visibilityFilter = eq(mediaComment.status, 'approved');
+  if (isAdmin) {
+    visibilityFilter =
+      or(eq(mediaComment.status, 'approved'), eq(mediaComment.status, 'pending')) ??
+      visibilityFilter;
+  } else if (currentUserId) {
+    visibilityFilter =
+      or(
         eq(mediaComment.status, 'approved'),
         and(eq(mediaComment.status, 'pending'), eq(mediaComment.userId, currentUserId))
-      )
-    : eq(mediaComment.status, 'approved');
+      ) ?? visibilityFilter;
+  }
 
   const rows = await db
     .select({
