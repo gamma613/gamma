@@ -1,7 +1,10 @@
 import { db } from '@/lib/db';
 import * as schema from '@/lib/db/schema';
+import { userRole } from '@/lib/db/schema/auth';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { customSession } from 'better-auth/plugins';
+import { eq } from 'drizzle-orm';
 import { SITE_CONFIG } from './config';
 import { sendEmail } from './email';
 
@@ -13,6 +16,19 @@ export const auth = betterAuth({
     provider: 'sqlite',
     schema,
   }),
+  plugins: [
+    customSession(async ({ user, session }) => {
+      const roleRows = await db
+        .select({ role: userRole.role })
+        .from(userRole)
+        .where(eq(userRole.userId, user.id));
+
+      return {
+        user: { ...user, roles: roleRows.map(({ role }) => role) },
+        session,
+      };
+    }),
+  ],
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
