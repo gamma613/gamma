@@ -94,7 +94,7 @@ export function MusicRow({
 
   return (
     <Card className="bg-card/80">
-      <CardContent>
+      <CardContent className="p-2">
         <div className="flex items-center gap-3">
           {/* Play button */}
           {left ? left : null}
