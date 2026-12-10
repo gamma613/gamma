@@ -5,7 +5,7 @@ import { hasMusicItemDetails, MusicItemDetails } from '@/components/music/MusicI
 import type { MusicItem } from '@/lib/music/getMusicItem';
 import { cn } from '@/lib/utils';
 import { CommentsSection } from '@/modules/comments';
-import { faCommentDots, faFileLines, faListOl, faTags } from '@fortawesome/free-solid-svg-icons';
+import { faComments, faFileLines, faListOl, faTags } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
@@ -112,7 +112,7 @@ export function MusicItemSections({ className, item }: Props) {
           </section>
         ) : null}
         <section id="music-item-comments" className="scroll-mt-20 space-y-3">
-          <SectionHeading icon={faCommentDots}>Comments</SectionHeading>
+          <SectionHeading icon={faComments}>Comments</SectionHeading>
           <CommentsSection slug={item.slug} title={item.title} />
         </section>
       </div>
