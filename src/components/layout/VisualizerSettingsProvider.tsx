@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { usePageCollapse } from './PageCollapseProvider';
 
 type VisualizerSettings = {
+  analyserSupported: boolean;
   backgroundEnabled: boolean;
   analyserEnabled: boolean;
   setBackgroundEnabled: (enabled: boolean) => void;
@@ -14,12 +15,49 @@ type VisualizerSettings = {
 const STORAGE_KEY = 'gamma.visualizer.settings.v1';
 const VisualizerSettingsContext = createContext<VisualizerSettings | null>(null);
 
+function supportsLiveAnalyser(): boolean {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+
+  // Keep mobile playback on the native media path: a suspended AudioContext
+  // connected to the player can interrupt background audio.
+  const { maxTouchPoints, platform, userAgent } = navigator;
+  const isMobileDevice =
+    /Android|iPad|iPhone|iPod/.test(userAgent) || (platform === 'MacIntel' && maxTouchPoints > 1);
+  if (isMobileDevice) return false;
+
+  const webkitWindow = window as Window & { webkitAudioContext?: typeof AudioContext };
+  const AudioContextCtor = window.AudioContext ?? webkitWindow.webkitAudioContext;
+  if (
+    !AudioContextCtor ||
+    typeof AudioContextCtor.prototype.createAnalyser !== 'function' ||
+    typeof AudioContextCtor.prototype.createMediaElementSource !== 'function' ||
+    typeof window.requestAnimationFrame !== 'function'
+  ) {
+    return false;
+  }
+
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(canvas.getContext('2d'));
+  } catch {
+    return false;
+  }
+}
+
 export function VisualizerSettingsProvider({ children }: { children: React.ReactNode }) {
   const hydrated = useHydrated();
   const { setCollapsed } = usePageCollapse();
   const [backgroundEnabled, setBackgroundEnabledState] = useState(true);
   const [analyserEnabled, setAnalyserEnabledState] = useState(true);
+  const [analyserSupported, setAnalyserSupported] = useState(false);
+  const [supportChecked, setSupportChecked] = useState(false);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    setAnalyserSupported(supportsLiveAnalyser());
+    setSupportChecked(true);
+  }, [hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -55,8 +93,24 @@ export function VisualizerSettingsProvider({ children }: { children: React.React
   }, [analyserEnabled, backgroundEnabled, hydrated, settingsLoaded]);
 
   useEffect(() => {
-    if (hydrated && settingsLoaded && !backgroundEnabled && !analyserEnabled) setCollapsed(false);
-  }, [analyserEnabled, backgroundEnabled, hydrated, setCollapsed, settingsLoaded]);
+    if (
+      hydrated &&
+      settingsLoaded &&
+      supportChecked &&
+      !backgroundEnabled &&
+      (!analyserSupported || !analyserEnabled)
+    ) {
+      setCollapsed(false);
+    }
+  }, [
+    analyserEnabled,
+    analyserSupported,
+    backgroundEnabled,
+    hydrated,
+    setCollapsed,
+    settingsLoaded,
+    supportChecked,
+  ]);
 
   const setBackgroundEnabled = useCallback((enabled: boolean) => {
     setBackgroundEnabledState(Boolean(enabled));
@@ -65,8 +119,20 @@ export function VisualizerSettingsProvider({ children }: { children: React.React
     setAnalyserEnabledState(Boolean(enabled));
   }, []);
   const value = useMemo(
-    () => ({ backgroundEnabled, analyserEnabled, setBackgroundEnabled, setAnalyserEnabled }),
-    [analyserEnabled, backgroundEnabled, setAnalyserEnabled, setBackgroundEnabled]
+    () => ({
+      analyserSupported,
+      backgroundEnabled,
+      analyserEnabled,
+      setBackgroundEnabled,
+      setAnalyserEnabled,
+    }),
+    [
+      analyserEnabled,
+      analyserSupported,
+      backgroundEnabled,
+      setAnalyserEnabled,
+      setBackgroundEnabled,
+    ]
   );
 
   return (

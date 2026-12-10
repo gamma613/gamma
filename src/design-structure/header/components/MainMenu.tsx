@@ -33,8 +33,13 @@ import { useState } from 'react';
 
 export function MainMenu() {
   const { collapsed, setCollapsed, toggleCollapsed } = usePageCollapse();
-  const { backgroundEnabled, analyserEnabled, setBackgroundEnabled, setAnalyserEnabled } =
-    useVisualizerSettings();
+  const {
+    analyserSupported,
+    backgroundEnabled,
+    analyserEnabled,
+    setBackgroundEnabled,
+    setAnalyserEnabled,
+  } = useVisualizerSettings();
   const { data: session, isPending } = useSession();
   const { openAuthModal } = useAuthModal();
   const { isReady } = usePlayerControlsReady();
@@ -197,7 +202,7 @@ export function MainMenu() {
     // Display
     {
       children: [
-        ...(backgroundEnabled || analyserEnabled
+        ...(backgroundEnabled || (analyserSupported && analyserEnabled)
           ? [
               {
                 closeOnSelect: false,
@@ -220,13 +225,17 @@ export function MainMenu() {
           onSelect: () => setBackgroundEnabled(!backgroundEnabled),
           type: 'action',
         },
-        {
-          closeOnSelect: false,
-          id: 'analyser-toggle',
-          label: analyserEnabled ? 'Disable visualizer' : 'Enable visualizer',
-          onSelect: () => setAnalyserEnabled(!analyserEnabled),
-          type: 'action',
-        },
+        ...(analyserSupported
+          ? [
+              {
+                closeOnSelect: false,
+                id: 'analyser-toggle',
+                label: analyserEnabled ? 'Disable visualizer' : 'Enable visualizer',
+                onSelect: () => setAnalyserEnabled(!analyserEnabled),
+                type: 'action' as const,
+              },
+            ]
+          : []),
       ],
       icon: faTv,
       id: 'display',

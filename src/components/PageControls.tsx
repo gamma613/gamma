@@ -14,11 +14,12 @@ import { createPortal } from 'react-dom';
 export function PageControls() {
   const hydrated = useHydrated();
   const { collapsed, toggleCollapsed } = usePageCollapse();
-  const { backgroundEnabled, analyserEnabled } = useVisualizerSettings();
+  const { analyserSupported, backgroundEnabled, analyserEnabled } = useVisualizerSettings();
+  const canCollapsePage = backgroundEnabled || (analyserSupported && analyserEnabled);
 
   const collapseLabel = collapsed ? 'Expand page' : 'Collapse page';
 
-  if (!hydrated || (!backgroundEnabled && !analyserEnabled)) return null;
+  if (!hydrated || !canCollapsePage) return null;
 
   return createPortal(
     <div

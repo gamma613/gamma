@@ -121,13 +121,6 @@ function clamp01(n: number) {
   return clamp(n, 0, 1);
 }
 
-function isMobileDevice() {
-  const { maxTouchPoints, platform, userAgent } = navigator;
-  return (
-    /Android|iPad|iPhone|iPod/.test(userAgent) || (platform === 'MacIntel' && maxTouchPoints > 1)
-  );
-}
-
 export type VisualizerBarsProps = {
   className?: string;
   config: VisualizerBarsConfig;
@@ -166,10 +159,6 @@ export function VisualizerBars({ className, config }: VisualizerBarsProps) {
   }, []);
 
   useEffect(() => {
-    // Keep mobile playback on the native media element path so a suspended
-    // AudioContext cannot silence playback when the browser backgrounds the page.
-    if (isMobileDevice()) return;
-
     // Only run when a media element exists; connecting routes audio through WebAudio for analysis.
     if (!mediaEl) return;
     if (!(mediaEl instanceof HTMLMediaElement)) return;
@@ -256,7 +245,7 @@ export function VisualizerBars({ className, config }: VisualizerBarsProps) {
 
     const dpr = window.devicePixelRatio || 1;
 
-    const draw = (ms: number) => {
+    const draw = () => {
       rafRef.current = requestAnimationFrame(draw);
 
       const analyser = analyserRef.current;
@@ -325,11 +314,7 @@ export function VisualizerBars({ className, config }: VisualizerBarsProps) {
       };
 
       const drawBarAt = (x: number, index: number) => {
-        const v = buffer
-          ? (buffer[binForIndex(index)] ?? 0) / 255
-          : playing
-            ? 0.12 + 0.35 * Math.abs(Math.sin(ms / 500 + index * 0.65))
-            : 0;
+        const v = buffer ? (buffer[binForIndex(index)] ?? 0) / 255 : 0;
         const scaled = clamp(v * opts.sensitivity, 0, 1);
 
         const barH = scaled * (opts.mirror ? halfH : usableH);
@@ -379,7 +364,6 @@ export function VisualizerBars({ className, config }: VisualizerBarsProps) {
     opts.palette,
     opts.sensitivity,
     opts.smoothing,
-    playing,
   ]);
 
   return (
