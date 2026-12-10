@@ -1,4 +1,5 @@
 import { auth } from '@/lib/auth';
+import { SITE_CONFIG } from '@/lib/config';
 import { db } from '@/lib/db';
 import { mediaComment, user } from '@/lib/db/schema';
 import { sendEmail } from '@/lib/email';
@@ -113,6 +114,8 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
   if (!session?.user) {
     return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
   }
+  const isAdmin = userIsAdmin(session);
+  const adminBypassesApproval = isAdmin && SITE_CONFIG.comments.adminBypassApproval;
 
   let payload: unknown;
   try {
@@ -162,19 +165,21 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
     mediaSlug: slug,
     body,
     timestampSeconds,
-    status: 'pending',
+    status: adminBypassesApproval ? 'approved' : 'pending',
     createdAt: now,
     updatedAt: now,
   });
 
-  void notifyAdminOfPendingComment({
-    authorName: session.user.name || 'Listener',
-    authorEmail: session.user.email,
-    body,
-    mediaSlug: slug,
-    mediaTitle: item.title,
-    timestampSeconds,
-  });
+  if (!adminBypassesApproval) {
+    void notifyAdminOfPendingComment({
+      authorName: session.user.name || 'Listener',
+      authorEmail: session.user.email,
+      body,
+      mediaSlug: slug,
+      mediaTitle: item.title,
+      timestampSeconds,
+    });
+  }
 
   return NextResponse.json(
     {
@@ -183,7 +188,7 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
         mediaSlug: slug,
         body,
         timestampSeconds,
-        status: 'pending',
+        status: adminBypassesApproval ? 'approved' : 'pending',
         createdAt: now,
         userId: session.user.id,
         authorName: session.user.name || 'You',
