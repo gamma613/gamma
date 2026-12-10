@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1000" role="img" aria-labelledby="title description">
+  <title id="title">Mobile visualizer approaches and tradeoffs</title>
+  <desc id="description">Three approaches compare precomputed analysis data, a separate live-analysis audio copy, and routing the main player through Web Audio. Precomputed data best protects native background playback. A separate copy may provide live foreground analysis with extra bandwidth and battery cost. Routing the main player through Web Audio risks interruptions when mobile browsers suspend audio contexts.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#64748b" />
+    </marker>
+    <style>
+      text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; fill: #172033; }
+      .title { font-size: 29px; font-weight: 700; }
+      .subtitle { font-size: 16px; fill: #475569; }
+      .lane-title { font-size: 20px; font-weight: 700; }
+      .label { font-size: 16px; font-weight: 600; }
+      .body { font-size: 15px; fill: #334155; }
+      .small { font-size: 14px; fill: #475569; }
+      .step { fill: #fff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .good { fill: #ecfdf5; stroke: #34a878; }
+      .caution { fill: #fffbeb; stroke: #d9a441; }
+      .risk { fill: #fff1f2; stroke: #df7180; }
+      .line { stroke: #64748b; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1440" height="1000" fill="#fff" />
+  <text x="48" y="54" class="title">Mobile visualizer: approaches and tradeoffs</text>
+  <text x="48" y="82" class="subtitle">Shared requirement: stream media directly from R2; keep the primary playback path safe when the browser is suspended.</text>
+
+  <g transform="translate(40 115)">
+    <rect width="430" height="830" rx="16" fill="#f8fafc" stroke="#cbd5e1" />
+    <text x="24" y="42" class="lane-title">1 · Precomputed sidecar</text>
+    <text x="24" y="68" class="small">Best fit for dependable mobile playback</text>
+    <rect x="24" y="100" width="382" height="112" rx="10" class="step" />
+    <text x="44" y="132" class="label">Analyze the track ahead of time</text>
+    <text x="44" y="158" class="body"><tspan x="44">Run locally or in a controlled build step;</tspan><tspan x="44" dy="21">audio bytes do not go through Vercel.</tspan></text>
+    <path d="M215 214V242" class="line" />
+    <rect x="24" y="252" width="382" height="100" rx="10" class="step" />
+    <text x="44" y="285" class="label">Store analysis data in R2</text>
+    <text x="44" y="312" class="body">A compact sidecar next to the audio.</text>
+    <path d="M215 354V382" class="line" />
+    <rect x="24" y="392" width="382" height="115" rx="10" class="step" />
+    <text x="44" y="425" class="label">Browser reads sidecar from R2</text>
+    <text x="44" y="452" class="body"><tspan x="44">Choose frames from the player’s current</tspan><tspan x="44" dy="21">time; keep the audio element native.</tspan></text>
+    <path d="M215 509V537" class="line" />
+    <rect x="24" y="547" width="382" height="115" rx="10" class="good" />
+    <text x="44" y="580" class="label">Playback remains independent</text>
+    <text x="44" y="607" class="body"><tspan x="44">Browser suspension can pause drawing;</tspan><tspan x="44" dy="21">audio keeps its existing playback path.</tspan></text>
+    <rect x="24" y="687" width="382" height="112" rx="10" class="step" />
+    <text x="44" y="720" class="label">Tradeoffs</text>
+    <text x="44" y="747" class="body"><tspan x="44">Extra storage and a small download;</tspan><tspan x="44" dy="21">track-synced, not live output analysis.</tspan></text>
+  </g>
+
+  <g transform="translate(505 115)">
+    <rect width="430" height="830" rx="16" fill="#f8fafc" stroke="#cbd5e1" />
+    <text x="24" y="42" class="lane-title">2 · Separate live-analysis copy</text>
+    <text x="24" y="68" class="small">Promising experiment for live response</text>
+    <rect x="24" y="100" width="382" height="112" rx="10" class="step" />
+    <text x="44" y="132" class="label">Keep main player native from R2</text>
+    <text x="44" y="158" class="body"><tspan x="44">The primary audio element stays on the</tspan><tspan x="44" dy="21">current playback path.</tspan></text>
+    <path d="M215 214V242" class="line" />
+    <rect x="24" y="252" width="382" height="112" rx="10" class="step" />
+    <text x="44" y="284" class="label">Play a synchronized second copy</text>
+    <text x="44" y="310" class="body"><tspan x="44">Fetch its media directly from R2;</tspan><tspan x="44" dy="21">feed only this copy to Web Audio.</tspan></text>
+    <path d="M215 366V394" class="line" />
+    <rect x="24" y="404" width="382" height="112" rx="10" class="good" />
+    <text x="44" y="436" class="label">Analyze while the page is active</text>
+    <text x="44" y="462" class="body"><tspan x="44">If the analysis context stops in the</tspan><tspan x="44" dy="21">background, the main player is separate.</tspan></text>
+    <path d="M215 518V546" class="line" />
+    <rect x="24" y="556" width="382" height="112" rx="10" class="caution" />
+    <text x="44" y="588" class="label">Playback safety still needs device tests</text>
+    <text x="44" y="614" class="body"><tspan x="44">Browsers may throttle or interrupt the</tspan><tspan x="44" dy="21">analysis copy when backgrounded.</tspan></text>
+    <rect x="24" y="693" width="382" height="106" rx="10" class="step" />
+    <text x="44" y="726" class="label">Tradeoffs</text>
+    <text x="44" y="753" class="body"><tspan x="44">Extra R2 traffic, decoding, battery,</tspan><tspan x="44" dy="21">and synchronization complexity.</tspan></text>
+  </g>
+
+  <g transform="translate(970 115)">
+    <rect width="430" height="830" rx="16" fill="#f8fafc" stroke="#cbd5e1" />
+    <text x="24" y="42" class="lane-title">3 · Analyze the main player</text>
+    <text x="24" y="68" class="small">Simple signal path; highest playback risk</text>
+    <rect x="24" y="100" width="382" height="112" rx="10" class="step" />
+    <text x="44" y="132" class="label">Route main element through Web Audio</text>
+    <text x="44" y="158" class="body"><tspan x="44">The browser still fetches media directly</tspan><tspan x="44" dy="21">from R2; Vercel does not relay bytes.</tspan></text>
+    <path d="M215 214V242" class="line" />
+    <rect x="24" y="252" width="382" height="112" rx="10" class="good" />
+    <text x="44" y="284" class="label">Live analyser sees the playing signal</text>
+    <text x="44" y="310" class="body"><tspan x="44">Low extra network use; one media</tspan><tspan x="44" dy="21">stream and direct analysis.</tspan></text>
+    <path d="M215 366V394" class="line" />
+    <rect x="24" y="404" width="382" height="130" rx="10" class="risk" />
+    <text x="44" y="436" class="label">Mobile browser may interrupt AudioContext</text>
+    <text x="44" y="462" class="body"><tspan x="44">If it is suspended while the main audio</tspan><tspan x="44" dy="21">is routed through it, playback may be at risk.</tspan></text>
+    <path d="M215 536V564" class="line" />
+    <rect x="24" y="574" width="382" height="112" rx="10" class="risk" />
+    <text x="44" y="606" class="label">Conflicts with the safety requirement</text>
+    <text x="44" y="632" class="body"><tspan x="44">This is why the current mobile path</tspan><tspan x="44" dy="21">skips live analysis.</tspan></text>
+    <rect x="24" y="713" width="382" height="86" rx="10" class="step" />
+    <text x="44" y="747" class="label">Use only if device testing proves safe</text>
+    <text x="44" y="773" class="small">Background behavior varies by browser and OS.</text>
+  </g>
+</svg>
