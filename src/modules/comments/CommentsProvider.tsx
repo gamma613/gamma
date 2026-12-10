@@ -102,6 +102,7 @@ export function CommentsProvider({ children }: { children: ReactNode }) {
   } | null>(null);
   const pendingIntentRef = useRef<CommentIntent | null>(null);
   const inFlightRef = useRef<Record<string, boolean>>({});
+  const previousUserIdRef = useRef<string | null | undefined>(undefined);
 
   const fetchComments = useCallback(async (slug: string, force = false) => {
     if (inFlightRef.current[slug]) return;
@@ -155,6 +156,21 @@ export function CommentsProvider({ children }: { children: ReactNode }) {
   const executeIntent = useCallback((intent: CommentIntent) => {
     setModalIntent(intent);
   }, []);
+
+  // Invalidate cached comments whenever the authenticated user changes (login/logout)
+  useEffect(() => {
+    if (isSessionPending) return;
+    const currentUserId = session?.user?.id ?? null;
+    if (previousUserIdRef.current === undefined) {
+      previousUserIdRef.current = currentUserId;
+      return;
+    }
+    if (previousUserIdRef.current !== currentUserId) {
+      previousUserIdRef.current = currentUserId;
+      inFlightRef.current = {};
+      setEntries({});
+    }
+  }, [isSessionPending, session?.user?.id]);
 
   // Carry pending comment intent through login, registration, and password reset
   useEffect(() => {
