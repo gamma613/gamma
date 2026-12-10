@@ -4,6 +4,7 @@ import { trackEvent } from '@/lib/analytics';
 import { getMusicBySlug } from '@/lib/music/allMusicIndex';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CHANNEL_NAME, CLAIM_KEY, HISTORY_RESUME_THRESHOLD_SECONDS, STORAGE_KEY } from '../config';
+import { useListenTimeTracker } from '../hooks/useListenTimeTracker';
 import { getRecentTrackIds } from '../library';
 import { resolveTrack } from '../resolveTrack';
 import { PlayerMainContext } from './PlayerMainContext';
@@ -462,6 +463,8 @@ export function PlayerProvider({
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, [tabId]);
+
+  useListenTimeTracker(state.track?.slug ?? null, state.playing);
 
   const broadcastPlay = useCallback(() => {
     try {

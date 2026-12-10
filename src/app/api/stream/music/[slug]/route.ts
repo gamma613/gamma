@@ -5,6 +5,7 @@ import { auth } from '@/lib/auth';
 import { getMusicItem } from '@/lib/music/getMusicItem';
 import { getR2AudioUrl } from '@/lib/music/r2Audio';
 import { resolveMusicAudioFile } from '@/lib/music/resolveAsset';
+import { incrementDownloadCount } from '@/lib/music/stats';
 import { audioContentTypeFromExt } from '@/lib/music/supported';
 import { NextResponse } from 'next/server';
 
@@ -15,11 +16,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const isDownload = new URL(req.url).searchParams.get('download') === '1';
 
   // Downloads require auth
+  let downloadUserId: string | undefined;
   if (isDownload) {
     const session = await auth.api.getSession({ headers: req.headers });
     if (!session) {
       return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
     }
+    downloadUserId = session.user.id;
   }
 
   try {
@@ -27,6 +30,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     if (!item) throw new Error(`Music item not found: ${slug}`);
     const filename = `${item.artist ? `${item.artist} - ` : ''}${item.title || slug}.mp3`;
     const contentDisposition = isDownload ? createAttachmentDisposition(filename) : undefined;
+
+    if (isDownload && !req.headers.get('range')) {
+      try {
+        await incrementDownloadCount(slug, downloadUserId);
+      } catch (error) {
+        console.error('Failed to increment download count:', error);
+      }
+    }
 
     if (process.env.MEDIA_STORAGE === 'r2') {
       // Redirect so audio bytes stream directly from R2, never through Vercel.

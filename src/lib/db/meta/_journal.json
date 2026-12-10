@@ -22,6 +22,20 @@
       "when": 1796097021432,
       "tag": "0002_add_unique_favourite_per_user",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796880217644,
+      "tag": "0003_bent_tarot",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796881106331,
+      "tag": "0004_low_human_robot",
+      "breakpoints": true
     }
   ]
 }

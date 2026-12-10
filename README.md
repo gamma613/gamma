@@ -115,3 +115,22 @@ To deploy a release older than the immediately previous deployment, use the GitH
 3. Confirm that workflow checked out the intended tag and that its deployment is serving the production domain.
 
 This deploys the selected historical source as a new Production deployment. It does not reverse database, R2, or other external state changes; handle those separately if a release changed them. After fixing the problem, publish a new version tag rather than moving an existing tag.
+
+## Common DB queries
+
+### Top listeners for a track
+
+```
+SELECT user_id, listen_seconds, download_count
+FROM user_media_stat
+WHERE media_slug = ?
+ORDER BY listen_seconds DESC;
+```
+
+### Total listening time & downloads for a user
+
+```
+SELECT SUM(listen_seconds) AS total_seconds, SUM(download_count) AS total_downloads
+FROM user_media_stat
+WHERE user_id = ?;
+```

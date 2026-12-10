@@ -1,5 +1,12 @@
 import { sql } from 'drizzle-orm';
-import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import {
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core';
 import { user } from './auth';
 
 export const mediaComment = sqliteTable(
@@ -48,8 +55,29 @@ export const mediaFavourite = sqliteTable(
 export const mediaStat = sqliteTable('media_stat', {
   mediaSlug: text('media_slug').primaryKey(),
   listenCount: integer('listen_count').default(0).notNull(),
+  listenSeconds: integer('listen_seconds').default(0).notNull(),
+  downloadCount: integer('download_count').default(0).notNull(),
   favouriteCount: integer('favourite_count').default(0).notNull(),
   updatedAt: integer('updated_at')
     .default(sql`(unixepoch())`)
     .notNull(),
 });
+
+export const userMediaStat = sqliteTable(
+  'user_media_stat',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    mediaSlug: text('media_slug').notNull(),
+    listenSeconds: integer('listen_seconds').default(0).notNull(),
+    downloadCount: integer('download_count').default(0).notNull(),
+    updatedAt: integer('updated_at')
+      .default(sql`(unixepoch())`)
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.mediaSlug] }),
+    index('idx_user_media_stat_media').on(table.mediaSlug),
+  ]
+);
