@@ -87,8 +87,7 @@ function CommentMenu({
 }) {
   const { user } = useAuth();
   const canModerate = user?.isAdmin() ?? false;
-  // Keep deletion separate so author-owned deletion can be added independently.
-  const canDelete = canModerate;
+  const canDelete = canModerate || user?.id === comment.userId;
   const menuItems: PopoverMenuItem[] = [];
   if (canModerate && comment.status === 'pending') {
     menuItems.push({
@@ -116,9 +115,6 @@ function CommentMenu({
     });
   }
   if (canDelete) {
-    if (menuItems.length > 0) {
-      menuItems.push({ id: 'comment-moderation-separator', type: 'separator' });
-    }
     menuItems.push({
       id: 'delete',
       label: 'Delete',

@@ -8,6 +8,7 @@ import type { CommentModerationAction } from '../types';
 import { useTrackComments } from '../useTrackComments';
 import { CommentList } from './CommentList';
 
+/** Loads comments, lists them, and lets authenticated users contribute.  */
 export function CommentsSection({ slug, title }: { slug: string; title: string }) {
   const { initiateComment, moderateComment } = useCommentsContext();
   const { comments, isLoading, hasFetched, error } = useTrackComments(slug);
