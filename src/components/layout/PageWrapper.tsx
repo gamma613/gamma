@@ -1,6 +1,5 @@
 import { cn } from '@/lib/utils';
 import { ContentLevelHeading, ContentLevelProvider } from '../Headings/content-level';
-import { PageControls } from '../PageControls';
 import { VIEWPORT_PADDING_CN } from './config';
 
 // ----------------------------------------------------------------------
@@ -24,7 +23,6 @@ export function PageWrapper({ children, className, title }: Props) {
         className
       )}
     >
-      <PageControls />
       {(title && (
         <>
           <ContentLevelHeading gutterBottom>{title}</ContentLevelHeading>

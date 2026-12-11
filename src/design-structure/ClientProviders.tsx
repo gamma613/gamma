@@ -1,4 +1,3 @@
-import '@/lib/fontawesome';
 import {
   ContentLevelProvider,
   NavigationProgressBar,
@@ -9,12 +8,12 @@ import {
   VisualizerSettingsProvider,
 } from '@/components';
 import { HeaderProvider } from '@/design-structure/header';
+import '@/lib/fontawesome';
 import { AuthProvider } from '@/modules/auth';
 import { AuthModalProvider } from '@/modules/auth/components/AuthModalProvider';
 import { CommentsProvider } from '@/modules/comments';
 import { FavouritesProvider } from '@/modules/favourites';
 import { PlayerProvider } from '@/modules/player';
-import { GoogleAnalytics } from './GoogleAnalytics';
 
 // ----------------------------------------------------------------------
 
@@ -32,7 +31,6 @@ export default function ClientProviders({ children }: { children: React.ReactNod
                     <HeaderProvider>
                       <PlayerProvider>
                         <CommentsProvider>
-                          <GoogleAnalytics />
                           <ContentLevelProvider>{children}</ContentLevelProvider>
                         </CommentsProvider>
                       </PlayerProvider>

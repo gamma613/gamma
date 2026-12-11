@@ -1,3 +1,4 @@
+import { PageControls } from '@/components/PageControls';
 import { BokehBackgroundLayer } from '@/design-structure/BokehBackgroundLayer';
 import { Header } from '@/design-structure/header';
 import { VisualizerBarsLayer } from '@/design-structure/VisualizerBarsLayer';
@@ -6,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { monoFonts, sansFonts } from '@/theme/fonts';
 import '@/theme/styles/app.css';
 import '@fortawesome/fontawesome-svg-core/styles.css';
+import { GoogleAnalyticsTracker } from '@/design-structure/GoogleAnalyticsTracker';
 import type { Metadata } from 'next';
 import ClientProviders from '../design-structure/ClientProviders';
 import { DevVersionMeta } from '../design-structure/DevVersionMeta';
@@ -47,6 +49,8 @@ export default function RootLayout({
       <body className="antialiased">
         {process.env.NODE_ENV === 'development' && <DevVersionMeta />}
         <ClientProviders>
+          <GoogleAnalyticsTracker />
+          <PageControls />
           <div className="relative min-h-screen">
             <BokehBackgroundLayer />
 
