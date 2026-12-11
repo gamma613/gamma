@@ -1,7 +1,8 @@
 'use client';
 
-import { IconButton, PopoverMenu, useToast, type PopoverMenuItem } from '@/components';
+import { IconButton, LoadingBar, PopoverMenu, useToast, type PopoverMenuItem } from '@/components';
 import { useAuth } from '@/modules/auth';
+import type { IconProp } from '@fortawesome/fontawesome-svg-core';
 import {
   faCheck,
   faEllipsisVertical,
@@ -9,6 +10,7 @@ import {
   faEyeSlash,
   faTrash,
 } from '@fortawesome/free-solid-svg-icons';
+import { useState } from 'react';
 import type { CommentModerationAction, CommentStatus, MediaComment } from '../types';
 
 /** Provides permitted actions and handles updates for one comment. */
@@ -25,49 +27,49 @@ export function CommentActions({
 }) {
   const { user } = useAuth();
   const showToast = useToast();
+  const [pendingAction, setPendingAction] = useState<CommentModerationAction | null>(null);
   const canModerate = user?.isAdmin() ?? false;
   const canDelete = canModerate || user?.id === comment.userId;
   const menuItems: PopoverMenuItem[] = [];
+  const addAction = (action: CommentModerationAction, label: string, icon: IconProp) => {
+    menuItems.push({
+      disabled: pendingAction !== null,
+      icon,
+      id: action,
+      label,
+      onSelect: () => runAction(action),
+      type: 'action',
+    });
+    if (pendingAction === action) {
+      menuItems.push({
+        content: (
+          <div className="px-3 py-2">
+            <LoadingBar />
+          </div>
+        ),
+        id: `${action}-loading`,
+        type: 'custom',
+      });
+    }
+  };
 
   if (canModerate && comment.status === 'pending') {
-    menuItems.push({
-      id: 'approve',
-      label: 'Approve',
-      icon: faCheck,
-      type: 'action',
-      onSelect: () => runAction('approve'),
-    });
+    addAction('approve', 'Approve', faCheck);
   } else if (canModerate && comment.status === 'approved') {
-    menuItems.push({
-      id: 'hide',
-      label: 'Hide',
-      icon: faEyeSlash,
-      type: 'action',
-      onSelect: () => runAction('hide'),
-    });
+    addAction('hide', 'Hide', faEyeSlash);
   } else if (canModerate && comment.status === 'hidden') {
-    menuItems.push({
-      id: 'show',
-      label: 'Show',
-      icon: faEye,
-      type: 'action',
-      onSelect: () => runAction('show'),
-    });
+    addAction('show', 'Show', faEye);
   }
 
   if (canDelete) {
-    menuItems.push({
-      id: 'delete',
-      label: 'Delete',
-      icon: faTrash,
-      type: 'action',
-      onSelect: () => runAction('delete'),
-    });
+    addAction('delete', 'Delete', faTrash);
   }
 
   if (menuItems.length === 0) return null;
 
   async function runAction(action: CommentModerationAction): Promise<void> {
+    if (pendingAction !== null) return;
+    setPendingAction(action);
     try {
       const response = await fetch(
         `/api/music/${encodeURIComponent(slug)}/comments/${encodeURIComponent(comment.id)}`,
@@ -94,6 +96,8 @@ export function CommentActions({
     } catch (error) {
       console.error('Failed to update comment:', error);
       showToast({ title: 'Update failed', description: 'Please try again later' });
+    } finally {
+      setPendingAction(null);
     }
   }
 
