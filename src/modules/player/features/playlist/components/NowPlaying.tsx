@@ -12,7 +12,6 @@ export function NowPlaying() {
 
   return (
     <PlaylistSection
-      hideWhenEmpty
       hideInlineFavourite
       itemKey="now-playing"
       items={items}

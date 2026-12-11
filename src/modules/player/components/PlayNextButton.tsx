@@ -1,7 +1,7 @@
 'use client';
 
 import { IconButton, IconButtonProps } from '@/components/buttons/IconButton';
-import { faForwardStep } from '@fortawesome/free-solid-svg-icons';
+import { PLAYER_ACTION_PRESENTATION } from '../actionPresentation';
 import type { PlayerTrackId } from '../context/types';
 import { usePlayerMain } from '../context/usePlayerMain';
 
@@ -14,7 +14,7 @@ type Props = Omit<IconButtonProps, 'onClick' | 'icon' | 'label'> & {
 
 export function PlayNextButton({
   disabled,
-  label = 'Play next',
+  label = PLAYER_ACTION_PRESENTATION.playNext.label,
   trackId,
   variant = 'ghost',
   ...buttonProps
@@ -25,7 +25,7 @@ export function PlayNextButton({
   return (
     <IconButton
       disabled={disabled || isAlreadyNext}
-      icon={faForwardStep}
+      icon={PLAYER_ACTION_PRESENTATION.playNext.icon}
       label={label}
       onClick={() => queueNext(trackId)}
       type="button"

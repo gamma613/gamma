@@ -1,8 +1,8 @@
 'use client';
 
 import { Button, type PopoverMenuItem } from '@/components';
-import { faCircleXmark, faForwardStep, faPlay, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useMemo } from 'react';
+import { PLAYER_ACTION_PRESENTATION } from '../../../actionPresentation';
 import { usePlayerMain } from '../../../context/usePlayerMain';
 import { PlaylistSection } from './PlaylistSection';
 
@@ -42,32 +42,32 @@ export function History({ itemsPerPage = 10 }: { itemsPerPage?: number }) {
       itemsPerPage={itemsPerPage}
       renderMenuItems={(trackId, { meta }): PopoverMenuItem[] => [
         {
-          icon: faPlay,
+          icon: PLAYER_ACTION_PRESENTATION.playNow.icon,
           id: 'play-now',
-          label: 'Play now',
+          label: PLAYER_ACTION_PRESENTATION.playNow.label,
           onSelect: () => playFromHistory(trackId),
           type: 'action',
         },
         {
           disabled: queue[0] === trackId,
-          icon: faForwardStep,
+          icon: PLAYER_ACTION_PRESENTATION.playNext.icon,
           id: 'play-next',
-          label: 'Play next',
+          label: PLAYER_ACTION_PRESENTATION.playNext.label,
           onSelect: () => queueNext(trackId, { removeFromHistory: true }),
           type: 'action',
         },
         {
           disabled: queue.includes(trackId),
-          icon: faPlus,
+          icon: PLAYER_ACTION_PRESENTATION.addToQueue.icon,
           id: 'enqueue',
-          label: 'Enqueue',
+          label: PLAYER_ACTION_PRESENTATION.addToQueue.label,
           onSelect: () => enqueue(trackId, { removeFromHistory: true }),
           type: 'action',
         },
         {
-          icon: faCircleXmark,
+          icon: PLAYER_ACTION_PRESENTATION.remove.icon,
           id: 'remove',
-          label: 'Remove',
+          label: PLAYER_ACTION_PRESENTATION.remove.label,
           onSelect: () => removeHistoryAt(meta!),
           type: 'action',
         },

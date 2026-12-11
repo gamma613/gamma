@@ -1,7 +1,7 @@
 'use client';
 
 import { type PopoverMenuItem } from '@/components';
-import { faForwardStep, faPlay, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { PLAYER_ACTION_PRESENTATION } from '../../../actionPresentation';
 import { usePlayerMain } from '../../../context/usePlayerMain';
 import { PlaylistSection } from './PlaylistSection';
 
@@ -12,7 +12,6 @@ export function OnDeck({ itemsPerPage = 10 }: { itemsPerPage?: number }) {
 
   return (
     <PlaylistSection
-      hideWhenEmpty
       itemKey="on-deck"
       items={onDeck.map((trackId) => ({ trackId }))}
       itemsPerPage={itemsPerPage}
@@ -22,25 +21,25 @@ export function OnDeck({ itemsPerPage = 10 }: { itemsPerPage?: number }) {
           ? []
           : [
               {
-                icon: faPlay,
+                icon: PLAYER_ACTION_PRESENTATION.playNow.icon,
                 id: 'play-now',
-                label: 'Play now',
+                label: PLAYER_ACTION_PRESENTATION.playNow.label,
                 onSelect: () => playId(trackId),
                 type: 'action',
               },
               {
                 disabled: queue[0] === trackId,
-                icon: faForwardStep,
+                icon: PLAYER_ACTION_PRESENTATION.playNext.icon,
                 id: 'play-next',
-                label: 'Play next',
+                label: PLAYER_ACTION_PRESENTATION.playNext.label,
                 onSelect: () => queueNext(trackId),
                 type: 'action',
               },
               {
                 disabled: queue.includes(trackId),
-                icon: faPlus,
+                icon: PLAYER_ACTION_PRESENTATION.addToQueue.icon,
                 id: 'enqueue',
-                label: 'Enqueue',
+                label: PLAYER_ACTION_PRESENTATION.addToQueue.label,
                 onSelect: () => enqueue(trackId),
                 type: 'action',
               },

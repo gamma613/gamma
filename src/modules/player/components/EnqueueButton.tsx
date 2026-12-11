@@ -1,7 +1,7 @@
 'use client';
 
 import { IconButton, IconButtonProps } from '@/components/buttons/IconButton';
-import { faPlus } from '@fortawesome/free-solid-svg-icons';
+import { PLAYER_ACTION_PRESENTATION } from '../actionPresentation';
 import type { PlayerTrackId } from '../context/types';
 import { usePlayerMain } from '../context/usePlayerMain';
 
@@ -14,7 +14,7 @@ type Props = Omit<IconButtonProps, 'onClick' | 'icon' | 'label'> & {
 
 export function EnqueueButton({
   disabled,
-  label = 'Enqueue',
+  label = PLAYER_ACTION_PRESENTATION.addToQueue.label,
   trackId,
   variant = 'ghost',
   ...buttonProps
@@ -25,7 +25,7 @@ export function EnqueueButton({
   return (
     <IconButton
       disabled={disabled || isAlreadyQueued}
-      icon={faPlus}
+      icon={PLAYER_ACTION_PRESENTATION.addToQueue.icon}
       label={label}
       onClick={() => enqueue(trackId)}
       type="button"
