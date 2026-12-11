@@ -13,6 +13,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { useState } from 'react';
 import type { CommentModerationAction, CommentStatus, MediaComment } from '../types';
+import { getAvailableCommentActions } from '../utils';
 
 /** Provides permitted actions and handles updates for one comment. */
 export function CommentActions({
@@ -29,7 +30,11 @@ export function CommentActions({
   const { user } = useAuth();
   const showToast = useToast();
   const [pendingAction, setPendingAction] = useState<CommentModerationAction | null>(null);
-  const canModerate = user?.isAdmin();
+  const canModerate = user?.isAdmin() ?? false;
+  const availableActions = getAvailableCommentActions(comment.status, {
+    isAdmin: canModerate,
+    isAuthor: user?.id === comment.userId,
+  });
   const menuItems: PopoverMenuItem[] = [];
   const addAction = (action: CommentModerationAction, label: string, icon: IconProp) => {
     menuItems.push({
@@ -53,21 +58,17 @@ export function CommentActions({
     }
   };
 
-  if (canModerate && comment.status === 'pending') {
-    addAction('approve', 'Approve', faCheck);
-  }
-  if (canModerate && ['hidden', 'removed'].includes(comment.status)) {
-    addAction('show', 'Show', faEye);
-  }
-  if (canModerate && comment.status !== 'hidden') {
-    addAction('hide', 'Hide', faEyeSlash);
-  }
-  if (user?.id === comment.userId && comment.status !== 'removed') {
-    addAction('remove', 'Remove', faXmark);
-  }
-  if (canModerate) {
-    addAction('delete', 'Delete', faTrash);
-  }
+  const actionPresentation: Record<CommentModerationAction, { label: string; icon: IconProp }> = {
+    approve: { label: 'Approve', icon: faCheck },
+    delete: { label: 'Delete', icon: faTrash },
+    hide: { label: 'Hide', icon: faEyeSlash },
+    remove: { label: 'Remove', icon: faXmark },
+    show: { label: 'Show', icon: faEye },
+  };
+  availableActions.forEach((action) => {
+    const presentation = actionPresentation[action];
+    addAction(action, presentation.label, presentation.icon);
+  });
 
   if (menuItems.length === 0) return null;
 

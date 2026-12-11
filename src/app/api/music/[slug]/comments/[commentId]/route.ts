@@ -3,21 +3,15 @@ import { db } from '@/lib/db';
 import { mediaComment } from '@/lib/db/schema';
 import { userIsAdmin } from '@/modules/auth/utils/userIsAdmin';
 import type { CommentModerationAction, CommentStatus } from '@/modules/comments/types';
+import {
+  getAvailableCommentActions,
+  getCommentStatusAfterAction,
+} from '@/modules/comments/utils/commentActions';
 import { and, eq } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import { NextResponse } from 'next/server';
 
 type RouteContext = { params: Promise<{ slug: string; commentId: string }> };
-
-function getModerationStatus(
-  action: Exclude<CommentModerationAction, 'delete' | 'remove'>,
-  status: CommentStatus
-): CommentStatus | null {
-  if (action === 'approve' && status === 'pending') return 'approved';
-  if (action === 'show' && (status === 'hidden' || status === 'removed')) return 'approved';
-  if (action === 'hide' && status !== 'hidden') return 'hidden';
-  return null;
-}
 
 export async function PATCH(request: Request, context: RouteContext) {
   const { slug, commentId } = await context.params;
@@ -51,24 +45,20 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: 'Comment not found.' }, { status: 404 });
   }
 
-  if (action === 'remove') {
-    if (session.user.id !== comment.userId || comment.status === 'removed') {
-      return NextResponse.json({ error: 'You cannot remove this comment.' }, { status: 403 });
-    }
-
-    await db
-      .update(mediaComment)
-      .set({ status: 'removed', updatedAt: Math.floor(Date.now() / 1000) })
-      .where(and(eq(mediaComment.id, commentId), eq(mediaComment.mediaSlug, slug)));
-
-    return NextResponse.json({ status: 'removed' });
+  const status = comment.status as CommentStatus;
+  const isAdmin = userIsAdmin(session);
+  const availableActions = getAvailableCommentActions(status, {
+    isAdmin,
+    isAuthor: session.user.id === comment.userId,
+  });
+  if (!availableActions.includes(action as CommentModerationAction)) {
+    return NextResponse.json(
+      { error: 'This action is not allowed for this comment.' },
+      { status: 403 }
+    );
   }
 
-  if (!userIsAdmin(session)) {
-    return NextResponse.json({ error: 'Admin access required.' }, { status: 403 });
-  }
-
-  const nextStatus = getModerationStatus(action, comment.status as CommentStatus);
+  const nextStatus = getCommentStatusAfterAction(action as CommentModerationAction, status);
   if (!nextStatus) {
     return NextResponse.json({ error: 'Comment status has changed.' }, { status: 409 });
   }
@@ -86,6 +76,26 @@ export async function DELETE(_request: Request, context: RouteContext) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!userIsAdmin(session)) {
     return NextResponse.json({ error: 'Admin access required.' }, { status: 403 });
+  }
+
+  const [comment] = await db
+    .select({ status: mediaComment.status })
+    .from(mediaComment)
+    .where(and(eq(mediaComment.id, commentId), eq(mediaComment.mediaSlug, slug)))
+    .limit(1);
+  if (!comment) {
+    return NextResponse.json({ error: 'Comment not found.' }, { status: 404 });
+  }
+  if (
+    !getAvailableCommentActions(comment.status as CommentStatus, {
+      isAdmin: true,
+      isAuthor: false,
+    }).includes('delete')
+  ) {
+    return NextResponse.json(
+      { error: 'This action is not allowed for this comment.' },
+      { status: 403 }
+    );
   }
 
   const result = await db
