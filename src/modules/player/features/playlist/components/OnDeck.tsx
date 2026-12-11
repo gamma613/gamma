@@ -46,7 +46,7 @@ export function OnDeck({ itemsPerPage = 10 }: { itemsPerPage?: number }) {
               },
             ]
       }
-      title="On deck"
+      title="Autoplay"
     />
   );
 }

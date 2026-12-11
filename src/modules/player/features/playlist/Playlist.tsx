@@ -12,8 +12,8 @@ import { UserQueue } from './components/UserQueue';
 
 const sections = [
   { id: 'now-playing', label: 'Now playing' },
-  { id: 'queue', label: 'Playing next' },
-  { id: 'on-deck', label: 'On deck' },
+  { id: 'queue', label: 'Queue' },
+  { id: 'on-deck', label: 'Autoplay' },
   { id: 'history', label: 'History' },
 ] as const;
 
