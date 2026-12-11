@@ -1,6 +1,6 @@
 'use client';
 
-import { LoadingBar } from '@/components';
+import { Alert, LoadingBar } from '@/components';
 import { CommentButton } from '@/components/buttons/CommentButton';
 import { useState } from 'react';
 import { useCommentsContext } from '../CommentsProvider';
@@ -36,21 +36,15 @@ export function CommentsSection({ slug, title }: { slug: string; title: string }
   if (isLoading || !hasFetched) {
     content = <LoadingBar text="Loading comments" />;
   } else if (error) {
-    content = <p className="text-sm text-destructive">{error}</p>;
+    content = <Alert severity="error">{error}</Alert>;
   } else if (comments.length === 0) {
-    content = (
-      <p className="text-sm text-muted-foreground">No comments yet. Be the first to comment!</p>
-    );
+    content = <Alert severity="info">No comments yet. Be the first to comment!</Alert>;
   } else {
     content = (
       <>
-        <CommentList comments={comments} onModerate={runModeration} />
-        {moderationError && (
-          <p className="text-sm text-destructive" role="alert">
-            {moderationError}
-          </p>
-        )}
         {comments.length >= 5 && addCommentButton}
+        <CommentList comments={comments} onModerate={runModeration} />
+        {moderationError && <Alert severity="error">{moderationError}</Alert>}
       </>
     );
   }
