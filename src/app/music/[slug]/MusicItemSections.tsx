@@ -66,8 +66,8 @@ export function MusicItemSections({ className, item }: Props) {
   };
 
   return (
-    <div className={cn('space-y-6', className)}>
-      {sections.length > 1 ? (
+    <div className={cn('space-y-12', className)}>
+      {sections.length > 1 && (
         <nav
           aria-label="Media item sections"
           className="sticky top-0 z-20 -mx-2 flex gap-1 overflow-x-auto bg-background/90 px-2 py-2 backdrop-blur sm:-mx-3 sm:px-3"
@@ -86,36 +86,51 @@ export function MusicItemSections({ className, item }: Props) {
             </Button>
           ))}
         </nav>
-      ) : null}
+      )}
 
-      <div className="space-y-12">
-        {hasDetails ? (
-          <section id="music-item-details" className="scroll-mt-20 space-y-3">
-            <SectionHeading icon={faTags}>Details</SectionHeading>
-            <MusicItemDetails item={item} />
-          </section>
-        ) : null}
-        {hasDescription ? (
-          <section id="music-item-description" className="scroll-mt-20 space-y-3">
-            <SectionHeading icon={faFileLines}>Description</SectionHeading>
-            <div className="whitespace-pre-wrap">{description}</div>
-          </section>
-        ) : null}
-        {hasTracklist ? (
-          <section id="music-item-tracklist" className="scroll-mt-20 space-y-3">
-            <SectionHeading icon={faListOl}>Track list</SectionHeading>
-            <ol className="list-decimal space-y-1 pl-6">
-              {tracklist!.map((track, index) => (
-                <li key={`${index}-${track}`}>{track}</li>
-              ))}
-            </ol>
-          </section>
-        ) : null}
-        <section id="music-item-comments" className="scroll-mt-20 space-y-3">
-          <SectionHeading icon={faComments}>Comments</SectionHeading>
-          <CommentsSection slug={item.slug} title={item.title} />
+      {hasDetails && (
+        <section id="music-item-details" className="scroll-mt-20 space-y-3">
+          <SectionHeading icon={faTags}>Details</SectionHeading>
+          <MusicItemDetails item={item} />
         </section>
-      </div>
+      )}
+      {hasDescription && (
+        <section id="music-item-description" className="scroll-mt-20 space-y-3">
+          <SectionHeading icon={faFileLines}>Description</SectionHeading>
+          <div className="space-y-4">
+            {description!
+              .trim()
+              .split(/\r?\n(?:[\t ]*\r?\n)+/)
+              .map((paragraph, paragraphIndex) => {
+                const lines = paragraph.split(/\r?\n/);
+                return (
+                  <p key={`description-paragraph-${paragraphIndex}`}>
+                    {lines.map((line, lineIndex) => (
+                      <span key={`description-line-${lineIndex}`}>
+                        {line.trimEnd()}
+                        {lineIndex < lines.length - 1 && <br />}
+                      </span>
+                    ))}
+                  </p>
+                );
+              })}
+          </div>
+        </section>
+      )}
+      {hasTracklist && (
+        <section id="music-item-tracklist" className="scroll-mt-20 space-y-3">
+          <SectionHeading icon={faListOl}>Track list</SectionHeading>
+          <ol className="list-decimal space-y-1 pl-6">
+            {tracklist!.map((track, index) => (
+              <li key={`${index}-${track}`}>{track}</li>
+            ))}
+          </ol>
+        </section>
+      )}
+      <section id="music-item-comments" className="scroll-mt-20 space-y-3">
+        <SectionHeading icon={faComments}>Comments</SectionHeading>
+        <CommentsSection slug={item.slug} title={item.title} />
+      </section>
     </div>
   );
 }

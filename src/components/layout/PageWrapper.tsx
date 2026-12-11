@@ -15,10 +15,11 @@ type Props = React.PropsWithChildren & {
 export function PageWrapper({ children, className, title }: Props) {
   return (
     <div
+      data-id="page-wrapper"
       className={cn(
         'mx-auto max-w-3xl bg-background/75 rounded-xl',
         VIEWPORT_PADDING_CN.x,
-        'py-4 sm:py-5 lg:py-6',
+        'pt-4 sm:pt-5 lg:pt-6 pb-12',
         className
       )}
     >

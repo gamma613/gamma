@@ -14,7 +14,7 @@ import {
   type ReactNode,
 } from 'react';
 import { CommentModal } from './components/CommentModal';
-import type { CommentIntent, MediaComment } from './types';
+import type { CommentIntent, CommentStatus, MediaComment } from './types';
 
 // ----------------------------------------------------------------------
 
@@ -36,6 +36,8 @@ type CommentsContextValue = {
     body: string;
     timestampSeconds: number | null;
   }) => Promise<{ ok: true; comment: MediaComment } | { ok: false; error: string }>;
+  removeComment: (slug: string, commentId: string) => void;
+  updateCommentStatus: (slug: string, commentId: string, status: CommentStatus) => void;
   initiateComment: (params: { slug: string; title?: string; source?: 'header' | 'page' }) => void;
   pageDraftTimestamp: { slug: string; timestampSeconds: number | null } | null;
   clearPageDraftTimestamp: () => void;
@@ -261,6 +263,33 @@ export function CommentsProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  const removeComment = useCallback((slug: string, commentId: string) => {
+    setEntries((prev) => {
+      const existing = prev[slug] ?? DEFAULT_ENTRY;
+      const comments = existing.comments.filter((comment) => comment.id !== commentId);
+      return {
+        ...prev,
+        [slug]: { ...existing, comments, count: comments.length },
+      };
+    });
+  }, []);
+
+  const updateCommentStatus = useCallback(
+    (slug: string, commentId: string, status: CommentStatus) => {
+      setEntries((prev) => {
+        const existing = prev[slug] ?? DEFAULT_ENTRY;
+        const comments = existing.comments.map((comment) =>
+          comment.id === commentId ? { ...comment, status } : comment
+        );
+        return {
+          ...prev,
+          [slug]: { ...existing, comments, count: comments.length },
+        };
+      });
+    },
+    []
+  );
+
   const getTrackEntry = useCallback(
     (slug: string): TrackCommentsEntry => entries[slug] ?? DEFAULT_ENTRY,
     [entries]
@@ -275,6 +304,8 @@ export function CommentsProvider({ children }: { children: ReactNode }) {
       getTrackEntry,
       fetchComments,
       submitComment,
+      removeComment,
+      updateCommentStatus,
       initiateComment,
       pageDraftTimestamp,
       clearPageDraftTimestamp,
@@ -286,6 +317,8 @@ export function CommentsProvider({ children }: { children: ReactNode }) {
       initiateComment,
       pageDraftTimestamp,
       submitComment,
+      removeComment,
+      updateCommentStatus,
     ]
   );
 

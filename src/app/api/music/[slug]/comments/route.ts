@@ -1,9 +1,11 @@
 import { auth } from '@/lib/auth';
+import { SITE_CONFIG } from '@/lib/config';
 import { db } from '@/lib/db';
 import { mediaComment, user } from '@/lib/db/schema';
 import { sendEmail } from '@/lib/email';
 import { getMusicItem } from '@/lib/music/getMusicItem';
 import { ROUTES } from '@/lib/routes';
+import { userIsAdmin } from '@/modules/auth/utils/userIsAdmin';
 import { and, asc, desc, eq, or, sql } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import { NextResponse } from 'next/server';
@@ -59,13 +61,24 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
 
   const session = await auth.api.getSession({ headers: await headers() });
   const currentUserId = session?.user?.id ?? null;
+  const isAdmin = userIsAdmin(session);
 
-  const visibilityFilter = currentUserId
-    ? or(
+  let visibilityFilter = eq(mediaComment.status, 'approved');
+  if (isAdmin) {
+    visibilityFilter =
+      or(
+        eq(mediaComment.status, 'approved'),
+        eq(mediaComment.status, 'pending'),
+        eq(mediaComment.status, 'hidden'),
+        eq(mediaComment.status, 'removed')
+      ) ?? visibilityFilter;
+  } else if (currentUserId) {
+    visibilityFilter =
+      or(
         eq(mediaComment.status, 'approved'),
         and(eq(mediaComment.status, 'pending'), eq(mediaComment.userId, currentUserId))
-      )
-    : eq(mediaComment.status, 'approved');
+      ) ?? visibilityFilter;
+  }
 
   const rows = await db
     .select({
@@ -105,6 +118,8 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
   if (!session?.user) {
     return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
   }
+  const isAdmin = userIsAdmin(session);
+  const adminBypassesApproval = isAdmin && SITE_CONFIG.comments.adminBypassApproval;
 
   let payload: unknown;
   try {
@@ -154,19 +169,21 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
     mediaSlug: slug,
     body,
     timestampSeconds,
-    status: 'pending',
+    status: adminBypassesApproval ? 'approved' : 'pending',
     createdAt: now,
     updatedAt: now,
   });
 
-  void notifyAdminOfPendingComment({
-    authorName: session.user.name || 'Listener',
-    authorEmail: session.user.email,
-    body,
-    mediaSlug: slug,
-    mediaTitle: item.title,
-    timestampSeconds,
-  });
+  if (!adminBypassesApproval) {
+    void notifyAdminOfPendingComment({
+      authorName: session.user.name || 'Listener',
+      authorEmail: session.user.email,
+      body,
+      mediaSlug: slug,
+      mediaTitle: item.title,
+      timestampSeconds,
+    });
+  }
 
   return NextResponse.json(
     {
@@ -175,7 +192,7 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
         mediaSlug: slug,
         body,
         timestampSeconds,
-        status: 'pending',
+        status: adminBypassesApproval ? 'approved' : 'pending',
         createdAt: now,
         userId: session.user.id,
         authorName: session.user.name || 'You',

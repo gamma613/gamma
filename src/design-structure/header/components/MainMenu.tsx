@@ -115,6 +115,19 @@ export function MainMenu() {
     // Media player
     {
       children: [
+        // Playlist
+        {
+          href: '/playlist',
+          icon: faListUl,
+          id: 'playlist',
+          label: 'Playlist',
+          onNavigate: () => {
+            trackEvent('navigation_menu_item_click', { item_name: 'playlist' });
+            setCollapsed(false);
+          },
+          type: 'link',
+        },
+
         // Play / pause
         {
           closeOnSelect: false,
@@ -158,19 +171,6 @@ export function MainMenu() {
             playNext({ preservePlaying: true });
           },
           type: 'action',
-        },
-
-        // Playlist
-        {
-          href: '/playlist',
-          icon: faListUl,
-          id: 'playlist',
-          label: 'Playlist',
-          onNavigate: () => {
-            trackEvent('navigation_menu_item_click', { item_name: 'playlist' });
-            setCollapsed(false);
-          },
-          type: 'link',
         },
 
         // Favourite

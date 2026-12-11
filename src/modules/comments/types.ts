@@ -1,4 +1,16 @@
-export type CommentStatus = 'pending' | 'approved' | 'rejected';
+/** Moderation lifecycle state for a track comment. */
+export type CommentStatus =
+  /** Publicly visible */
+  | 'approved'
+  /** Hidden from visibility */
+  | 'hidden'
+  /** Awaiting approval */
+  | 'pending'
+  /** deleted */
+  | 'rejected'
+  /** Removed by author */
+  | 'removed';
+export type CommentModerationAction = 'approve' | 'hide' | 'show' | 'remove' | 'delete';
 
 export interface MediaComment {
   id: string;

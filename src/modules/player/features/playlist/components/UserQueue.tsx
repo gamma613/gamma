@@ -122,7 +122,7 @@ export function UserQueue({ itemsPerPage = 10 }: { itemsPerPage?: number }) {
               type: 'action',
             },
           ]}
-          title="Manually added"
+          title="Queue"
         />
       </SortableContext>
     </DndContext>
