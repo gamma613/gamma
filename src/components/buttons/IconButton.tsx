@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
-import type { IconProp } from '@fortawesome/fontawesome-svg-core';
-import { FontAwesomeIcon, type FontAwesomeIconProps } from '@fortawesome/react-fontawesome';
+import type { FontAwesomeIconProps } from '@fortawesome/react-fontawesome';
+import { IconRenderer, type IconSource } from '../Icons';
 import { TooltipButton, type TooltipButtonProps } from './TooltipButton';
 
 // ----------------------------------------------------------------------
@@ -15,7 +15,7 @@ const defaultIconClassNameBySize: Partial<Record<NonNullable<ButtonSize>, string
 };
 
 export type IconButtonProps = Omit<TooltipButtonProps, 'children'> & {
-  icon: IconProp;
+  icon: IconSource;
   iconClassName?: string;
   iconProps?: Omit<FontAwesomeIconProps, 'icon' | 'className'>;
 };
@@ -31,10 +31,10 @@ export function IconButton({
   const effectiveSize = size ?? 'icon-sm';
   return (
     <TooltipButton label={label} size={effectiveSize} {...buttonProps}>
-      <FontAwesomeIcon
-        icon={icon}
+      <IconRenderer
         className={cn(defaultIconClassNameBySize[effectiveSize] ?? 'size-4', iconClassName)}
-        {...iconProps}
+        fontAwesomeProps={iconProps}
+        icon={icon}
       />
     </TooltipButton>
   );
