@@ -3,6 +3,7 @@ import {
   NavigationProgressBar,
   NavigationProgressProvider,
   PageCollapseProvider,
+  ToastProvider,
   TooltipProvider,
   VisualizerSettingsProvider,
 } from '@/components';
@@ -21,24 +22,26 @@ export default function ClientProviders({ children }: { children: React.ReactNod
     <NavigationProgressProvider>
       <NavigationProgressBar />
       <TooltipProvider>
-        <PageCollapseProvider>
-          <VisualizerSettingsProvider>
-            <AuthProvider>
-              <AuthModalProvider>
-                <FavouritesProvider>
-                  <HeaderProvider>
-                    <PlayerProvider>
-                      <CommentsProvider>
-                        <GoogleAnalytics />
-                        {children}
-                      </CommentsProvider>
-                    </PlayerProvider>
-                  </HeaderProvider>
-                </FavouritesProvider>
-              </AuthModalProvider>
-            </AuthProvider>
-          </VisualizerSettingsProvider>
-        </PageCollapseProvider>
+        <ToastProvider>
+          <PageCollapseProvider>
+            <VisualizerSettingsProvider>
+              <AuthProvider>
+                <AuthModalProvider>
+                  <FavouritesProvider>
+                    <HeaderProvider>
+                      <PlayerProvider>
+                        <CommentsProvider>
+                          <GoogleAnalytics />
+                          {children}
+                        </CommentsProvider>
+                      </PlayerProvider>
+                    </HeaderProvider>
+                  </FavouritesProvider>
+                </AuthModalProvider>
+              </AuthProvider>
+            </VisualizerSettingsProvider>
+          </PageCollapseProvider>
+        </ToastProvider>
       </TooltipProvider>
     </NavigationProgressProvider>
   );

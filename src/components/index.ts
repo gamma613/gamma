@@ -15,3 +15,4 @@ export * from './PopoverMenu';
 export * from './Slider';
 export * from './StatusChip';
 export * from './Tooltip';
+export * from './ToastProvider';
