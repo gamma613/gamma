@@ -9,14 +9,15 @@ import { NextResponse } from 'next/server';
 
 type RouteContext = { params: Promise<{ slug: string; commentId: string }> };
 
-const moderationTransitions = {
-  approve: { from: 'pending', to: 'approved' },
-  hide: { from: 'approved', to: 'hidden' },
-  show: { from: 'hidden', to: 'approved' },
-} satisfies Record<
-  Exclude<CommentModerationAction, 'delete' | 'remove'>,
-  { from: CommentStatus; to: CommentStatus }
->;
+function getModerationStatus(
+  action: Exclude<CommentModerationAction, 'delete' | 'remove'>,
+  status: CommentStatus
+): CommentStatus | null {
+  if (action === 'approve' && status === 'pending') return 'approved';
+  if (action === 'show' && (status === 'hidden' || status === 'removed')) return 'approved';
+  if (action === 'hide' && status !== 'hidden') return 'hidden';
+  return null;
+}
 
 export async function PATCH(request: Request, context: RouteContext) {
   const { slug, commentId } = await context.params;
@@ -51,7 +52,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 
   if (action === 'remove') {
-    if (session.user.id !== comment.userId) {
+    if (session.user.id !== comment.userId || comment.status === 'removed') {
       return NextResponse.json({ error: 'You cannot remove this comment.' }, { status: 403 });
     }
 
@@ -67,17 +68,17 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: 'Admin access required.' }, { status: 403 });
   }
 
-  const transition = moderationTransitions[action];
-  if (comment.status !== transition.from) {
+  const nextStatus = getModerationStatus(action, comment.status as CommentStatus);
+  if (!nextStatus) {
     return NextResponse.json({ error: 'Comment status has changed.' }, { status: 409 });
   }
 
   await db
     .update(mediaComment)
-    .set({ status: transition.to, updatedAt: Math.floor(Date.now() / 1000) })
+    .set({ status: nextStatus, updatedAt: Math.floor(Date.now() / 1000) })
     .where(and(eq(mediaComment.id, commentId), eq(mediaComment.mediaSlug, slug)));
 
-  return NextResponse.json({ status: transition.to });
+  return NextResponse.json({ status: nextStatus });
 }
 
 export async function DELETE(_request: Request, context: RouteContext) {

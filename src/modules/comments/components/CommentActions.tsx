@@ -30,8 +30,6 @@ export function CommentActions({
   const showToast = useToast();
   const [pendingAction, setPendingAction] = useState<CommentModerationAction | null>(null);
   const canModerate = user?.isAdmin();
-  const canDelete = canModerate;
-  const canRemove = user?.id === comment.userId && comment.status !== 'removed';
   const menuItems: PopoverMenuItem[] = [];
   const addAction = (action: CommentModerationAction, label: string, icon: IconProp) => {
     menuItems.push({
@@ -57,17 +55,17 @@ export function CommentActions({
 
   if (canModerate && comment.status === 'pending') {
     addAction('approve', 'Approve', faCheck);
-  } else if (canModerate && comment.status === 'approved') {
-    addAction('hide', 'Hide', faEyeSlash);
-  } else if (canModerate && comment.status === 'hidden') {
+  }
+  if (canModerate && ['hidden', 'removed'].includes(comment.status)) {
     addAction('show', 'Show', faEye);
   }
-
-  if (canRemove) {
+  if (canModerate && comment.status !== 'hidden') {
+    addAction('hide', 'Hide', faEyeSlash);
+  }
+  if (user?.id === comment.userId && comment.status !== 'removed') {
     addAction('remove', 'Remove', faXmark);
   }
-
-  if (canDelete) {
+  if (canModerate) {
     addAction('delete', 'Delete', faTrash);
   }
 
