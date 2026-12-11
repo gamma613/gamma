@@ -14,15 +14,15 @@ const moderationTransitions = {
   hide: { from: 'approved', to: 'hidden' },
   show: { from: 'hidden', to: 'approved' },
 } satisfies Record<
-  Exclude<CommentModerationAction, 'delete'>,
+  Exclude<CommentModerationAction, 'delete' | 'remove'>,
   { from: CommentStatus; to: CommentStatus }
 >;
 
 export async function PATCH(request: Request, context: RouteContext) {
   const { slug, commentId } = await context.params;
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!userIsAdmin(session)) {
-    return NextResponse.json({ error: 'Admin access required.' }, { status: 403 });
+  if (!session?.user) {
+    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
   }
 
   let payload: unknown;
@@ -36,18 +36,35 @@ export async function PATCH(request: Request, context: RouteContext) {
     typeof payload === 'object' && payload !== null && 'action' in payload
       ? (payload as { action: unknown }).action
       : undefined;
-  if (action !== 'approve' && action !== 'hide' && action !== 'show') {
+  if (action !== 'approve' && action !== 'hide' && action !== 'show' && action !== 'remove') {
     return NextResponse.json({ error: 'Invalid moderation action.' }, { status: 400 });
   }
 
   const [comment] = await db
-    .select({ id: mediaComment.id, status: mediaComment.status })
+    .select({ id: mediaComment.id, status: mediaComment.status, userId: mediaComment.userId })
     .from(mediaComment)
     .where(and(eq(mediaComment.id, commentId), eq(mediaComment.mediaSlug, slug)))
     .limit(1);
 
   if (!comment) {
     return NextResponse.json({ error: 'Comment not found.' }, { status: 404 });
+  }
+
+  if (action === 'remove') {
+    if (session.user.id !== comment.userId) {
+      return NextResponse.json({ error: 'You cannot remove this comment.' }, { status: 403 });
+    }
+
+    await db
+      .update(mediaComment)
+      .set({ status: 'removed', updatedAt: Math.floor(Date.now() / 1000) })
+      .where(and(eq(mediaComment.id, commentId), eq(mediaComment.mediaSlug, slug)));
+
+    return NextResponse.json({ status: 'removed' });
+  }
+
+  if (!userIsAdmin(session)) {
+    return NextResponse.json({ error: 'Admin access required.' }, { status: 403 });
   }
 
   const transition = moderationTransitions[action];
@@ -66,33 +83,8 @@ export async function PATCH(request: Request, context: RouteContext) {
 export async function DELETE(_request: Request, context: RouteContext) {
   const { slug, commentId } = await context.params;
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user) {
-    return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
-  }
-
-  const isAdmin = userIsAdmin(session);
-  const [comment] = await db
-    .select({ userId: mediaComment.userId })
-    .from(mediaComment)
-    .where(and(eq(mediaComment.id, commentId), eq(mediaComment.mediaSlug, slug)))
-    .limit(1);
-
-  if (!comment) {
-    return NextResponse.json({ error: 'Comment not found.' }, { status: 404 });
-  }
-
-  const isAuthor = session.user.id === comment.userId;
-  if (!isAdmin && !isAuthor) {
-    return NextResponse.json({ error: 'You cannot delete this comment.' }, { status: 403 });
-  }
-
-  if (isAuthor) {
-    await db
-      .update(mediaComment)
-      .set({ status: 'hidden', updatedAt: Math.floor(Date.now() / 1000) })
-      .where(and(eq(mediaComment.id, commentId), eq(mediaComment.mediaSlug, slug)));
-
-    return NextResponse.json({ status: 'hidden' });
+  if (!userIsAdmin(session)) {
+    return NextResponse.json({ error: 'Admin access required.' }, { status: 403 });
   }
 
   const result = await db

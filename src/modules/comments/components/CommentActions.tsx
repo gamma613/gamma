@@ -9,6 +9,7 @@ import {
   faEye,
   faEyeSlash,
   faTrash,
+  faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { useState } from 'react';
 import type { CommentModerationAction, CommentStatus, MediaComment } from '../types';
@@ -28,8 +29,9 @@ export function CommentActions({
   const { user } = useAuth();
   const showToast = useToast();
   const [pendingAction, setPendingAction] = useState<CommentModerationAction | null>(null);
-  const canModerate = user?.isAdmin() ?? false;
-  const canDelete = canModerate || user?.id === comment.userId;
+  const canModerate = user?.isAdmin();
+  const canDelete = canModerate;
+  const canRemove = user?.id === comment.userId && comment.status !== 'removed';
   const menuItems: PopoverMenuItem[] = [];
   const addAction = (action: CommentModerationAction, label: string, icon: IconProp) => {
     menuItems.push({
@@ -43,8 +45,8 @@ export function CommentActions({
     if (pendingAction === action) {
       menuItems.push({
         content: (
-          <div className="px-3 py-2">
-            <LoadingBar />
+          <div className="position-relative">
+            <LoadingBar className="" />
           </div>
         ),
         id: `${action}-loading`,
@@ -59,6 +61,10 @@ export function CommentActions({
     addAction('hide', 'Hide', faEyeSlash);
   } else if (canModerate && comment.status === 'hidden') {
     addAction('show', 'Show', faEye);
+  }
+
+  if (canRemove) {
+    addAction('remove', 'Remove', faXmark);
   }
 
   if (canDelete) {
@@ -89,6 +95,10 @@ export function CommentActions({
       }
 
       if (action === 'delete') {
+        onRemove(comment.id);
+      } else if (action === 'remove' && canModerate) {
+        onStatusChange(comment.id, 'removed');
+      } else if (action === 'remove') {
         onRemove(comment.id);
       } else if (isCommentStatus(data.status)) {
         onStatusChange(comment.id, data.status);
@@ -121,6 +131,10 @@ export function CommentActions({
 
 function isCommentStatus(status: string | undefined): status is CommentStatus {
   return (
-    status === 'approved' || status === 'hidden' || status === 'pending' || status === 'rejected'
+    status === 'approved' ||
+    status === 'hidden' ||
+    status === 'pending' ||
+    status === 'removed' ||
+    status === 'rejected'
   );
 }

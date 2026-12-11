@@ -69,7 +69,8 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
       or(
         eq(mediaComment.status, 'approved'),
         eq(mediaComment.status, 'pending'),
-        eq(mediaComment.status, 'hidden')
+        eq(mediaComment.status, 'hidden'),
+        eq(mediaComment.status, 'removed')
       ) ?? visibilityFilter;
   } else if (currentUserId) {
     visibilityFilter =

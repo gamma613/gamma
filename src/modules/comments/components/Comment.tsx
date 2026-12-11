@@ -58,6 +58,7 @@ export function Comment({
               <StatusChip variant="warning">Pending approval</StatusChip>
             )}
             {comment.status === 'hidden' && <StatusChip variant="error">Hidden</StatusChip>}
+            {comment.status === 'removed' && <StatusChip variant="error">Removed</StatusChip>}
             {slug && onRemove && onStatusChange && (
               <CommentActions
                 comment={comment}
