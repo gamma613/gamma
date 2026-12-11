@@ -1,5 +1,6 @@
 import '@/lib/fontawesome';
 import {
+  ContentLevelProvider,
   NavigationProgressBar,
   NavigationProgressProvider,
   PageCollapseProvider,
@@ -32,7 +33,7 @@ export default function ClientProviders({ children }: { children: React.ReactNod
                       <PlayerProvider>
                         <CommentsProvider>
                           <GoogleAnalytics />
-                          {children}
+                          <ContentLevelProvider>{children}</ContentLevelProvider>
                         </CommentsProvider>
                       </PlayerProvider>
                     </HeaderProvider>

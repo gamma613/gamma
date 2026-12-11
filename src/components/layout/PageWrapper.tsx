@@ -1,17 +1,18 @@
 import { cn } from '@/lib/utils';
-import { H1 } from '../Headings';
+import { ContentLevelHeading, ContentLevelProvider } from '../Headings/content-level';
 import { PageControls } from '../PageControls';
 import { VIEWPORT_PADDING_CN } from './config';
 
 // ----------------------------------------------------------------------
 
 type Props = React.PropsWithChildren & {
-  /** Optional page title to be displayed */
-  title?: string;
   /** Optional custom class names (e.g. for adjusting max-w) */
   className?: string;
+  /** Optional page title to be displayed */
+  title?: string;
 };
 
+/** Creates standard spacing for a page, with optional title. */
 export function PageWrapper({ children, className, title }: Props) {
   return (
     <div
@@ -24,8 +25,13 @@ export function PageWrapper({ children, className, title }: Props) {
       )}
     >
       <PageControls />
-      {title && <H1>{title}</H1>}
-      {children}
+      {(title && (
+        <>
+          <ContentLevelHeading gutterBottom>{title}</ContentLevelHeading>
+          <ContentLevelProvider>{children}</ContentLevelProvider>
+        </>
+      )) ||
+        children}
     </div>
   );
 }

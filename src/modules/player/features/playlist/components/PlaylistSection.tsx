@@ -1,6 +1,6 @@
 'use client';
 
-import { H2, type PopoverMenuItem } from '@/components';
+import { ContentLevelHeading, type PopoverMenuItem } from '@/components';
 import { getMusicBySlug } from '@/lib/music/allMusicIndex';
 import type { PlayerTrackId } from '../../../context/types';
 import { usePlayerMain } from '../../../context/usePlayerMain';
@@ -82,7 +82,7 @@ export function PlaylistSection<TMeta = undefined>({
     return (
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <H2 disableGutter>{title}</H2>
+          <ContentLevelHeading>{title}</ContentLevelHeading>
         </div>
         <p className="text-sm text-muted-foreground">Loading…</p>
       </section>
@@ -192,7 +192,7 @@ function PlaylistSectionReady<TMeta = undefined>({
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <H2 disableGutter>{title}</H2>
+        <ContentLevelHeading>{title}</ContentLevelHeading>
         <div className="flex items-center gap-2">
           {headerRight}
           {pagination}
