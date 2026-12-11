@@ -2,7 +2,7 @@
 
 import { useLoggedInAction, useSession } from '@/modules/auth';
 import { useCallback, useEffect } from 'react';
-import { useFavouritesStore } from './FavouritesProvider';
+import { useFavouritesStore } from '../FavouritesProvider';
 
 type UseTrackFavouriteOptions = {
   enabled?: boolean;

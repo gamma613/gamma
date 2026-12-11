@@ -1,24 +1,15 @@
 'use client';
 
-import {
-  AppLink,
-  PingPong,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  usePageCollapse,
-} from '@/components';
-import { CommentButton } from '@/components/buttons/CommentButton';
-import { FavouriteButton } from '@/components/buttons/FavouriteButton';
+import { AppLink, PingPong, usePageCollapse } from '@/components';
 import { ROUTES } from '@/lib/routes';
-import { useCommentsContext } from '@/modules/comments';
-import { useTrackFavourite } from '@/modules/favourites';
+import { CommentIconTooltipButton, useCommentsContext } from '@/modules/comments';
+import { TrackFavouriteButton } from '@/modules/favourites';
 import {
-  NextButton,
   Player,
-  PlayToggleButton,
-  PreviousButton,
+  PlayToggleIconTooltipButton,
   SeekBar,
+  SkipNextIconTooltipButton,
+  SkipPreviousIconTooltipButton,
   TrackArt,
   TrackDuration,
   TrackPosition,
@@ -32,7 +23,6 @@ import { usePlayerMain } from '@/modules/player/context/usePlayerMain';
 export function HeaderPlayer() {
   const { track } = usePlayerMain();
   const { setCollapsed } = usePageCollapse();
-  const favourite = useTrackFavourite(track?.slug ?? null);
   const { initiateComment } = useCommentsContext();
 
   if (!track) return null;
@@ -45,27 +35,30 @@ export function HeaderPlayer() {
     </PingPong>
   );
 
+  // todo: className for buttons to all be same size?
+
   return (
-    <div aria-label="Now playing" role="Region">
+    <div aria-label="Now playing" role="region">
       {/* Embed the player (hidden) */}
       <div aria-hidden="true" className="hidden">
         <Player />
       </div>
 
+      {/* TODO: move artwork, title, fav, comment out of this group  */}
       {/* Toolbar */}
       <div
-        role="toolbar"
         aria-label="Media controls"
-        className="flex flex-row items-center gap-1 min-[400px]:gap-2 md:gap-4"
+        className="flex flex-row items-center gap-1 min-[400px]:gap-2"
+        role="group"
       >
         {/* Prev (530px and up) */}
-        <PreviousButton className="h-11 w-11 max-[529px]:hidden" variant="ghost" />
+        <SkipPreviousIconTooltipButton className="size-11 max-[529px]:hidden" variant="ghost" />
 
         {/* Play toggle */}
-        <PlayToggleButton className="h-11 w-11" pulseWhenPaused />
+        <PlayToggleIconTooltipButton className="size-11" iconSize="lg" pulseWhenPaused />
 
-        {/* Next (xs / 475 and up) */}
-        <NextButton className="h-11 w-11 max-xs:hidden" variant="ghost" />
+        {/* Next (narrower below 360px) */}
+        <SkipNextIconTooltipButton className="size-11 max-[359px]:w-8" variant="ghost" />
 
         {/* Volume popover (sm:up) */}
         <VolumePopover
@@ -75,36 +68,28 @@ export function HeaderPlayer() {
           className="hidden sm:block"
         />
 
-        {/* Artwork (400px and up) */}
-        {trackHref ? (
-          <AppLink
-            href={trackHref}
-            onClick={trackLinkCallback}
-            className="max-[399px]:hidden xs:block shrink-0"
-            aria-label={trackLinkAriaLabel}
-          >
-            <TrackArt width={44} height={44} />
-          </AppLink>
-        ) : (
-          <TrackArt width={44} height={44} className="hidden xs:block" />
-        )}
+        {/* Artwork (440px and up) */}
+        <AppLink
+          href={trackHref}
+          onClick={trackLinkCallback}
+          className="max-[439px]:hidden shrink-0"
+          aria-label={trackLinkAriaLabel}
+        >
+          <TrackArt width={44} height={44} />
+        </AppLink>
 
         {/* Track info: shrinkable container */}
         <div className="flex-1 min-w-0 flex flex-col">
           <div className="shrink min-w-0">
             {/* PingPong scrolls single line, constrained by parent width */}
-            {trackHref ? (
-              <AppLink
-                href={trackHref}
-                onClick={trackLinkCallback}
-                className="block min-w-0 hover:underline"
-                aria-label={trackLinkAriaLabel}
-              >
-                {trackTitleMarquee}
-              </AppLink>
-            ) : (
-              <>{trackTitleMarquee}</>
-            )}
+            <AppLink
+              href={trackHref}
+              onClick={trackLinkCallback}
+              className="block min-w-0 hover:underline"
+              aria-label={trackLinkAriaLabel}
+            >
+              {trackTitleMarquee}
+            </AppLink>
           </div>
 
           {/* Track position and duration */}
@@ -115,35 +100,26 @@ export function HeaderPlayer() {
           </div>
         </div>
 
-        {/* Comment (screens 360px and up) */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <CommentButton
-              className="max-[359px]:hidden h-11 shrink-0 whitespace-nowrap"
-              iconSize="lg"
-              actionLabel="Add a comment"
-              onComment={() =>
-                initiateComment({
-                  slug: track.slug,
-                  title: track.title,
-                  source: 'header',
-                })
-              }
-            />
-          </TooltipTrigger>
-          <TooltipContent side="top">Add a comment</TooltipContent>
-        </Tooltip>
+        {/* Comment (screens 500px and up) */}
+        <CommentIconTooltipButton
+          className="max-[499px]:hidden size-11 shrink-0 whitespace-nowrap"
+          iconSize="lg"
+          onClick={() =>
+            initiateComment({
+              slug: track.slug,
+              title: track.title,
+              source: 'header',
+            })
+          }
+          variant="ghost"
+        />
 
         {/* Favourite (screens 360px and up) */}
-        <FavouriteButton
-          key={track.slug}
-          className="max-[359px]:hidden h-11 shrink-0 whitespace-nowrap"
+        <TrackFavouriteButton
+          slug={track.slug}
+          className="max-[359px]:hidden size-11 shrink-0 whitespace-nowrap"
           iconSize="lg"
-          actionLabel={favourite.actionLabel}
-          isFavourite={favourite.isFavourite}
-          isBusy={favourite.isRefreshing || favourite.isPending}
-          isLoading={favourite.isLoading}
-          onToggle={favourite.toggle}
+          variant="ghost"
         />
 
         {/* Seek bar - sits overtop of the header */}

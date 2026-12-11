@@ -1,20 +1,16 @@
 'use client';
 
-import { FavouriteButton } from '@/components/buttons/FavouriteButton';
 import { AppLink } from '@/components/navigation';
 import type { Music } from '@/lib/music/allMusicIndex';
 import { hasDistinctArtist } from '@/lib/music/hasDistinctArtist';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
-import { useTrackFavourite } from '@/modules/favourites/useTrackFavourite';
-import {
-  formatFavouriteCount,
-  useTrackFavouriteCount,
-} from '@/modules/favourites/useTrackFavouriteCount';
-import { PlayInPlayerButton } from '@/modules/player';
+import { TrackFavouriteButton } from '@/modules/favourites';
+import { PlayProgressIconTooltipButton } from '@/modules/player';
 import Image from 'next/image';
 import { GenreList } from './GenreList';
 import { MusicMetadata } from './MusicMetadata';
+import { TagList } from './TagList';
 
 // ----------------------------------------------------------------------
 
@@ -33,17 +29,7 @@ export function MusicTile({
 }: MusicTileProps) {
   const { artist, bpm, date, durationSeconds, genres, slug, tags, title, type } = item;
   const href = ROUTES.music(slug).root;
-  const coverSrc = ROUTES.music(slug).art('cover');
   const mixType = type === 'mix' ? item.mixType : null;
-  const showArtist = hasDistinctArtist(artist);
-  const visibleGenres = (genres ?? []).filter(Boolean);
-  const visibleTags = (tags ?? []).filter(Boolean);
-  const favourite = useTrackFavourite(slug);
-  const favouriteCount = useTrackFavouriteCount(slug);
-  const favouriteCountLabel =
-    !favouriteCount.isLoading && favouriteCount.count !== null && favouriteCount.count > 0
-      ? formatFavouriteCount(favouriteCount.count)
-      : undefined;
 
   return (
     <article
@@ -61,7 +47,7 @@ export function MusicTile({
         aria-label={`View ${title}`}
       >
         <Image
-          src={coverSrc}
+          src={ROUTES.music(slug).art('cover')}
           alt={`Artwork for ${title}`}
           unoptimized
           width={400}
@@ -80,7 +66,7 @@ export function MusicTile({
         >
           <h3 className="font-semibold text-foreground text-xs sm:text-sm leading-snug line-clamp-2 group-hover/title:underline">
             {title}
-            {showArtist ? ` - ${artist}` : ''}
+            {hasDistinctArtist(artist) ? ` - ${artist}` : ''}
           </h3>
         </AppLink>
 
@@ -97,39 +83,33 @@ export function MusicTile({
           />
         </div>
 
-        {/* Genres */}
-        {visibleGenres.length > 0 && (
-          <div className="mt-1 whitespace-normal break-words">
-            <GenreList genres={visibleGenres} layout={expandedGenres ? 'expanded' : 'inline'} />
-          </div>
-        )}
-
-        {/* Tags */}
-        {visibleTags.length > 0 && (
-          <div className="mt-1 whitespace-normal break-words">{visibleTags.join(', ')}</div>
-        )}
+        {/* Genres and tags */}
+        <div className="flex flex-row flex-wrap gap-1 mt-1">
+          <GenreList
+            className="whitespace-normal wrap-break-word"
+            genres={genres}
+            layout={expandedGenres ? 'expanded' : 'inline'}
+            showIcon
+          />
+          <TagList className="whitespace-normal wrap-break-word" tags={tags} showIcon />
+        </div>
       </div>
 
       {/* Buttons */}
       <div className="mt-2 flex items-center gap-2">
-        <FavouriteButton
-          size="md"
-          iconSize="md"
-          variant="outline"
+        <TrackFavouriteButton
           className="shrink-0"
-          actionLabel={favourite.actionLabel}
-          isFavourite={favourite.isFavourite}
-          isLoading={favourite.isLoading}
-          isBusy={favourite.isRefreshing || favourite.isPending}
-          label={favouriteCountLabel}
-          onToggle={favourite.toggle}
+          showCount
+          // size="md"
+          slug={slug}
         />
 
         {/* Play button */}
-        <PlayInPlayerButton
-          slug={slug}
+        <PlayProgressIconTooltipButton
           progressShape="none"
-          className="min-w-0 flex-1 rounded-lg shadow-xs hover:brightness-110 transition"
+          slug={slug}
+          // className="min-w-0 flex-1 rounded-lg shadow-xs hover:brightness-110 transition"
+          className="min-w-0 flex-1 shadow-xs hover:brightness-110 transition"
         />
       </div>
     </article>

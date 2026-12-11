@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@/components';
+import { Button, IconButton } from '@/components';
 import { MEDIA_TYPE_ICONS } from '@/lib/config';
 import { getMusicItem } from '@/lib/music/getMusicItem';
 import { cn } from '@/lib/utils';
@@ -81,9 +81,12 @@ export function CommentModal({
           <div className="flex items-center justify-between gap-4">
             <Dialog.Title className="text-lg font-semibold">Add a comment</Dialog.Title>
             <Dialog.Close asChild>
-              <Button type="button" variant="ghost" size="icon" aria-label="Close comment modal">
-                <FontAwesomeIcon icon={faXmark} className="size-4" />
-              </Button>
+              <IconButton
+                icon={faXmark}
+                label="Close comment modal"
+                size="icon-sm"
+                variant="ghost"
+              />
             </Dialog.Close>
           </div>
 

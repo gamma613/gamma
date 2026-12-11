@@ -1,27 +1,24 @@
 'use client';
 
+import { iconClassNameForSize } from '@/components';
 import { cn } from '@/lib/utils';
 import { faHeart } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentPropsWithoutRef } from 'react';
+import { IconSize } from '../../../components/Icons/types';
 
-/** Props for the shared animated favourite icon. */
-export interface FavouriteIconProps {
-  /** Classes applied to the icon wrapper. */
-  className?: string;
+// ----------------------------------------------------------------------
+
+export interface FavouriteIconProps extends Omit<ComponentPropsWithoutRef<'span'>, 'children'> {
+  /** Optical edge-padding hint read by parent `Button` (`has-data-[icon=...]`). */
+  'data-icon'?: 'inline-start' | 'inline-end';
   /** Preset icon dimensions. */
-  iconSize?: 'sm' | 'md' | 'lg';
+  iconSize?: IconSize;
   /** Whether the current track is favourited. */
   isFavourite: boolean;
   /** Whether the favourite state is loading. */
   isLoading?: boolean;
 }
-
-const iconClassNameBySize = {
-  sm: '!size-3.5',
-  md: '!size-4',
-  lg: '!size-5',
-} as const;
 
 /** Renders the animated heart shared by favourite controls. */
 export function FavouriteIcon({
@@ -29,6 +26,7 @@ export function FavouriteIcon({
   iconSize,
   isFavourite,
   isLoading = false,
+  ...spanProps
 }: FavouriteIconProps) {
   const [animation, setAnimation] = useState<'pop' | 'breaking' | null>(null);
   const previousFavourite = useRef(isFavourite);
@@ -47,15 +45,17 @@ export function FavouriteIcon({
 
   return (
     <span
+      {...spanProps}
       className={cn(
         'favourite-heart relative inline-flex shrink-0 items-center justify-center',
         className
       )}
+      data-size={iconSize}
     >
       <FontAwesomeIcon
         aria-hidden="true"
         className={cn(
-          iconSize && iconClassNameBySize[iconSize],
+          iconSize && iconClassNameForSize(iconSize),
           'favourite-heart__icon',
           isFavourite && 'text-rose-500',
           isLoading && 'favourite-heart__icon--thinking',

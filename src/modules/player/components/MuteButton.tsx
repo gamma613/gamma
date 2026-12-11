@@ -1,52 +1,63 @@
 'use client';
 
-import { ButtonProps } from '@/components';
-import { IconButton } from '@/components/buttons/IconButton';
+import {
+  IconButton,
+  IconTooltipButton,
+  type IconButtonProps,
+  type IconTooltipButtonProps,
+} from '@/components';
 import { cn } from '@/lib/utils';
-import { faVolumeHigh, faVolumeXmark } from '@fortawesome/free-solid-svg-icons';
-import { useEffect, useRef } from 'react';
-import { usePlayerControlsReady } from '../context/usePlayerControlsReady';
-import { usePlayerVolume } from '../context/usePlayerVolume';
+import { useMuteAction } from '../hooks';
 
 // ----------------------------------------------------------------------
 
-type MuteButtonProps = Pick<ButtonProps, 'className' | 'variant'>;
+/** Props for an icon-only mute toggle button without a tooltip. */
+export type MuteIconButtonProps = Omit<
+  IconButtonProps,
+  'aria-pressed' | 'disabled' | 'icon' | 'label' | 'onClick'
+>;
 
-export function MuteButton({ className, variant = 'outline', ...buttonProps }: MuteButtonProps) {
-  const { isReady, disabled, gateClassName } = usePlayerControlsReady();
-  const { muted, volume, setMuted, setVolume } = usePlayerVolume();
-
-  const lastNonZeroVolumeRef = useRef(1);
-  useEffect(() => {
-    if (Number.isFinite(volume) && volume > 0) lastNonZeroVolumeRef.current = volume;
-  }, [volume]);
-
-  const effectivelyMuted = muted || volume === 0;
-  const label = effectivelyMuted ? 'Unmute' : 'Mute';
-  const icon = effectivelyMuted ? faVolumeXmark : faVolumeHigh;
+/** Renders an icon-only button that toggles player audio mute state. */
+export function MuteIconButton({ className, ...buttonProps }: MuteIconButtonProps) {
+  const { disabled, gateClassName, icon, label, onToggle } = useMuteAction();
 
   return (
     <IconButton
+      {...buttonProps}
+      aria-pressed={label === 'Unmute'}
       className={cn(gateClassName, className)}
       disabled={disabled}
-      label={label}
       icon={icon}
-      onClick={() => {
-        if (!isReady) return;
-        if (effectivelyMuted) {
-          setMuted(false);
-          if (volume === 0) {
-            const nextVol = lastNonZeroVolumeRef.current > 0 ? lastNonZeroVolumeRef.current : 0.5;
-            setVolume(nextVol);
-          }
-          return;
-        }
-        setMuted(true);
-      }}
-      size="default"
-      type="button"
-      variant={variant}
+      label={label}
+      onClick={onToggle}
+    />
+  );
+}
+
+// ----------------------------------------------------------------------
+
+/** Props for an icon-only mute toggle button with a tooltip. */
+export type MuteIconTooltipButtonProps = Omit<
+  IconTooltipButtonProps,
+  'aria-pressed' | 'disabled' | 'icon' | 'label' | 'onClick'
+>;
+
+/**
+ * Renders an icon-only button with a tooltip that toggles player audio mute
+ * state.
+ */
+export function MuteIconTooltipButton({ className, ...buttonProps }: MuteIconTooltipButtonProps) {
+  const { disabled, gateClassName, icon, label, onToggle } = useMuteAction();
+
+  return (
+    <IconTooltipButton
       {...buttonProps}
+      aria-pressed={label === 'Unmute'}
+      className={cn(gateClassName, className)}
+      disabled={disabled}
+      icon={icon}
+      label={label}
+      onClick={onToggle}
     />
   );
 }

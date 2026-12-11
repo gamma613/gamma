@@ -41,8 +41,6 @@ export function VolumeButton({ active, className, disabled: disabledProp, ...but
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
-          type="button"
-          variant="outline"
           aria-label={label}
           aria-expanded={active}
           aria-disabled={disabled}
@@ -52,6 +50,7 @@ export function VolumeButton({ active, className, disabled: disabledProp, ...but
             active && 'bg-accent text-accent-foreground',
             className
           )}
+          type="button"
           {...buttonProps}
         >
           {!active && displayVolume > 0 && (

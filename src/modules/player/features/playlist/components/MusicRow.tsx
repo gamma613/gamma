@@ -10,42 +10,30 @@ import {
   TitleArtist,
   type PopoverMenuItem,
 } from '@/components';
-import { FavouriteButton } from '@/components/buttons';
-import { IconButton } from '@/components/buttons/IconButton';
-import { FavouriteIcon } from '@/components/Icons';
-import { GenreList, type MusicGenre } from '@/components/music/GenreList';
+import { IconTooltipButton } from '@/components/buttons/IconTooltipButton';
+import { GenreList } from '@/components/music/GenreList';
 import { MusicMetadata } from '@/components/music/MusicMetadata';
-import type { MixType } from '@/components/music/MusicTypeLabel';
+import { TagList } from '@/components/music/TagList';
+import type { Music } from '@/lib/music/allMusicIndex';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import {
-  formatFavouriteCount,
+  FavouriteButton,
+  FavouriteIcon,
   useTrackFavourite,
   useTrackFavouriteCount,
 } from '@/modules/favourites';
 import { faEllipsisVertical } from '@fortawesome/free-solid-svg-icons';
 import Image from 'next/image';
-import { useState } from 'react';
 import type React from 'react';
+import { useState } from 'react';
 import type { PlayerTrackId } from '../../../context/types';
 
 // ----------------------------------------------------------------------
 
-export type PlaylistMusicItem = {
-  artist?: string | null;
-  bpm?: number | null;
-  date?: Date | null;
-  genres?: MusicGenre[] | null;
-  mixType?: MixType | null;
-  slug: string;
-  title: string;
-  type?: string;
-};
-
 export function MusicRow({
   actions,
   beforeActions,
-  hideInlineFavourite = false,
   item,
   left,
   menuItems,
@@ -53,27 +41,25 @@ export function MusicRow({
 }: {
   actions?: React.ReactNode;
   beforeActions?: React.ReactNode;
-  hideInlineFavourite?: boolean;
-  item: PlaylistMusicItem | null;
+  item: Music;
   left?: React.ReactNode;
   menuItems?: PopoverMenuItem[];
   trackId: PlayerTrackId;
 }) {
-  const slug = item?.slug ?? trackId;
+  const slug = item.slug ?? trackId;
   const href = ROUTES.music(slug).root;
-  const title = item?.title ?? slug;
-  const artist = item?.artist ?? undefined;
+  const title = item.title ?? slug;
+  const artist = item.artist ?? undefined;
   const hasMenuItems = Boolean(menuItems?.length);
   const [menuOpen, setMenuOpen] = useState(false);
   const favourite = useTrackFavourite(slug, {
-    enabled: !hideInlineFavourite || (menuOpen && hasMenuItems),
+    enabled: !menuOpen && hasMenuItems,
   });
-  const favouriteCount = useTrackFavouriteCount(hideInlineFavourite ? null : slug);
-  const favouriteCountLabel =
-    favouriteCount.count === null ? '...' : formatFavouriteCount(favouriteCount.count);
+  const favouriteCount = useTrackFavouriteCount(slug);
   const items: PopoverMenuItem[] = hasMenuItems
     ? [
         ...(menuItems ?? []),
+        // Push "Favourites" into all menus
         {
           ariaBusy: favourite.isPending,
           ariaLabel: favourite.actionLabel,
@@ -125,35 +111,41 @@ export function MusicRow({
 
           {/* Info */}
           <div className="min-w-0 flex-1">
+            {/* Title and artist */}
             <AppLink className="inline-flex max-w-full min-w-0 hover:underline" href={href}>
-              <TitleArtist
-                artist={artist}
-                className="truncate text-sm md:text-base"
-                title={title}
-              />
+              <TitleArtist artist={artist} className="truncate text-sm" title={title} />
             </AppLink>
-            <div className="min-w-0 text-muted-foreground truncate text-xs md:text-sm">
-              <MetaData item={item} />
+            <div className="min-w-0 text-muted-foreground truncate text-xs">
+              {/* Metadata */}
+              <MusicMetadata
+                bpm={item.bpm}
+                date={item.date}
+                mixType={item.mixType}
+                type={item.type ?? 'music'}
+              />
+              {/* Genre and tags */}
+              <div className="flex flex-row flex-wrap gap-1 mt-1">
+                <GenreList genres={item.genres} showIcon />
+                <TagList showIcon tags={item.tags} />
+              </div>
             </div>
           </div>
 
           {/* Actions */}
-          {(beforeActions || actions || hasMenuItems || !hideInlineFavourite) && (
+          {(beforeActions || actions || hasMenuItems) && (
             <CardAction className={cn('ml-auto flex items-center gap-1 self-center shrink-0')}>
-              {!hideInlineFavourite && (
-                <FavouriteButton
-                  className="hidden sm:inline-flex"
-                  actionLabel={favourite.actionLabel}
-                  isFavourite={favourite.isFavourite}
-                  isBusy={favourite.isRefreshing || favourite.isPending}
-                  isLoading={favourite.isLoading}
-                  label={favouriteCountLabel}
-                  onToggle={favourite.toggle}
-                  size="sm"
-                  iconSize="sm"
-                  variant="outline"
-                />
-              )}
+              {/* Favourite (360 and up) */}
+              <FavouriteButton
+                className="max-[359px]:hidden"
+                isFavourite={favourite.isFavourite}
+                isBusy={favourite.isRefreshing || favourite.isPending}
+                isLoading={favourite.isLoading}
+                label={favouriteCount.formattedCount}
+                onClick={favourite.toggle}
+                size="sm"
+                tooltipLabel={favourite.actionLabel}
+              />
+
               {beforeActions}
               {hasMenuItems ? (
                 <PopoverMenu
@@ -163,11 +155,12 @@ export function MusicRow({
                   onOpenChange={setMenuOpen}
                   side="left"
                   trigger={
-                    <IconButton
+                    <IconTooltipButton
                       aria-label={`More options for ${title}`}
                       icon={faEllipsisVertical}
                       label="Options"
                       type="button"
+                      size="icon-md"
                       variant="ghost"
                     />
                   }
@@ -180,22 +173,5 @@ export function MusicRow({
         </div>
       </CardContent>
     </Card>
-  );
-}
-
-function MetaData({ item }: { item: PlaylistMusicItem | null }) {
-  if (!item) return null;
-  const genres = item.genres?.filter(Boolean) ?? [];
-
-  return (
-    <>
-      <MusicMetadata
-        bpm={item.bpm}
-        date={item.date}
-        mixType={item.mixType}
-        type={item.type ?? 'music'}
-      />
-      {genres.length > 0 && <GenreList genres={genres} />}
-    </>
   );
 }

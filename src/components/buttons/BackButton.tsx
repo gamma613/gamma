@@ -24,9 +24,6 @@ export function BackButton({
 
   return (
     <Button
-      type="button"
-      variant="ghost"
-      size="sm"
       className={cn('mb-4 -ml-2 text-muted-foreground hover:text-foreground gap-1.5', className)}
       onClick={() => {
         if (typeof window !== 'undefined' && window.history.length > 1) {
@@ -35,6 +32,8 @@ export function BackButton({
           router.push(fallbackHref);
         }
       }}
+      size="sm"
+      variant="ghost"
     >
       <FontAwesomeIcon icon={faArrowLeft} className="size-3.5" />
       <span>{label}</span>

@@ -1,24 +1,46 @@
 'use client';
 
-import { Button, Tooltip, TooltipContent, TooltipTrigger, type ButtonProps } from '@/components';
+import {
+  Button,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  type ButtonProps,
+  type TooltipContentProps,
+  type TooltipProps,
+} from '@/components';
 import * as React from 'react';
 
 // ----------------------------------------------------------------------
 
+/** Props for a button that displays a tooltip for its label. */
 export type TooltipButtonProps = ButtonProps & {
-  label: string;
+  /** Content rendered inside the button. */
   children: React.ReactNode;
+  /** Tooltip text and default accessible name for the button. */
+  label: string;
+  /** Additional props forwarded to `TooltipContent`. */
+  tooltipContentProps?: Omit<TooltipContentProps, 'children'>;
+  /** Additional props forwarded to the root `Tooltip`. */
+  tooltipProps?: Omit<TooltipProps, 'children'>;
 };
 
-export function TooltipButton({ label, children, ...buttonProps }: TooltipButtonProps) {
+/** Renders a button with a tooltip. */
+export function TooltipButton({
+  children,
+  label,
+  tooltipContentProps,
+  tooltipProps,
+  ...buttonProps
+}: TooltipButtonProps) {
   return (
-    <Tooltip>
+    <Tooltip {...tooltipProps}>
       <TooltipTrigger asChild>
         <Button aria-label={label} {...buttonProps}>
           {children}
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
+      <TooltipContent {...tooltipContentProps}>{label}</TooltipContent>
     </Tooltip>
   );
 }

@@ -1,41 +1,55 @@
 import { cn } from '@/lib/utils';
-import type { FontAwesomeIconProps } from '@fortawesome/react-fontawesome';
-import { IconRenderer, type IconSource } from '../Icons';
-import { TooltipButton, type TooltipButtonProps } from './TooltipButton';
+import { IconRenderer, type IconProps, type IconSize, type IconSource } from '../Icons';
+import { iconSizeForButtonSize } from '../Icons/utils';
+import { Button, ButtonProps, ButtonSize } from './Button';
 
 // ----------------------------------------------------------------------
 
-type ButtonSize = TooltipButtonProps['size'];
+/** Available square icon-only button size presets. */
+export type IconButtonSize = Extract<ButtonSize, `icon-${string}`>; // or 'icon-xs'
 
-const defaultIconClassNameBySize: Partial<Record<NonNullable<ButtonSize>, string>> = {
-  'icon-xs': 'size-3',
-  'icon-sm': 'size-3.5',
-  icon: 'size-4',
-  'icon-lg': 'size-5',
-};
-
-export type IconButtonProps = Omit<TooltipButtonProps, 'children'> & {
+/** Props for an icon rendered as a button with a tooltip. */
+export type IconButtonProps = Omit<ButtonProps, 'aria-label' | 'children'> & {
+  /** Icon displayed inside the button. */
   icon: IconSource;
+  /** Optional classes applied to the icon. */
   iconClassName?: string;
-  iconProps?: Omit<FontAwesomeIconProps, 'icon' | 'className'>;
+  /** Additional Font Awesome SVG props, including attributes such as `id`. */
+  iconProps?: IconProps;
+  /** Overrides the suggested icon preset; `null` disables preset sizing. */
+  iconSize?: IconSize;
+  /** Accessible name (`aria-label`) for the button. */
+  label: string;
+  /** Square icon-only button size presets. */
+  size?: IconButtonSize;
 };
 
+/**
+ * Renders an icon-only button with a required accessible label (`aria-label`).
+ */
 export function IconButton({
   icon,
   iconClassName,
   iconProps,
+  iconSize,
   label,
-  size = 'icon-sm',
+  size,
   ...buttonProps
 }: IconButtonProps) {
-  const effectiveSize = size ?? 'icon-sm';
+  const effectiveIconSize = (() => {
+    if (iconSize !== undefined) return iconSize;
+    if (iconProps?.size !== undefined) return iconProps.size;
+    if (size) return iconSizeForButtonSize(size);
+  })();
+
   return (
-    <TooltipButton label={label} size={effectiveSize} {...buttonProps}>
+    <Button aria-label={label} size={size} {...buttonProps}>
       <IconRenderer
-        className={cn(defaultIconClassNameBySize[effectiveSize] ?? 'size-4', iconClassName)}
-        fontAwesomeProps={iconProps}
+        className={cn(iconClassName, iconProps?.className)}
         icon={icon}
+        iconProps={iconProps}
+        size={effectiveIconSize}
       />
-    </TooltipButton>
+    </Button>
   );
 }

@@ -1,3 +1,4 @@
 export * from './IconRenderer';
-export * from './FavouriteIcon';
 export * from './SvgColor';
+export * from './types';
+export * from './utils';

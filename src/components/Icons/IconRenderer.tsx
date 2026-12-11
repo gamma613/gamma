@@ -1,34 +1,57 @@
 import { cn } from '@/lib/utils';
-import type { IconProp } from '@fortawesome/fontawesome-svg-core';
-import { FontAwesomeIcon, type FontAwesomeIconProps } from '@fortawesome/react-fontawesome';
-import { cloneElement, isValidElement, type ReactElement } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { cloneElement, isValidElement } from 'react';
+import type { FontAwesomeProps, IconProps, IconSize, IconSource } from './types';
+import { iconClassNameForSize } from './utils';
 
 // ----------------------------------------------------------------------
 
-/** Font Awesome icon data or a custom React SVG/icon element. */
-export type IconSource = IconProp | ReactElement<{ className?: string }>;
-
 /** Props for rendering a Font Awesome icon or a custom icon element. */
-export interface IconRendererProps {
-  /** Classes applied to the icon or its custom-element wrapper. */
-  className?: string;
-  /** Additional Font Awesome rendering props; ignored for custom elements. */
-  fontAwesomeProps?: Omit<FontAwesomeIconProps, 'className' | 'icon'>;
+export type IconRendererProps = IconProps & {
+  /** Font Awesome-specific SVG modifiers; ignored for custom React elements. */
+  faProps?: FontAwesomeProps;
   /** Icon data or custom icon element to render. */
   icon: IconSource;
-}
+  /** Global icon props forwarded to both Font Awesome and custom icons. */
+  iconProps?: IconProps;
+};
 
 /** Renders either Font Awesome icon data or a custom React icon element. */
-export function IconRenderer({ className, fontAwesomeProps, icon }: IconRendererProps) {
-  if (isValidElement<{ className?: string }>(icon)) {
+export function IconRenderer({
+  className,
+  faProps,
+  icon,
+  iconProps,
+  size,
+  ...dataAttributes
+}: IconRendererProps) {
+  const { className: sharedClassName, size: sharedSize, ...sharedDataAttributes } = iconProps ?? {};
+
+  const effectiveSize: IconSize | undefined = size ?? sharedSize;
+  const sizeClassName = effectiveSize ? iconClassNameForSize(effectiveSize) : undefined;
+  const mergedDataAttributes = { ...sharedDataAttributes, ...dataAttributes };
+
+  if (isValidElement<IconProps>(icon)) {
     return (
-      <span aria-hidden="true" className={cn('inline-flex shrink-0', className)}>
+      <span
+        {...mergedDataAttributes}
+        aria-hidden="true"
+        className={cn('inline-flex shrink-0', sizeClassName, sharedClassName, className)}
+        data-size={effectiveSize}
+      >
         {cloneElement(icon, { className: cn(icon.props.className, 'size-full') })}
       </span>
     );
   }
 
   return (
-    <FontAwesomeIcon aria-hidden="true" className={className} icon={icon} {...fontAwesomeProps} />
+    <FontAwesomeIcon
+      {...faProps}
+      {...mergedDataAttributes}
+      aria-hidden="true"
+      className={cn(sizeClassName, sharedClassName, className)}
+      data-size={effectiveSize}
+      icon={icon}
+    />
   );
 }

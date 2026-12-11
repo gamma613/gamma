@@ -33,8 +33,6 @@ export type PlaylistSectionProps<TMeta = undefined> = {
   empty?: React.ReactNode;
   /** Optional controls aligned with the section title. */
   headerRight?: React.ReactNode;
-  /** Hides the inline favourite button for rendered rows. */
-  hideInlineFavourite?: boolean;
   /** Storage key used to persist this section's pagination state. */
   itemKey: string;
   /** Tracks to display in the section. */
@@ -87,7 +85,6 @@ export type PlaylistSectionProps<TMeta = undefined> = {
 export function PlaylistSection<TMeta = undefined>({
   empty,
   headerRight,
-  hideInlineFavourite = false,
   itemKey,
   items,
   itemsPerPage = 10,
@@ -131,7 +128,6 @@ export function PlaylistSection<TMeta = undefined>({
         <>
           <PlaylistSectionItems
             currentSlug={currentSlug}
-            hideInlineFavourite={hideInlineFavourite}
             items={pageItems}
             listClassName={listClassName}
             renderActions={renderActions}
@@ -153,7 +149,6 @@ export function PlaylistSection<TMeta = undefined>({
 /** Renders the paginated rows for a ready playlist section. */
 function PlaylistSectionItems<TMeta = undefined>({
   currentSlug,
-  hideInlineFavourite,
   items,
   listClassName,
   renderActions,
@@ -166,6 +161,8 @@ function PlaylistSectionItems<TMeta = undefined>({
   startIndex,
 }: Pick<
   PlaylistSectionProps<TMeta>,
+  | 'items'
+  | 'listClassName'
   | 'renderActions'
   | 'renderAfterItem'
   | 'renderBeforeActions'
@@ -176,9 +173,6 @@ function PlaylistSectionItems<TMeta = undefined>({
   | 'renderMenuItems'
 > & {
   currentSlug: string | null;
-  hideInlineFavourite: boolean;
-  items: PlaylistSectionItem<TMeta>[];
-  listClassName: string;
   startIndex: number;
 }) {
   return (
@@ -188,19 +182,6 @@ function PlaylistSectionItems<TMeta = undefined>({
         const isCurrent = Boolean(currentSlug && trackId === currentSlug);
 
         const item = getMusicBySlug(trackId);
-        const playlistItem = item
-          ? {
-              slug: item.slug,
-              title: item.title,
-              artist: item.artist,
-              type: item.type,
-              mixType: item.type === 'mix' ? item.mixType : null,
-              date: item.date,
-              bpm: item.bpm,
-              genres: item.genres,
-            }
-          : null;
-
         const ctx: PlaylistSectionRenderContext<TMeta> = {
           absoluteIndex,
           isCurrent,
@@ -213,8 +194,7 @@ function PlaylistSectionItems<TMeta = undefined>({
             <MusicRow
               actions={renderActions?.(trackId, ctx)}
               beforeActions={renderBeforeActions?.(trackId, ctx)}
-              hideInlineFavourite={hideInlineFavourite}
-              item={playlistItem}
+              item={item}
               left={renderLeft?.(trackId, ctx)}
               menuItems={renderMenuItems?.(trackId, ctx)}
               trackId={trackId}

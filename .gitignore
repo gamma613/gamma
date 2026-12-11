@@ -48,3 +48,6 @@ certificates
 # local developer media copies
 /developer-assets/media
 !/developer-assets/media/README.md
+
+*storybook.log
+storybook-static

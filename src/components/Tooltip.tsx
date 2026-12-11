@@ -8,6 +8,12 @@ const TooltipProvider = TooltipPrimitive.Provider;
 const TooltipPortal = TooltipPrimitive.Portal;
 const TOUCH_OPEN_DELAY = 700;
 
+export type TooltipProviderProps = React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Provider>;
+export type TooltipPortalProps = React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Portal>;
+export type TooltipProps = React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Root>;
+export type TooltipTriggerProps = React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Trigger>;
+export type TooltipContentProps = React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>;
+
 type TouchTooltipActions = { openTouch: () => void };
 const TouchTooltipContext = React.createContext<TouchTooltipActions | null>(null);
 
@@ -18,7 +24,7 @@ function Tooltip({
   onOpenChange,
   delayDuration = 0,
   ...props
-}: React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Root>) {
+}: TooltipProps) {
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen ?? false);
   const [touchOpen, setTouchOpen] = React.useState(false);
   const touchOpenRef = React.useRef(false);
@@ -62,7 +68,7 @@ function Tooltip({
 
 const TooltipTrigger = React.forwardRef<
   React.ComponentRef<typeof TooltipPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Trigger>
+  TooltipTriggerProps
 >((props, ref) => {
   const touchTooltip = React.useContext(TouchTooltipContext);
   const openTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -114,7 +120,7 @@ TooltipTrigger.displayName = TooltipPrimitive.Trigger.displayName;
 
 const TooltipContent = React.forwardRef<
   React.ComponentRef<typeof TooltipPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>
+  TooltipContentProps
 >(({ className, children, sideOffset = 0, ...props }, ref) => (
   <TooltipPrimitive.Content
     ref={ref}

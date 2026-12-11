@@ -45,7 +45,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn('font-sans dark', fontVars)}>
+    <html lang="en" className={cn('font-sans', fontVars)}>
       <body className="antialiased">
         {process.env.NODE_ENV === 'development' && <DevVersionMeta />}
         <ClientProviders>

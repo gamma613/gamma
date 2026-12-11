@@ -1,9 +1,9 @@
 'use client';
 
 import { Alert, LoadingBar } from '@/components';
-import { CommentButton } from '@/components/buttons/CommentButton';
 import { useCommentsContext } from '../CommentsProvider';
 import { useTrackComments } from '../useTrackComments';
+import { CommentButton } from './CommentButton';
 import { CommentList } from './CommentList';
 
 /** Loads comments, lists them, and lets authenticated users contribute.  */
@@ -12,13 +12,7 @@ export function CommentsSection({ slug, title }: { slug: string; title: string }
   const { comments, isLoading, hasFetched, error } = useTrackComments(slug);
 
   const addCommentButton = (
-    <CommentButton
-      className="h-10 min-w-10 rounded-full px-4"
-      actionLabel="Add a comment"
-      showLabel
-      onComment={() => initiateComment({ slug, title })}
-      variant="outline"
-    />
+    <CommentButton onClick={() => initiateComment({ slug, title })} variant="outline" />
   );
 
   let content: React.ReactNode;
