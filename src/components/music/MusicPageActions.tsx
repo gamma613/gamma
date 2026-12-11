@@ -2,7 +2,7 @@
 
 import { Button, PopoverMenu, Tooltip, TooltipContent, TooltipTrigger } from '@/components';
 import { CommentButton } from '@/components/buttons/CommentButton';
-import { FavoriteButton } from '@/components/buttons/FavoriteButton';
+import { FavouriteButton } from '@/components/buttons/FavouriteButton';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/modules/auth/authClient';
@@ -94,21 +94,16 @@ export function MusicPageActions({
     <div className={cn('flex flex-wrap items-center gap-3', className)}>
       <PlayInPlayerButton slug={slug} />
 
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <FavoriteButton
-            className={ACTION_BUTTON_CLASS_NAME}
-            actionLabel={favourite.actionLabel}
-            isFavourite={favourite.isFavourite}
-            isBusy={favourite.isRefreshing || favourite.isPending}
-            isLoading={favourite.isLoading}
-            label={favouriteCount.count === 0 ? undefined : favouriteCountLabel}
-            onToggle={favourite.toggle}
-            variant="outline"
-          />
-        </TooltipTrigger>
-        <TooltipContent side="top">{favourite.actionLabel}</TooltipContent>
-      </Tooltip>
+      <FavouriteButton
+        className={ACTION_BUTTON_CLASS_NAME}
+        actionLabel={favourite.actionLabel}
+        isFavourite={favourite.isFavourite}
+        isBusy={favourite.isRefreshing || favourite.isPending}
+        isLoading={favourite.isLoading}
+        label={favouriteCount.count === 0 ? undefined : favouriteCountLabel}
+        onToggle={favourite.toggle}
+        variant="outline"
+      />
 
       <Tooltip>
         <TooltipTrigger asChild>

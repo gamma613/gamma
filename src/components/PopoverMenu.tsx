@@ -49,6 +49,12 @@ type PopoverMenuAccordion = PopoverMenuLabeledItem & {
 
 /** A button action that optionally closes the popover after its handler runs. */
 type PopoverMenuAction = PopoverMenuLabeledItem & {
+  /** Exposes the action's busy state to assistive technology. */
+  ariaBusy?: boolean;
+  /** Accessible label for the action button. */
+  ariaLabel?: string;
+  /** Exposes a pressed state for toggle actions. */
+  ariaPressed?: boolean;
   /** Whether to close the popover after selecting. Defaults to true. */
   closeOnSelect?: boolean;
   /** Prevents selecting this action. */
@@ -193,18 +199,11 @@ export function PopoverMenu({
                           childContent = child.content;
                         } else {
                           childContent = (
-                            <button
-                              className={cn('cursor-pointer', itemClassName)}
-                              disabled={child.disabled}
-                              onClick={async () => {
-                                await child.onSelect();
-                                if (child.closeOnSelect !== false) setPopoverOpen(false);
-                              }}
-                              type="button"
-                            >
-                              <MenuItemIcon icon={child.icon} />
-                              {child.label}
-                            </button>
+                            <MenuActionItem
+                              item={child}
+                              itemClassName={itemClassName}
+                              onClose={() => setPopoverOpen(false)}
+                            />
                           );
                         }
 
@@ -234,18 +233,11 @@ export function PopoverMenu({
           // Default: button
           return (
             <li key={item.id}>
-              <button
-                className={cn('cursor-pointer', itemClassName)}
-                disabled={item.disabled}
-                onClick={async () => {
-                  await item.onSelect();
-                  if (item.closeOnSelect !== false) setPopoverOpen(false);
-                }}
-                type="button"
-              >
-                <MenuItemIcon icon={item.icon} />
-                {item.label}
-              </button>
+              <MenuActionItem
+                item={item}
+                itemClassName={itemClassName}
+                onClose={() => setPopoverOpen(false)}
+              />
             </li>
           );
         })}
@@ -294,4 +286,33 @@ const baseItemClassName =
 function MenuItemIcon({ icon }: { icon?: IconSource }) {
   if (!icon) return null;
   return <IconRenderer className="h-[1.25em] w-[1.25em] shrink-0" icon={icon} />;
+}
+
+/** Renders a styled menu action with optional toggle semantics and tooltip. */
+function MenuActionItem({
+  item,
+  itemClassName,
+  onClose,
+}: {
+  item: PopoverMenuAction;
+  itemClassName: string;
+  onClose: () => void;
+}) {
+  return (
+    <button
+      aria-busy={item.ariaBusy}
+      aria-label={item.ariaLabel}
+      aria-pressed={item.ariaPressed}
+      className={cn('cursor-pointer', itemClassName)}
+      disabled={item.disabled}
+      onClick={async () => {
+        await item.onSelect();
+        if (item.closeOnSelect !== false) onClose();
+      }}
+      type="button"
+    >
+      <MenuItemIcon icon={item.icon} />
+      {item.label}
+    </button>
+  );
 }

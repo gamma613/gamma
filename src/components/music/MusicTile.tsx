@@ -1,8 +1,7 @@
 'use client';
 
-import { FavoriteButton } from '@/components/buttons/FavoriteButton';
+import { FavouriteButton } from '@/components/buttons/FavouriteButton';
 import { AppLink } from '@/components/navigation';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/Tooltip';
 import type { Music } from '@/lib/music/allMusicIndex';
 import { hasDistinctArtist } from '@/lib/music/hasDistinctArtist';
 import { ROUTES } from '@/lib/routes';
@@ -113,23 +112,18 @@ export function MusicTile({
 
       {/* Buttons */}
       <div className="mt-2 flex items-center gap-2">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <FavoriteButton
-              size="md"
-              iconSize="md"
-              variant="outline"
-              className="shrink-0"
-              actionLabel={favourite.actionLabel}
-              isFavourite={favourite.isFavourite}
-              isLoading={favourite.isLoading}
-              isBusy={favourite.isRefreshing || favourite.isPending}
-              label={favouriteCountLabel}
-              onToggle={favourite.toggle}
-            />
-          </TooltipTrigger>
-          <TooltipContent side="top">{favourite.actionLabel}</TooltipContent>
-        </Tooltip>
+        <FavouriteButton
+          size="md"
+          iconSize="md"
+          variant="outline"
+          className="shrink-0"
+          actionLabel={favourite.actionLabel}
+          isFavourite={favourite.isFavourite}
+          isLoading={favourite.isLoading}
+          isBusy={favourite.isRefreshing || favourite.isPending}
+          label={favouriteCountLabel}
+          onToggle={favourite.toggle}
+        />
 
         {/* Play button */}
         <PlayInPlayerButton

@@ -5,12 +5,14 @@ import {
   Card,
   CardAction,
   CardContent,
+  LoadingBar,
   PopoverMenu,
   TitleArtist,
   type PopoverMenuItem,
 } from '@/components';
-import { FavoriteButton } from '@/components/buttons/FavoriteButton';
+import { FavouriteButton } from '@/components/buttons';
 import { IconButton } from '@/components/buttons/IconButton';
+import { FavouriteIcon } from '@/components/Icons';
 import { GenreList, type MusicGenre } from '@/components/music/GenreList';
 import { MusicMetadata } from '@/components/music/MusicMetadata';
 import type { MixType } from '@/components/music/MusicTypeLabel';
@@ -73,22 +75,30 @@ export function MusicRow({
     ? [
         ...(menuItems ?? []),
         {
-          content: (
-            <FavoriteButton
-              key={slug}
-              className="h-auto w-full justify-start rounded-none px-3 py-2 text-left text-md font-medium hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
-              actionLabel={favourite.actionLabel}
-              isFavourite={favourite.isFavourite}
-              isBusy={favourite.isRefreshing || favourite.isPending}
-              isLoading={favourite.isLoading}
-              onToggle={favourite.toggle}
-              showLabel
-              size="sm"
-            />
+          ariaBusy: favourite.isPending,
+          ariaLabel: favourite.actionLabel,
+          ariaPressed: favourite.isFavourite,
+          closeOnSelect: false,
+          disabled: favourite.isPending,
+          icon: (
+            <FavouriteIcon isFavourite={favourite.isFavourite} isLoading={favourite.isLoading} />
           ),
           id: 'favourite',
-          type: 'custom',
+          label: 'Favourite',
+          onSelect: async () => {
+            await favourite.toggle();
+          },
+          type: 'action',
         },
+        ...(favourite.isPending
+          ? [
+              {
+                content: <LoadingBar />,
+                id: 'favourite-loading',
+                type: 'custom' as const,
+              },
+            ]
+          : []),
       ]
     : [];
 
@@ -131,7 +141,7 @@ export function MusicRow({
           {(beforeActions || actions || hasMenuItems || !hideInlineFavourite) && (
             <CardAction className={cn('ml-auto flex items-center gap-1 self-center shrink-0')}>
               {!hideInlineFavourite && (
-                <FavoriteButton
+                <FavouriteButton
                   className="hidden sm:inline-flex"
                   actionLabel={favourite.actionLabel}
                   isFavourite={favourite.isFavourite}

@@ -9,7 +9,7 @@ import {
   usePageCollapse,
 } from '@/components';
 import { CommentButton } from '@/components/buttons/CommentButton';
-import { FavoriteButton } from '@/components/buttons/FavoriteButton';
+import { FavouriteButton } from '@/components/buttons/FavouriteButton';
 import { ROUTES } from '@/lib/routes';
 import { useCommentsContext } from '@/modules/comments';
 import { useTrackFavourite } from '@/modules/favourites';
@@ -135,21 +135,16 @@ export function HeaderPlayer() {
         </Tooltip>
 
         {/* Favourite (screens 360px and up) */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <FavoriteButton
-              key={track.slug}
-              className="max-[359px]:hidden h-11 shrink-0 whitespace-nowrap"
-              iconSize="lg"
-              actionLabel={favourite.actionLabel}
-              isFavourite={favourite.isFavourite}
-              isBusy={favourite.isRefreshing || favourite.isPending}
-              isLoading={favourite.isLoading}
-              onToggle={favourite.toggle}
-            />
-          </TooltipTrigger>
-          <TooltipContent side="top">{favourite.actionLabel}</TooltipContent>
-        </Tooltip>
+        <FavouriteButton
+          key={track.slug}
+          className="max-[359px]:hidden h-11 shrink-0 whitespace-nowrap"
+          iconSize="lg"
+          actionLabel={favourite.actionLabel}
+          isFavourite={favourite.isFavourite}
+          isBusy={favourite.isRefreshing || favourite.isPending}
+          isLoading={favourite.isLoading}
+          onToggle={favourite.toggle}
+        />
 
         {/* Seek bar - sits overtop of the header */}
         <SeekBar className="fixed inset-x-0 bottom-(--header-height) z-31" />

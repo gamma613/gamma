@@ -34,9 +34,9 @@ export function useTrackFavourite(
     Boolean(mediaSlug) &&
     (isSessionPending ||
       Boolean(userId && enabled && (!initialDataLoaded || !state || state.isLoading)));
-  let actionLabel = 'Favourite';
-  if (isLoading) actionLabel = '...';
-  else if (isFavourite) actionLabel = 'Unfavourite';
+  let actionLabel = 'Add to favourites';
+  if (isLoading) actionLabel = 'Loading favourite status';
+  else if (isFavourite) actionLabel = 'Remove from favourites';
 
   return {
     actionLabel,

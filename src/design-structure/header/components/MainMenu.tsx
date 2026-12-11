@@ -6,7 +6,7 @@ import {
   useVisualizerSettings,
   type PopoverMenuItem,
 } from '@/components';
-import { FavoriteButton } from '@/components/buttons/FavoriteButton';
+import { FavouriteButton } from '@/components/buttons/FavouriteButton';
 import { IconButton } from '@/components/buttons/IconButton';
 import { trackEvent } from '@/lib/analytics';
 import { ROUTES } from '@/lib/routes';
@@ -176,7 +176,7 @@ export function MainMenu() {
         // Favourite
         {
           content: (
-            <FavoriteButton
+            <FavouriteButton
               key={currentSlug ?? 'no-track'}
               className="h-auto w-full justify-start rounded-none px-3 py-2 text-left text-md font-medium hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
               disabled={controlsDisabled}
