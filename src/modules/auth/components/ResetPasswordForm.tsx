@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components';
+import { cn } from '@/lib/utils';
 import { authClient } from '@/modules/auth/authClient';
 import { useAuthModal } from '@/modules/auth/components/AuthModalProvider';
 import { useRouter } from 'next/navigation';
@@ -104,7 +105,11 @@ export function ResetPasswordForm({
                     autoComplete="new-password"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:border-zinc-600 focus:outline-none"
+                    className={cn(
+                      'w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-100 focus:border-zinc-600 focus:outline-none',
+                      // Keep controls at 16px to prevent iOS Safari focus zoom.
+                      'text-base'
+                    )}
                   />
                 </div>
                 <div>
@@ -122,7 +127,11 @@ export function ResetPasswordForm({
                     autoComplete="new-password"
                     value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)}
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:border-zinc-600 focus:outline-none"
+                    className={cn(
+                      'w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-100 focus:border-zinc-600 focus:outline-none',
+                      // Keep controls at 16px to prevent iOS Safari focus zoom.
+                      'text-base'
+                    )}
                   />
                 </div>
                 {error && (

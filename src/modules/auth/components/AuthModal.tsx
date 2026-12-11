@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components';
+import { cn } from '@/lib/utils';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useState, type SubmitEvent } from 'react';
 import { authClient, signIn, signUp } from '../authClient';
@@ -228,7 +229,11 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your name"
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-zinc-600 focus:outline-none"
+                    className={cn(
+                      'w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:border-zinc-600 focus:outline-none',
+                      // Keep controls at 16px to prevent iOS Safari focus zoom.
+                      'text-base'
+                    )}
                   />
                 </div>
               )}
@@ -248,7 +253,11 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-zinc-600 focus:outline-none"
+                  className={cn(
+                    'w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:border-zinc-600 focus:outline-none',
+                    // Keep controls at 16px to prevent iOS Safari focus zoom.
+                    'text-base'
+                  )}
                 />
               </div>
 
@@ -269,7 +278,11 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-zinc-600 focus:outline-none"
+                    className={cn(
+                      'w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-100 placeholder-zinc-500 focus:border-zinc-600 focus:outline-none',
+                      // Keep controls at 16px to prevent iOS Safari focus zoom.
+                      'text-base'
+                    )}
                   />
                 </div>
               )}

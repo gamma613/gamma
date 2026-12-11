@@ -3,6 +3,7 @@
 import { Button } from '@/components';
 import { MEDIA_TYPE_ICONS } from '@/lib/config';
 import { getMusicItem } from '@/lib/music/getMusicItem';
+import { cn } from '@/lib/utils';
 import { faClock, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -112,7 +113,11 @@ export function CommentModal({
                 maxLength={2000}
                 placeholder="Write your comment..."
                 autoFocus
-                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className={cn(
+                  'w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring',
+                  // Keep controls at 16px to prevent iOS Safari focus zoom.
+                  'text-base'
+                )}
               />
               <p className="mt-1 text-xs text-muted-foreground">
                 Comments are reviewed before appearing publicly.
