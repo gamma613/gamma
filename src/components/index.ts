@@ -1,4 +1,5 @@
 export * from './Accordion';
+export * from './alert';
 export * from './animation';
 export * from './buttons';
 export * from './card';
