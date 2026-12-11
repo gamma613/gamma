@@ -98,7 +98,24 @@ export function MusicItemSections({ className, item }: Props) {
         {hasDescription ? (
           <section id="music-item-description" className="scroll-mt-20 space-y-3">
             <SectionHeading icon={faFileLines}>Description</SectionHeading>
-            <div className="whitespace-pre-wrap">{description}</div>
+            <div className="space-y-4">
+              {description!
+                .trim()
+                .split(/\r?\n(?:[\t ]*\r?\n)+/)
+                .map((paragraph, paragraphIndex) => {
+                  const lines = paragraph.split(/\r?\n/);
+                  return (
+                    <p key={`description-paragraph-${paragraphIndex}`}>
+                      {lines.map((line, lineIndex) => (
+                        <span key={`description-line-${lineIndex}`}>
+                          {line.trimEnd()}
+                          {lineIndex < lines.length - 1 && <br />}
+                        </span>
+                      ))}
+                    </p>
+                  );
+                })}
+            </div>
           </section>
         ) : null}
         {hasTracklist ? (
