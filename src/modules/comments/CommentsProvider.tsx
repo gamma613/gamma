@@ -14,7 +14,7 @@ import {
   type ReactNode,
 } from 'react';
 import { CommentModal } from './components/CommentModal';
-import type { CommentIntent, CommentModerationAction, CommentStatus, MediaComment } from './types';
+import type { CommentIntent, CommentStatus, MediaComment } from './types';
 
 // ----------------------------------------------------------------------
 
@@ -36,11 +36,8 @@ type CommentsContextValue = {
     body: string;
     timestampSeconds: number | null;
   }) => Promise<{ ok: true; comment: MediaComment } | { ok: false; error: string }>;
-  moderateComment: (params: {
-    slug: string;
-    commentId: string;
-    action: CommentModerationAction;
-  }) => Promise<void>;
+  removeComment: (slug: string, commentId: string) => void;
+  updateCommentStatus: (slug: string, commentId: string, status: CommentStatus) => void;
   initiateComment: (params: { slug: string; title?: string; source?: 'header' | 'page' }) => void;
   pageDraftTimestamp: { slug: string; timestampSeconds: number | null } | null;
   clearPageDraftTimestamp: () => void;
@@ -266,46 +263,24 @@ export function CommentsProvider({ children }: { children: ReactNode }) {
     []
   );
 
-  const moderateComment = useCallback(
-    async ({
-      slug,
-      commentId,
-      action,
-    }: {
-      slug: string;
-      commentId: string;
-      action: CommentModerationAction;
-    }) => {
-      const url = `/api/music/${encodeURIComponent(slug)}/comments/${encodeURIComponent(commentId)}`;
-      const response = await fetch(url, {
-        method: action === 'delete' ? 'DELETE' : 'PATCH',
-        ...(action === 'delete'
-          ? {}
-          : {
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action }),
-            }),
-      });
+  const removeComment = useCallback((slug: string, commentId: string) => {
+    setEntries((prev) => {
+      const existing = prev[slug] ?? DEFAULT_ENTRY;
+      const comments = existing.comments.filter((comment) => comment.id !== commentId);
+      return {
+        ...prev,
+        [slug]: { ...existing, comments, count: comments.length },
+      };
+    });
+  }, []);
 
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) {
-        throw new Error(data.error ?? 'Failed to update comment.');
-      }
-
+  const updateCommentStatus = useCallback(
+    (slug: string, commentId: string, status: CommentStatus) => {
       setEntries((prev) => {
         const existing = prev[slug] ?? DEFAULT_ENTRY;
-        const status: CommentStatus = action === 'hide' ? 'hidden' : 'approved';
-        const comments =
-          action === 'delete'
-            ? existing.comments.filter((comment) => comment.id !== commentId)
-            : existing.comments.map((comment) =>
-                comment.id === commentId
-                  ? {
-                      ...comment,
-                      status,
-                    }
-                  : comment
-              );
+        const comments = existing.comments.map((comment) =>
+          comment.id === commentId ? { ...comment, status } : comment
+        );
         return {
           ...prev,
           [slug]: { ...existing, comments, count: comments.length },
@@ -329,7 +304,8 @@ export function CommentsProvider({ children }: { children: ReactNode }) {
       getTrackEntry,
       fetchComments,
       submitComment,
-      moderateComment,
+      removeComment,
+      updateCommentStatus,
       initiateComment,
       pageDraftTimestamp,
       clearPageDraftTimestamp,
@@ -341,7 +317,8 @@ export function CommentsProvider({ children }: { children: ReactNode }) {
       initiateComment,
       pageDraftTimestamp,
       submitComment,
-      moderateComment,
+      removeComment,
+      updateCommentStatus,
     ]
   );
 

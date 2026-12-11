@@ -1,36 +1,25 @@
 'use client';
 
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  IconButton,
-  PopoverMenu,
-  StatusChip,
-  type PopoverMenuItem,
-} from '@/components';
-import { useAuth } from '@/modules/auth';
-import {
-  faCheck,
-  faClock,
-  faEllipsisVertical,
-  faEye,
-  faEyeSlash,
-  faTrash,
-} from '@fortawesome/free-solid-svg-icons';
+import { Card, CardContent, CardFooter, StatusChip } from '@/components';
+import { faClock } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import type { CommentModerationAction, MediaComment } from '../types';
+import type { CommentStatus, MediaComment } from '../types';
 import { formatCommentBody, formatCommentTimestamp } from '../utils';
+import { CommentActions } from './CommentActions';
 
 // ----------------------------------------------------------------------
 
 /** Renders a comment card */
 export function Comment({
   comment,
-  onModerate,
+  onRemove,
+  onStatusChange,
+  slug,
 }: {
   comment: MediaComment;
-  onModerate?: (commentId: string, action: CommentModerationAction) => Promise<void>;
+  onRemove?: (commentId: string) => void;
+  onStatusChange?: (commentId: string, status: CommentStatus) => void;
+  slug?: string;
 }) {
   const postedDate = new Date(comment.createdAt * 1000);
   const postedDateDisplay = postedDate.toLocaleString(undefined, {
@@ -69,77 +58,17 @@ export function Comment({
               <StatusChip variant="warning">Pending approval</StatusChip>
             )}
             {comment.status === 'hidden' && <StatusChip variant="error">Hidden</StatusChip>}
-            {onModerate && <CommentMenu comment={comment} onModerate={onModerate} />}
+            {slug && onRemove && onStatusChange && (
+              <CommentActions
+                comment={comment}
+                onRemove={onRemove}
+                onStatusChange={onStatusChange}
+                slug={slug}
+              />
+            )}
           </div>
         </div>
       </CardFooter>
     </Card>
-  );
-}
-
-/** Shows available comment actions based on the current user's permissions. */
-function CommentMenu({
-  comment,
-  onModerate,
-}: {
-  comment: MediaComment;
-  onModerate: (commentId: string, action: CommentModerationAction) => Promise<void>;
-}) {
-  const { user } = useAuth();
-  const canModerate = user?.isAdmin() ?? false;
-  const canDelete = canModerate || user?.id === comment.userId;
-  const menuItems: PopoverMenuItem[] = [];
-  if (canModerate && comment.status === 'pending') {
-    menuItems.push({
-      id: 'approve',
-      label: 'Approve',
-      icon: faCheck,
-      type: 'action',
-      onSelect: () => onModerate(comment.id, 'approve'),
-    });
-  } else if (canModerate && comment.status === 'approved') {
-    menuItems.push({
-      id: 'hide',
-      label: 'Hide',
-      icon: faEyeSlash,
-      type: 'action',
-      onSelect: () => onModerate(comment.id, 'hide'),
-    });
-  } else if (canModerate && comment.status === 'hidden') {
-    menuItems.push({
-      id: 'show',
-      label: 'Show',
-      icon: faEye,
-      type: 'action',
-      onSelect: () => onModerate(comment.id, 'show'),
-    });
-  }
-  if (canDelete) {
-    menuItems.push({
-      id: 'delete',
-      label: 'Delete',
-      icon: faTrash,
-      type: 'action',
-      onSelect: () => onModerate(comment.id, 'delete'),
-    });
-  }
-
-  if (menuItems.length === 0) return null;
-
-  return (
-    <PopoverMenu
-      align="start"
-      items={menuItems}
-      label="Manage comment"
-      side="left"
-      trigger={
-        <IconButton
-          icon={faEllipsisVertical}
-          label="Manage comment"
-          type="button"
-          variant="ghost"
-        />
-      }
-    />
   );
 }

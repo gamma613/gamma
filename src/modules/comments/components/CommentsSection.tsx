@@ -2,26 +2,14 @@
 
 import { Alert, LoadingBar } from '@/components';
 import { CommentButton } from '@/components/buttons/CommentButton';
-import { useState } from 'react';
 import { useCommentsContext } from '../CommentsProvider';
-import type { CommentModerationAction } from '../types';
 import { useTrackComments } from '../useTrackComments';
 import { CommentList } from './CommentList';
 
 /** Loads comments, lists them, and lets authenticated users contribute.  */
 export function CommentsSection({ slug, title }: { slug: string; title: string }) {
-  const { initiateComment, moderateComment } = useCommentsContext();
+  const { initiateComment } = useCommentsContext();
   const { comments, isLoading, hasFetched, error } = useTrackComments(slug);
-  const [moderationError, setModerationError] = useState<string | null>(null);
-
-  const runModeration = async (commentId: string, action: CommentModerationAction) => {
-    setModerationError(null);
-    try {
-      await moderateComment({ slug, commentId, action });
-    } catch (error) {
-      setModerationError(error instanceof Error ? error.message : 'Failed to update comment.');
-    }
-  };
 
   const addCommentButton = (
     <CommentButton
@@ -44,8 +32,7 @@ export function CommentsSection({ slug, title }: { slug: string; title: string }
     content = (
       <>
         {comments.length >= 5 && addCommentButton}
-        <CommentList comments={comments} onModerate={runModeration} />
-        {moderationError && <Alert severity="error">{moderationError}</Alert>}
+        <CommentList comments={comments} slug={slug} />
       </>
     );
   }
