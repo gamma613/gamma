@@ -1,17 +1,17 @@
 'use client';
 
 import {
+  LoadingBar,
   PopoverMenu,
   usePageCollapse,
   useVisualizerSettings,
   type PopoverMenuItem,
 } from '@/components';
-import { FavoriteButton } from '@/components/buttons/FavoriteButton';
-import { IconButton } from '@/components/buttons/IconButton';
+import { IconTooltipButton } from '@/components/buttons/IconTooltipButton';
 import { trackEvent } from '@/lib/analytics';
 import { ROUTES } from '@/lib/routes';
 import { signOut, useAuthModal, useSession } from '@/modules/auth';
-import { useTrackFavourite } from '@/modules/favourites';
+import { FavouriteIcon, useTrackFavourite } from '@/modules/favourites';
 import { usePlayerMain } from '@/modules/player';
 import { usePlayerControlsReady } from '@/modules/player/context/usePlayerControlsReady';
 import {
@@ -175,23 +175,30 @@ export function MainMenu() {
 
         // Favourite
         {
-          content: (
-            <FavoriteButton
-              key={currentSlug ?? 'no-track'}
-              className="h-auto w-full justify-start rounded-none px-3 py-2 text-left text-md font-medium hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
-              disabled={controlsDisabled}
-              actionLabel={favourite.actionLabel}
-              isFavourite={favourite.isFavourite}
-              isBusy={favourite.isRefreshing || favourite.isPending}
-              isLoading={favourite.isLoading}
-              onToggle={favourite.toggle}
-              showLabel
-              size="sm"
-            />
+          ariaBusy: favourite.isPending,
+          ariaLabel: favourite.actionLabel,
+          ariaPressed: favourite.isFavourite,
+          closeOnSelect: false,
+          disabled: favourite.isPending,
+          icon: (
+            <FavouriteIcon isFavourite={favourite.isFavourite} isLoading={favourite.isLoading} />
           ),
           id: 'current-track-favourite',
-          type: 'custom',
+          label: 'Favourite',
+          onSelect: async () => {
+            await favourite.toggle();
+          },
+          type: 'action',
         },
+        ...(favourite.isPending
+          ? [
+              {
+                content: <LoadingBar />,
+                id: 'favourite-loading',
+                type: 'custom' as const,
+              },
+            ]
+          : []),
       ],
       icon: faHeadphones,
       id: 'current-track',
@@ -258,16 +265,15 @@ export function MainMenu() {
       side="top"
       sideOffset={8}
       trigger={
-        <IconButton
+        <IconTooltipButton
           className="h-11 w-11"
           icon={faBars}
-          iconClassName="size-5"
+          iconSize="lg"
           label="Navigate"
           onClick={(event) => {
             const isOpen = event.currentTarget.getAttribute('aria-expanded') === 'true';
             trackEvent('navigation_menu_click', { action: isOpen ? 'close' : 'open' });
           }}
-          type="button"
           variant="ghost"
         />
       }

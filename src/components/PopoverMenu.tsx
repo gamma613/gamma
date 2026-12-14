@@ -6,64 +6,76 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/Accordion';
+import { IconRenderer, type IconSource } from '@/components/Icons';
 import { AppLink } from '@/components/navigation/AppLink';
 import { cn } from '@/lib/utils';
-import type { IconProp } from '@fortawesome/fontawesome-svg-core';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { Popover, PopoverContent, PopoverTrigger, type PopoverContentProps } from './Popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from './Tooltip';
 
-/** A navigational link displayed as a row in a popover menu. */
-export type PopoverMenuLink = {
-  /** Destination URL for the link. */
-  href: string;
-  /** Optional leading Font Awesome icon. */
-  icon?: IconProp;
+// ----------------------------------------------------------------------
+
+/** Stable identity shared by all popover menu item variants. */
+type PopoverMenuItemIdentity = {
   /** Stable identifier unique among the menu's sibling items. */
   id: string;
+};
+
+/** Common fields for labeled items that can display an icon. */
+type PopoverMenuLabeledItem = PopoverMenuItemIdentity & {
+  /** Optional leading Font Awesome icon or custom icon element. */
+  icon?: IconSource;
+  /** Visible text for the menu item. */
   label: string;
+};
+
+/** A navigational link displayed as a row in a popover menu. */
+export type PopoverMenuLink = PopoverMenuLabeledItem & {
+  /** Destination URL for the link. */
+  href: string;
   /** Called when the link starts same-tab navigation. */
   onNavigate?: () => void;
+  /** Identifies this item as a navigational link. */
   type: 'link';
 };
 
 /** An accordion-only parent with links or actions as its children. */
-type PopoverMenuAccordion = {
+type PopoverMenuAccordion = PopoverMenuLabeledItem & {
   /** Items revealed when this item is expanded. */
   children: (PopoverMenuAction | PopoverMenuLink | PopoverMenuCustom)[];
-  icon?: IconProp;
-  /** Stable identifier unique among the menu's sibling items. */
-  id: string;
-  label: string;
+  /** Identifies this item as an accordion parent. */
   type: 'accordion';
 };
 
 /** A button action that optionally closes the popover after its handler runs. */
-type PopoverMenuAction = {
+type PopoverMenuAction = PopoverMenuLabeledItem & {
+  /** Exposes the action's busy state to assistive technology. */
+  ariaBusy?: boolean;
+  /** Accessible label for the action button. */
+  ariaLabel?: string;
+  /** Exposes a pressed state for toggle actions. */
+  ariaPressed?: boolean;
   /** Whether to close the popover after selecting. Defaults to true. */
   closeOnSelect?: boolean;
   /** Prevents selecting this action. */
   disabled?: boolean;
-  icon?: IconProp;
-  /** Stable identifier unique among the menu's sibling items. */
-  id: string;
-  label: string;
   /** Action to run when the row is activated. */
   onSelect: () => void | Promise<void>;
+  /** Identifies this item as a button action. */
   type: 'action';
 };
 
 /** A visual separator between related menu items. */
-type PopoverMenuSeparator = {
-  id: string;
+type PopoverMenuSeparator = PopoverMenuItemIdentity & {
+  /** Identifies this item as a visual separator. */
   type: 'separator';
 };
 
 /** Custom content for loading states or other non-interactive menu rows. */
-type PopoverMenuCustom = {
+type PopoverMenuCustom = PopoverMenuItemIdentity & {
+  /** Caller-provided content rendered as a menu row. */
   content: ReactNode;
-  id: string;
+  /** Identifies this item as custom content. */
   type: 'custom';
 };
 
@@ -79,6 +91,7 @@ export type PopoverMenuItem =
 type PopoverMenuProps = {
   /** Alignment of the panel relative to its trigger. */
   align?: PopoverContentProps['align'];
+  /** Additional classes applied to the popover panel. */
   className?: string;
   /** Optionally wrap the item list with caller-provided semantics. */
   contentWrapper?: (content: ReactNode) => ReactNode;
@@ -94,6 +107,7 @@ type PopoverMenuProps = {
   portalled?: boolean;
   /** Side of the trigger on which to place the panel. */
   side?: PopoverContentProps['side'];
+  /** Distance in pixels between the trigger and the panel. */
   sideOffset?: number;
   /** Single element used as the popover trigger. */
   trigger: ReactElement;
@@ -101,16 +115,7 @@ type PopoverMenuProps = {
   triggerTooltip?: string;
 };
 
-// ----------------------------------------------------------------------
-
-const baseItemClassName =
-  'flex w-full items-center gap-2 px-3 py-2 text-left text-[0.8rem] font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50';
-
-function MenuItemIcon({ icon }: { icon?: IconProp }) {
-  if (!icon) return null;
-  return <FontAwesomeIcon aria-hidden="true" className="size-[1.1em] shrink-0" icon={icon} />;
-}
-
+/** Renders an accessible popover menu and its configured items. */
 export function PopoverMenu({
   align = 'start',
   className,
@@ -127,6 +132,7 @@ export function PopoverMenu({
 }: PopoverMenuProps) {
   const [open, setOpen] = useState(false);
   const [expandedItem, setExpandedItem] = useState<string | undefined>();
+  /** Updates the menu state and notifies an optional open-state listener. */
   const setPopoverOpen = (nextOpen: boolean) => {
     setOpen(nextOpen);
     onOpenChange?.(nextOpen);
@@ -193,18 +199,11 @@ export function PopoverMenu({
                           childContent = child.content;
                         } else {
                           childContent = (
-                            <button
-                              className={cn('cursor-pointer', itemClassName)}
-                              disabled={child.disabled}
-                              onClick={async () => {
-                                await child.onSelect();
-                                if (child.closeOnSelect !== false) setPopoverOpen(false);
-                              }}
-                              type="button"
-                            >
-                              <MenuItemIcon icon={child.icon} />
-                              {child.label}
-                            </button>
+                            <MenuActionItem
+                              item={child}
+                              itemClassName={itemClassName}
+                              onClose={() => setPopoverOpen(false)}
+                            />
                           );
                         }
 
@@ -234,18 +233,11 @@ export function PopoverMenu({
           // Default: button
           return (
             <li key={item.id}>
-              <button
-                className={cn('cursor-pointer', itemClassName)}
-                disabled={item.disabled}
-                onClick={async () => {
-                  await item.onSelect();
-                  if (item.closeOnSelect !== false) setPopoverOpen(false);
-                }}
-                type="button"
-              >
-                <MenuItemIcon icon={item.icon} />
-                {item.label}
-              </button>
+              <MenuActionItem
+                item={item}
+                itemClassName={itemClassName}
+                onClose={() => setPopoverOpen(false)}
+              />
             </li>
           );
         })}
@@ -282,5 +274,45 @@ export function PopoverMenu({
         {content}
       </PopoverContent>
     </Popover>
+  );
+}
+
+// ----------------------------------------------------------------------
+
+const baseItemClassName =
+  'flex w-full items-center gap-2 px-3 py-2 text-left text-[0.8rem] font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50';
+
+/** Renders an optional leading menu icon. */
+function MenuItemIcon({ icon }: { icon?: IconSource }) {
+  if (!icon) return null;
+  return <IconRenderer className="h-[1.25em] w-[1.25em] shrink-0" icon={icon} />;
+}
+
+/** Renders a styled menu action with optional toggle semantics and tooltip. */
+function MenuActionItem({
+  item,
+  itemClassName,
+  onClose,
+}: {
+  item: PopoverMenuAction;
+  itemClassName: string;
+  onClose: () => void;
+}) {
+  return (
+    <button
+      aria-busy={item.ariaBusy}
+      aria-label={item.ariaLabel}
+      aria-pressed={item.ariaPressed}
+      className={cn('cursor-pointer', itemClassName)}
+      disabled={item.disabled}
+      onClick={async () => {
+        await item.onSelect();
+        if (item.closeOnSelect !== false) onClose();
+      }}
+      type="button"
+    >
+      <MenuItemIcon icon={item.icon} />
+      {item.label}
+    </button>
   );
 }

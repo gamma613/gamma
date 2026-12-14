@@ -32,9 +32,6 @@ export function PageControls() {
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
-            type="button"
-            variant="ghost"
-            size="icon"
             aria-label={collapseLabel}
             className="active:translate-y-0"
             onClick={() => {
@@ -43,6 +40,8 @@ export function PageControls() {
               });
               toggleCollapsed();
             }}
+            size="icon-md"
+            variant="ghost"
           >
             <FontAwesomeIcon icon={collapsed ? faExpand : faCompress} className="size-4" />
           </Button>

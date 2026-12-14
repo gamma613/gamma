@@ -1,5 +1,7 @@
 // @ts-check
 
+// For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
+import storybook from 'eslint-plugin-storybook';
 import js from '@eslint/js';
 import next from '@next/eslint-plugin-next';
 import tsPlugin from '@typescript-eslint/eslint-plugin';
@@ -226,4 +228,5 @@ export default defineConfig([
       ],
     },
   },
+  ...storybook.configs['flat/recommended'],
 ]);

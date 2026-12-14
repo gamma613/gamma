@@ -18,12 +18,14 @@
 
 ## UI & Polish
 
+- Abstract tablist (AuthModal)
+- Standardize dialogs (both implementations have lots of hard coded classNames etc)
 - Optimistic playback state updates
 - Expanded dark/light mode accents and customizable player color themes
+- Light mode?
 
 ## Backend
 
-- Add role to users. Provide admin to my current user.
 - Determine whether collections should be sent to db for better correlation of data, ex: comments
 
 ## Community, Auth & Downloads

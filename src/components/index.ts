@@ -5,6 +5,7 @@ export * from './buttons';
 export * from './card';
 export * from './DL';
 export * from './Headings';
+export * from './Icons';
 export * from './LoadingBar';
 export * from './layout';
 export * from './music';

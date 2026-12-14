@@ -18,15 +18,9 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import {
-  faAngleDown,
-  faAngleUp,
-  faCircleXmark,
-  faForwardStep,
-  faGripVertical,
-  faPlay,
-} from '@fortawesome/free-solid-svg-icons';
+import { faAngleDown, faAngleUp, faGripVertical } from '@fortawesome/free-solid-svg-icons';
 import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
+import { PLAYER_ACTION_PRESENTATION } from '../../../actionPresentation';
 import { usePlayerMain } from '../../../context/usePlayerMain';
 import { PlaylistSection } from './PlaylistSection';
 
@@ -65,9 +59,7 @@ export function UserQueue({ itemsPerPage = 10 }: { itemsPerPage?: number }) {
       <SortableContext items={queue} strategy={verticalListSortingStrategy}>
         <PlaylistSection
           empty={
-            <p className="rf-sm text-muted-foreground">
-              {`Curate your listening experience using the "Play Next" and "Enqueue" buttons.`}
-            </p>
+            <p>{`Curate your listening experience by using "${PLAYER_ACTION_PRESENTATION.playNext.label}" or "${PLAYER_ACTION_PRESENTATION.addToQueue.label}" from any media item.`}</p>
           }
           headerRight={
             queue.length > 0 ? (
@@ -95,9 +87,9 @@ export function UserQueue({ itemsPerPage = 10 }: { itemsPerPage?: number }) {
             ...(!isCurrent
               ? [
                   {
-                    icon: faPlay,
+                    icon: PLAYER_ACTION_PRESENTATION.playNow.icon,
                     id: 'play-now',
-                    label: 'Play now',
+                    label: PLAYER_ACTION_PRESENTATION.playNow.label,
                     onSelect: () => playId(trackId),
                     type: 'action' as const,
                   },
@@ -106,18 +98,18 @@ export function UserQueue({ itemsPerPage = 10 }: { itemsPerPage?: number }) {
             ...(absoluteIndex !== 0 && !isCurrent
               ? [
                   {
-                    icon: faForwardStep,
+                    icon: PLAYER_ACTION_PRESENTATION.playNext.icon,
                     id: 'play-next',
-                    label: 'Play next',
+                    label: PLAYER_ACTION_PRESENTATION.playNext.label,
                     onSelect: () => queueNext(trackId),
                     type: 'action' as const,
                   },
                 ]
               : []),
             {
-              icon: faCircleXmark,
+              icon: PLAYER_ACTION_PRESENTATION.remove.icon,
               id: 'remove',
-              label: 'Remove',
+              label: PLAYER_ACTION_PRESENTATION.remove.label,
               onSelect: () => removeFromQueue(trackId),
               type: 'action',
             },

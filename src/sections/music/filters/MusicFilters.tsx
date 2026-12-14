@@ -13,7 +13,7 @@ import {
   TooltipTrigger,
 } from '@/components';
 import { useSession } from '@/modules/auth';
-import { formatFavouriteCount } from '@/modules/favourites/useTrackFavouriteCount';
+import { formatFavouriteCount } from '@/modules/favourites/hooks/useTrackFavouriteCount';
 import { formatTrackTime } from '@/modules/player/utils';
 import { faCheck, faChevronDown, faFilter } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';

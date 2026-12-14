@@ -4,11 +4,13 @@ import { trackEvent } from '@/lib/analytics';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
-const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+// ----------------------------------------------------------------------
 
-export function GoogleAnalytics() {
+/** Initializes Google Analytics and tracks App Router page and music item views. */
+export function GoogleAnalyticsTracker() {
   const pathname = usePathname();
   const initialized = useRef(false);
+  const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
   useEffect(() => {
     // Analytics is optional; initialize it once when a measurement ID is configured.
@@ -35,7 +37,7 @@ export function GoogleAnalytics() {
       script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
       document.head.appendChild(script);
     }
-  }, []);
+  }, [measurementId]);
 
   useEffect(() => {
     // Next.js route changes do not reload the document, so report each page view here.
@@ -51,7 +53,7 @@ export function GoogleAnalytics() {
     if (musicItemMatch?.[1]) {
       trackEvent('music_item_view', { item_id: decodeURIComponent(musicItemMatch[1]) });
     }
-  }, [pathname]);
+  }, [measurementId, pathname]);
 
   if (!measurementId) return null;
 

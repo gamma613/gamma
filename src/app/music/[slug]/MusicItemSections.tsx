@@ -75,12 +75,11 @@ export function MusicItemSections({ className, item }: Props) {
           {sections.map(({ id, label }) => (
             <Button
               key={id}
-              type="button"
-              variant={activeSection === id ? 'secondary' : 'ghost'}
-              size="sm"
               aria-current={activeSection === id ? 'location' : undefined}
-              onClick={() => scrollToSection(id)}
               className="shrink-0"
+              onClick={() => scrollToSection(id)}
+              size="sm"
+              variant={activeSection === id ? 'secondary' : 'ghost'}
             >
               {label}
             </Button>
@@ -138,11 +137,7 @@ export function MusicItemSections({ className, item }: Props) {
 function SectionHeading({ icon, children }: { icon: typeof faTags; children: ReactNode }) {
   return (
     <h2 className="flex items-center gap-2 text-lg font-semibold">
-      <FontAwesomeIcon
-        aria-hidden="true"
-        icon={icon}
-        className={cn('size-4 text-muted-foreground')}
-      />
+      <FontAwesomeIcon aria-hidden="true" icon={icon} className="size-4 text-muted-foreground" />
       {children}
     </h2>
   );

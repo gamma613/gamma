@@ -1,3 +1,3 @@
+export * from './components';
 export * from './FavouritesProvider';
-export * from './useTrackFavourite';
-export * from './useTrackFavouriteCount';
+export * from './hooks';

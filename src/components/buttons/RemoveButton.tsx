@@ -2,11 +2,11 @@
 
 import { cn } from '@/lib/utils';
 import { faCircleXmark } from '@fortawesome/free-solid-svg-icons';
-import { IconButton, IconButtonProps } from './IconButton';
+import { IconTooltipButton, IconTooltipButtonProps } from './IconTooltipButton';
 
 // ----------------------------------------------------------------------
 
-type Props = Omit<IconButtonProps, 'icon' | 'label'> & {
+type Props = Omit<IconTooltipButtonProps, 'icon' | 'label'> & {
   label?: string;
 };
 
@@ -17,12 +17,11 @@ export function RemoveButton({
   ...buttonProps
 }: Props) {
   return (
-    <IconButton
-      type="button"
-      variant={variant}
+    <IconTooltipButton
       className={cn('text-muted-foreground hover:text-foreground', className)}
       label={label}
       icon={faCircleXmark}
+      variant={variant}
       {...buttonProps}
     />
   );

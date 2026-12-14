@@ -1,19 +1,18 @@
 'use client';
 
 import { Button, PopoverMenu, Tooltip, TooltipContent, TooltipTrigger } from '@/components';
-import { CommentButton } from '@/components/buttons/CommentButton';
-import { FavoriteButton } from '@/components/buttons/FavoriteButton';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/modules/auth/authClient';
 import { useAuthModal } from '@/modules/auth/components/AuthModalProvider';
-import { formatCommentCount, useCommentsContext, useTrackComments } from '@/modules/comments';
 import {
-  formatFavouriteCount,
-  useTrackFavourite,
-  useTrackFavouriteCount,
-} from '@/modules/favourites';
-import { PlayInPlayerButton } from '@/modules/player';
+  CommentIconTooltipButton,
+  formatCommentCount,
+  useCommentsContext,
+  useTrackComments,
+} from '@/modules/comments';
+import { TrackFavouriteButton } from '@/modules/favourites';
+import { PlayProgressIconTooltipButton } from '@/modules/player';
 import { faDownload, faLink, faShareNodes } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useEffect, useRef, useState } from 'react';
@@ -39,18 +38,11 @@ export function MusicPageActions({
   const authPromptedRef = useRef(false);
   const { data: session, isPending: isSessionPending } = useSession();
   const { openAuthModal } = useAuthModal();
-  const favourite = useTrackFavourite(slug);
-  const favouriteCount = useTrackFavouriteCount(slug);
   const { initiateComment } = useCommentsContext();
   const { count: commentCount } = useTrackComments(slug);
   const filename = `${safeFilename(`${artist} - ${title}`)}.mp3`;
   const downloadUrl = `/api/stream/music/${encodeURIComponent(slug)}?download=1`;
-  let favouriteCountLabel = '';
-  if (favouriteCount.error) {
-    // favouriteCountLabel = 'Unavailable';
-  } else if (favouriteCount.count !== null) {
-    favouriteCountLabel = formatFavouriteCount(favouriteCount.count);
-  }
+
   useEffect(() => {
     if (!pendingDownloadRef.current || isSessionPending) return;
 
@@ -92,45 +84,23 @@ export function MusicPageActions({
 
   return (
     <div className={cn('flex flex-wrap items-center gap-3', className)}>
-      <PlayInPlayerButton slug={slug} />
+      <PlayProgressIconTooltipButton
+        className={ACTION_BUTTON_CLASS_NAME}
+        progressShape="circle"
+        slug={slug}
+      />
+
+      <TrackFavouriteButton className={ACTION_BUTTON_CLASS_NAME} showCount slug={slug} />
+
+      <CommentIconTooltipButton
+        className={ACTION_BUTTON_CLASS_NAME}
+        label={commentCount === 0 ? undefined : formatCommentCount(commentCount)}
+        onClick={() => initiateComment({ slug, title })}
+      />
 
       <Tooltip>
         <TooltipTrigger asChild>
-          <FavoriteButton
-            className={ACTION_BUTTON_CLASS_NAME}
-            actionLabel={favourite.actionLabel}
-            isFavourite={favourite.isFavourite}
-            isBusy={favourite.isRefreshing || favourite.isPending}
-            isLoading={favourite.isLoading}
-            label={favouriteCount.count === 0 ? undefined : favouriteCountLabel}
-            onToggle={favourite.toggle}
-            variant="outline"
-          />
-        </TooltipTrigger>
-        <TooltipContent side="top">{favourite.actionLabel}</TooltipContent>
-      </Tooltip>
-
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <CommentButton
-            className={ACTION_BUTTON_CLASS_NAME}
-            actionLabel="Comments"
-            label={commentCount === 0 ? undefined : formatCommentCount(commentCount)}
-            onComment={() => initiateComment({ slug, title })}
-            variant="outline"
-          />
-        </TooltipTrigger>
-        <TooltipContent side="top">Add a comment</TooltipContent>
-      </Tooltip>
-
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            variant="outline"
-            className={ACTION_BUTTON_CLASS_NAME}
-            aria-label="Download"
-            asChild
-          >
+          <Button aria-label="Download" asChild className={ACTION_BUTTON_CLASS_NAME}>
             <a
               ref={downloadLinkRef}
               href={downloadUrl}
@@ -159,12 +129,7 @@ export function MusicPageActions({
         label="Share this item"
         triggerTooltip="Share"
         trigger={
-          <Button
-            type="button"
-            variant="outline"
-            aria-label="Share"
-            className={ACTION_BUTTON_CLASS_NAME}
-          >
+          <Button aria-label="Share" className={ACTION_BUTTON_CLASS_NAME} type="button">
             <FontAwesomeIcon icon={faShareNodes} />
           </Button>
         }

@@ -1,7 +1,8 @@
 'use client';
 
-import { Button } from '@/components';
+import { Alert, Button, IconButton } from '@/components';
 import { cn } from '@/lib/utils';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useState, type SubmitEvent } from 'react';
 import { authClient, signIn, signUp } from '../authClient';
@@ -110,15 +111,17 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-zinc-800 bg-zinc-950 p-6 text-zinc-100 shadow-2xl focus:outline-none"
+          className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-background p-6 shadow-xl focus:outline-none"
         >
           <div className="mb-4 flex items-center justify-between">
             <Dialog.Title className="text-lg font-semibold">{modalTitleByMode[mode]}</Dialog.Title>
-            <Dialog.Close
-              aria-label="Close authentication modal"
-              className="rounded-md px-2 py-1 text-sm text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
-            >
-              ✕
+            <Dialog.Close asChild>
+              <IconButton
+                icon={faXmark}
+                label="Close authentication modal"
+                size="icon-sm"
+                variant="ghost"
+              />
             </Dialog.Close>
           </div>
 
@@ -129,44 +132,47 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
               className="mb-5 grid grid-cols-2 rounded-lg bg-zinc-900 p-1"
             >
               <button
-                type="button"
-                role="tab"
                 aria-selected={mode === 'signin'}
                 onClick={() => resetForm('signin')}
-                className={`rounded-md py-1.5 text-sm font-medium transition ${
+                className={cn(
+                  'cursor-pointer rounded-md py-1.5 text-sm font-medium transition',
                   mode === 'signin'
                     ? 'bg-zinc-800 text-white shadow-xs'
                     : 'text-zinc-400 hover:text-zinc-200'
-                }`}
+                )}
+                role="tab"
+                type="button"
               >
                 Log in
               </button>
               <button
-                type="button"
-                role="tab"
                 aria-selected={mode === 'signup'}
                 onClick={() => resetForm('signup')}
-                className={`rounded-md py-1.5 text-sm font-medium transition ${
+                className={cn(
+                  'cursor-pointer rounded-md py-1.5 text-sm font-medium transition',
                   mode === 'signup'
                     ? 'bg-zinc-800 text-white shadow-xs'
                     : 'text-zinc-400 hover:text-zinc-200'
-                }`}
+                )}
+                role="tab"
+                type="button"
               >
                 Register
               </button>
             </div>
           )}
 
-          {verificationPending ? (
-            <div className="space-y-4">
-              <p className="text-sm text-zinc-300" role="status">
-                Account created! We’ve sent a verification link to{' '}
-                <span className="font-medium text-zinc-100">{email}</span>. Please verify your email
-                before logging in.
-              </p>
-              <div className="flex flex-wrap items-center gap-4">
-                <button
-                  type="button"
+          {verificationPending && (
+            <div className="space-y-4 text-center text-sm">
+              <div className="space-y-4" role="status">
+                <p>
+                  Account created! We’ve sent a verification link to{' '}
+                  <span className="text-secondary">e{email}</span>.
+                </p>
+                <p className="font-bold">Please verify your email before logging in.</p>
+              </div>
+              <div>
+                <Button
                   onClick={async () => {
                     setVerificationResent(false);
                     await authClient.sendVerificationEmail({
@@ -175,50 +181,35 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
                     });
                     setVerificationResent(true);
                   }}
-                  className="text-sm text-zinc-300 underline underline-offset-4 hover:text-white"
+                  variant="link"
                 >
                   Resend verification email
-                </button>
-                <button
-                  type="button"
-                  onClick={() => resetForm('signin')}
-                  className="text-sm text-zinc-300 underline underline-offset-4 hover:text-white"
-                >
+                </Button>
+                <Button onClick={() => resetForm('signin')} variant="link">
                   Back to log in
-                </button>
+                </Button>
               </div>
-              {verificationResent ? (
-                <p className="text-xs text-zinc-400" role="status">
-                  Verification email sent.
-                </p>
-              ) : null}
+              {verificationResent && <p role="status">Verification email sent.</p>}
             </div>
-          ) : null}
+          )}
 
-          {!verificationPending && resetRequested ? (
-            <div className="space-y-4">
-              <p className="text-sm text-zinc-300" role="status">
-                If an account exists for <span className="font-medium text-zinc-100">{email}</span>,
-                you’ll receive an email with a link to reset your password.
+          {!verificationPending && resetRequested && (
+            <div className="space-y-4 text-center text-sm">
+              <p role="status">
+                If an account exists for <span className="text-secondary">{email}</span>, you’ll
+                receive an email with a link to reset your password.
               </p>
-              <button
-                type="button"
-                onClick={() => resetForm('signin')}
-                className="text-sm text-zinc-300 underline underline-offset-4 hover:text-white"
-              >
+              <Button onClick={() => resetForm('signin')} variant="link">
                 Back to log in
-              </button>
+              </Button>
             </div>
-          ) : null}
+          )}
 
-          {!verificationPending && !resetRequested ? (
+          {!verificationPending && !resetRequested && (
             <form onSubmit={handleSubmit} className="space-y-4">
               {mode === 'signup' && (
                 <div>
-                  <label
-                    htmlFor="auth-name"
-                    className="mb-1 block text-xs font-medium text-zinc-400"
-                  >
+                  <label htmlFor="auth-name" className="mb-1 block text-xs font-medium">
                     Display name
                   </label>
                   <input
@@ -239,10 +230,7 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
               )}
 
               <div>
-                <label
-                  htmlFor="auth-email"
-                  className="mb-1 block text-xs font-medium text-zinc-400"
-                >
+                <label htmlFor="auth-email" className="mb-1 block text-xs font-medium">
                   Email
                 </label>
                 <input
@@ -263,10 +251,7 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
 
               {mode !== 'reset-request' && (
                 <div>
-                  <label
-                    htmlFor="auth-password"
-                    className="mb-1 block text-xs font-medium text-zinc-400"
-                  >
+                  <label htmlFor="auth-password" className="mb-1 block text-xs font-medium">
                     Password
                   </label>
                   <input
@@ -289,12 +274,10 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
 
               {error && (
                 <div className="space-y-2">
-                  <p role="alert" className="text-xs text-red-400">
-                    {error}
-                  </p>
-                  {needsVerificationResend && email ? (
-                    <button
-                      type="button"
+                  <Alert severity="error">{error}</Alert>
+                  {needsVerificationResend && email && (
+                    <Button
+                      className="flex mx-auto"
                       onClick={async () => {
                         setVerificationResent(false);
                         await authClient.sendVerificationEmail({
@@ -303,57 +286,49 @@ export function AuthModal({ open, onOpenChange, defaultMode = 'signin' }: AuthMo
                         });
                         setVerificationResent(true);
                       }}
-                      className="text-xs text-zinc-300 underline underline-offset-4 hover:text-white"
+                      variant="link"
                     >
                       Resend verification email
-                    </button>
-                  ) : null}
-                  {verificationResent ? (
-                    <p className="text-xs text-zinc-400" role="status">
+                    </Button>
+                  )}
+                  {verificationResent && (
+                    <p className="text-xs text-center" role="status">
                       Verification email sent.
                     </p>
-                  ) : null}
+                  )}
                 </div>
               )}
 
               <Button
-                type="submit"
+                className="w-full font-semibold"
                 disabled={isSubmitting}
                 size="lg"
-                className="w-full font-semibold"
+                type="submit"
+                variant="primary"
               >
                 {isSubmitting ? 'Please wait…' : submitLabelByMode[mode]}
               </Button>
               {mode === 'signin' && (
-                <button
-                  type="button"
+                <Button
+                  className="flex mx-auto"
                   onClick={() => resetForm('reset-request')}
-                  className="block w-full text-center text-sm text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                  variant="link"
                 >
                   Forgot your password?
-                </button>
+                </Button>
               )}
               {mode === 'reset-request' && (
-                <div className="text-center text-sm text-zinc-400">
-                  <button
-                    type="button"
-                    onClick={() => resetForm('signin')}
-                    className="hover:text-zinc-200 cursor-pointer"
-                  >
+                <div className="text-center">
+                  <Button onClick={() => resetForm('signin')} variant="link">
                     Back to log in
-                  </button>
-                  <span className="px-2">·</span>
-                  <button
-                    type="button"
-                    onClick={() => resetForm('signup')}
-                    className="hover:text-zinc-200 cursor-pointer"
-                  >
+                  </Button>
+                  <Button onClick={() => resetForm('signup')} variant="link">
                     Register
-                  </button>
+                  </Button>
                 </div>
               )}
             </form>
-          ) : null}
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -18,9 +18,9 @@ export function MusicTypeLabel({
     <Tooltip>
       <TooltipTrigger asChild>
         <button
-          type="button"
           aria-label={`mix, ${mixType}`}
           className="underline decoration-dotted underline-offset-2 rounded-xs"
+          type="button"
         >
           {type}
         </button>
