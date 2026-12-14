@@ -182,6 +182,7 @@ function PlaylistSectionItems<TMeta = undefined>({
         const isCurrent = Boolean(currentSlug && trackId === currentSlug);
 
         const item = getMusicBySlug(trackId);
+        if (!item) return;
         const ctx: PlaylistSectionRenderContext<TMeta> = {
           absoluteIndex,
           isCurrent,
