@@ -15,15 +15,16 @@ export interface SectionNavProps<T extends string = string> {
   ariaLabel: string;
   /** Optional extra classes merged onto the `<nav>` container. */
   className?: string;
-  /**
-   * Minimum number of sections required before rendering the nav bar.
-   * @default 2
-   */
-  minItems?: number;
   /** Callback invoked with the target section `id` when a button is clicked. */
   onSelect: (id: T) => void;
   /** Ordered list of sections to render as navigation buttons. */
   sections: readonly SectionNavItem<T>[];
+  /**
+   * Controls nav visibility, typically driven by
+   * `useSectionScrollSpy().isNavVisible`.
+   * @default true
+   */
+  visible?: boolean;
 }
 
 /**
@@ -34,11 +35,11 @@ export function SectionNav<T extends string = string>({
   activeId,
   ariaLabel,
   className,
-  minItems = 2,
   onSelect,
   sections,
+  visible = true,
 }: SectionNavProps<T>) {
-  if (sections.length < minItems) return null;
+  if (!visible || sections.length === 0) return null;
 
   return (
     <nav
@@ -57,8 +58,8 @@ export function SectionNav<T extends string = string>({
         return (
           <Button
             key={id}
-            className="shrink-0"
             aria-current={isActive ? 'location' : undefined}
+            className="shrink-0"
             onClick={() => onSelect(id)}
             size="sm"
             type="button"

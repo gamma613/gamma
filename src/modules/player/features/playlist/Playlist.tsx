@@ -17,7 +17,7 @@ const sections: readonly SectionNavItem[] = [
 ];
 
 export function Playlist({ className }: { className?: string }) {
-  const { activeId, scrollToSection } = useSectionScrollSpy({
+  const { activeId, isNavVisible, scrollToSection } = useSectionScrollSpy({
     idPrefix: 'playlist',
     sections,
   });
@@ -30,6 +30,7 @@ export function Playlist({ className }: { className?: string }) {
         ariaLabel="Playlist sections"
         onSelect={scrollToSection}
         sections={sections}
+        visible={isNavVisible}
       />
 
       <div className="space-y-12">

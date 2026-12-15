@@ -34,7 +34,7 @@ export function MusicItemSections({ className, item }: Props) {
     return result;
   }, [hasDescription, hasDetails, hasTracklist]);
 
-  const { activeId, scrollToSection } = useSectionScrollSpy({
+  const { activeId, isNavVisible, scrollToSection } = useSectionScrollSpy({
     idPrefix: 'music-item',
     sections,
   });
@@ -49,6 +49,7 @@ export function MusicItemSections({ className, item }: Props) {
         ariaLabel="Media item sections"
         onSelect={scrollToSection}
         sections={sections}
+        visible={isNavVisible}
       />
 
       {hasDetails && (
