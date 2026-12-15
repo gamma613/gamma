@@ -1,15 +1,17 @@
 'use client';
 
-import { Button } from '@/components';
+import { SectionNav, SectionNavItem, useSectionScrollSpy } from '@/components';
 import { hasMusicItemDetails, MusicItemDetails } from '@/components/music/MusicItemDetails';
 import type { MusicItem } from '@/lib/music/getMusicItem';
 import { cn } from '@/lib/utils';
 import { CommentsSection } from '@/modules/comments';
 import { faComments, faFileLines, faListOl, faTags } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 
-type SectionId = 'details' | 'description' | 'tracklist' | 'comments';
+// ----------------------------------------------------------------------
+
+type SectionId = 'comments' | 'details' | 'description' | 'tracklist';
 
 type Props = {
   className?: string;
@@ -17,7 +19,6 @@ type Props = {
 };
 
 export function MusicItemSections({ className, item }: Props) {
-  const [activeSection, setActiveSection] = useState<SectionId>('details');
   const hasDetails = hasMusicItemDetails(item);
   const description = item.content || item.description;
   const { tracklist } = item;
@@ -25,7 +26,7 @@ export function MusicItemSections({ className, item }: Props) {
   const hasTracklist = Boolean(tracklist?.length);
 
   const sections = useMemo(() => {
-    const result: { id: SectionId; label: string }[] = [];
+    const result: SectionNavItem<SectionId>[] = [];
     if (hasDetails) result.push({ id: 'details', label: 'Details' });
     if (hasDescription) result.push({ id: 'description', label: 'Description' });
     if (hasTracklist) result.push({ id: 'tracklist', label: 'Track list' });
@@ -33,68 +34,32 @@ export function MusicItemSections({ className, item }: Props) {
     return result;
   }, [hasDescription, hasDetails, hasTracklist]);
 
-  useEffect(() => {
-    const updateActiveSection = () => {
-      const atPageEnd =
-        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-      if (atPageEnd) {
-        setActiveSection(sections[sections.length - 1]!.id);
-        return;
-      }
+  const { activeId, scrollToSection } = useSectionScrollSpy({
+    idPrefix: 'music-item',
+    sections,
+  });
 
-      let active = sections[0]!.id;
-      for (const section of sections) {
-        const element = document.getElementById(`music-item-${section.id}`);
-        if (element && element.getBoundingClientRect().top <= 150) active = section.id;
-      }
-      setActiveSection(active);
-    };
+  const sectionClassName = 'scroll-mt-12 space-y-3';
 
-    updateActiveSection();
-    window.addEventListener('scroll', updateActiveSection, { passive: true });
-    window.addEventListener('resize', updateActiveSection);
-    return () => {
-      window.removeEventListener('scroll', updateActiveSection);
-      window.removeEventListener('resize', updateActiveSection);
-    };
-  }, [sections]);
-
-  const scrollToSection = (id: SectionId) => {
-    document
-      .getElementById(`music-item-${id}`)
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
+  // Output
   return (
     <div className={cn('space-y-12', className)}>
-      {sections.length > 1 && (
-        <nav
-          aria-label="Media item sections"
-          className="sticky top-0 z-20 -mx-2 flex gap-1 overflow-x-auto bg-background/90 px-2 py-2 backdrop-blur sm:-mx-3 sm:px-3"
-        >
-          {sections.map(({ id, label }) => (
-            <Button
-              key={id}
-              aria-current={activeSection === id ? 'location' : undefined}
-              className="shrink-0"
-              onClick={() => scrollToSection(id)}
-              size="sm"
-              variant={activeSection === id ? 'secondary' : 'ghost'}
-            >
-              {label}
-            </Button>
-          ))}
-        </nav>
-      )}
+      <SectionNav
+        activeId={activeId}
+        ariaLabel="Media item sections"
+        onSelect={scrollToSection}
+        sections={sections}
+      />
 
       {hasDetails && (
-        <section id="music-item-details" className="scroll-mt-20 space-y-3">
+        <section id="music-item-details" className={cn(sectionClassName)}>
           <SectionHeading icon={faTags}>Details</SectionHeading>
           <MusicItemDetails item={item} />
         </section>
       )}
+
       {hasDescription && (
-        <section id="music-item-description" className="scroll-mt-20 space-y-3">
+        <section id="music-item-description" className={cn(sectionClassName)}>
           <SectionHeading icon={faFileLines}>Description</SectionHeading>
           <div className="space-y-4">
             {description!
@@ -116,8 +81,9 @@ export function MusicItemSections({ className, item }: Props) {
           </div>
         </section>
       )}
+
       {hasTracklist && (
-        <section id="music-item-tracklist" className="scroll-mt-20 space-y-3">
+        <section id="music-item-tracklist" className={cn(sectionClassName)}>
           <SectionHeading icon={faListOl}>Track list</SectionHeading>
           <ol className="list-decimal space-y-1 pl-6">
             {tracklist!.map((track, index) => (
@@ -126,13 +92,16 @@ export function MusicItemSections({ className, item }: Props) {
           </ol>
         </section>
       )}
-      <section id="music-item-comments" className="scroll-mt-20 space-y-3">
+
+      <section id="music-item-comments" className={cn(sectionClassName)}>
         <SectionHeading icon={faComments}>Comments</SectionHeading>
         <CommentsSection slug={item.slug} title={item.title} />
       </section>
     </div>
   );
 }
+
+// ----------------------------------------------------------------------
 
 function SectionHeading({ icon, children }: { icon: typeof faTags; children: ReactNode }) {
   return (

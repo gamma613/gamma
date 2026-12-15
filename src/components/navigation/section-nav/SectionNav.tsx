@@ -1,0 +1,71 @@
+'use client';
+
+import { Button } from '@/components/buttons/Button';
+import { cn } from '@/lib/utils';
+import type { SectionNavItem } from './useSectionScrollSpy';
+
+// ----------------------------------------------------------------------
+
+/** Props for the sticky horizontal section jump-link bar. */
+export interface SectionNavProps<T extends string = string> {
+  /** Currently active section identifier. */
+  activeId: T | undefined;
+  /** Accessible landmark label for the `<nav>` element. */
+  ariaLabel: string;
+  /** Optional extra classes merged onto the `<nav>` container. */
+  className?: string;
+  /**
+   * Minimum number of sections required before rendering the nav bar.
+   * @default 2
+   */
+  minItems?: number;
+  /** Callback invoked with the target section `id` when a button is clicked. */
+  onSelect: (id: T) => void;
+  /** Ordered list of sections to render as navigation buttons. */
+  sections: readonly SectionNavItem<T>[];
+}
+
+/**
+ * Renders a sticky, horizontally scrollable bar of section jump buttons using
+ * theme-aware semantic surface and button variants.
+ */
+export function SectionNav<T extends string = string>({
+  activeId,
+  ariaLabel,
+  className,
+  minItems = 2,
+  onSelect,
+  sections,
+}: SectionNavProps<T>) {
+  if (sections.length < minItems) return null;
+
+  return (
+    <nav
+      aria-label={ariaLabel}
+      className={cn(
+        'sticky top-0 z-20 flex gap-1 overflow-x-auto',
+        'bg-background/90 backdrop-blur',
+        '-mx-2 px-2 py-2 sm:-mx-3 sm:px-3',
+        className
+      )}
+    >
+      {sections.map(({ id, label }) => {
+        const isActive = activeId === id;
+
+        return (
+          <Button
+            key={id}
+            className="shrink-0"
+            aria-current={isActive ? 'location' : undefined}
+            onClick={() => onSelect(id)}
+            size="sm"
+            type="button"
+            variant={isActive ? 'secondary' : 'ghost'}
+          >
+            {label}
+          </Button>
+        );
+      })}
+    </nav>
+  );
+}
