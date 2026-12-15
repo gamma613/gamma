@@ -53,7 +53,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             </ToastPrimitive.Close>
           </ToastPrimitive.Root>
         ))}
-        <ToastPrimitive.Viewport className="fixed right-4 top-4 z-[100] flex max-h-screen w-[calc(100vw-2rem)] max-w-sm flex-col gap-2 outline-none" />
+        <ToastPrimitive.Viewport className="fixed right-4 top-4 z-100 flex max-h-screen w-[calc(100vw-2rem)] max-w-sm flex-col gap-2 outline-none" />
       </ToastContext.Provider>
     </ToastPrimitive.Provider>
   );

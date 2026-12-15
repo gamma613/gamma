@@ -3,7 +3,7 @@
 import { shouldStartNavigationProgress } from '@/lib/navigation';
 import Link from 'next/link';
 import type { ComponentProps } from 'react';
-import { useOptionalNavigationProgress } from './NavigationProgressProvider';
+import { useOptionalNavigationProgress } from './progress/NavigationProgressProvider';
 
 // ----------------------------------------------------------------------
 

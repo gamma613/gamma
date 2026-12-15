@@ -1,11 +1,12 @@
 'use client';
 
 import {
+  usePageCollapse,
+  useVisualizerSettings,
   VisualizerBars,
   VisualizerBarsConfig,
   VisualizerBarsProps,
-} from '../components/animation/VisualizerBars';
-import { usePageCollapse, useVisualizerSettings } from '../components/layout';
+} from '@/components';
 
 // ----------------------------------------------------------------------
 

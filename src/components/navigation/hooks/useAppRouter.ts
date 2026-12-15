@@ -3,7 +3,7 @@
 import { shouldStartNavigationProgress } from '@/lib/navigation';
 import { useRouter } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
-import { useOptionalNavigationProgress } from './NavigationProgressProvider';
+import { useOptionalNavigationProgress } from '../progress/NavigationProgressProvider';
 
 // ----------------------------------------------------------------------
 
@@ -11,7 +11,8 @@ type NextRouter = ReturnType<typeof useRouter>;
 
 /**
  * Router adapter wrapping Next.js `useRouter` so programmatic navigations
- * (`push`, `replace`, `back`, `forward`) also trigger the navigation progress bar.
+ * (`push`, `replace`, `back`, `forward`) also trigger the navigation progress
+ * bar.
  */
 export function useAppRouter(): NextRouter {
   const router = useRouter();
