@@ -90,7 +90,6 @@ export function FavouriteButton({
       disabled={disabled || isLoading || isBusy}
       label={tooltipLabel}
       tooltipContentProps={{ side: 'top', ...tooltipContentProps }}
-      type="button"
       size={size}
     >
       {isLabelFirst ? (

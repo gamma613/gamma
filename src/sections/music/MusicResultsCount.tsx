@@ -1,6 +1,8 @@
-'use client';
-
+import { Button } from '@/components';
+import { cn } from '@/lib/utils';
 import type { ComponentProps } from 'react';
+
+// ----------------------------------------------------------------------
 
 type MusicResultsCountProps = {
   filteredCount: number;
@@ -17,17 +19,22 @@ export function MusicResultsCount({
   className,
 }: MusicResultsCountProps) {
   return (
-    <p className={`text-left text-sm text-muted-foreground ${className ?? ''}`}>
+    <div
+      className={cn('flex items-center gap-4 text-sm text-muted-foreground', className)}
+      role="status"
+    >
       {isFiltered ? (
         <>
-          {filteredCount} {filteredCount === 1 ? 'result' : 'results'} / {totalCount} items ·{' '}
-          <button type="button" className="underline underline-offset-2" onClick={onClear}>
+          <span>
+            {filteredCount} {filteredCount === 1 ? 'result' : 'results'} / {totalCount} items
+          </span>
+          <Button onClick={onClear} size="sm">
             Clear filters
-          </button>
+          </Button>
         </>
       ) : (
-        <>{totalCount} items</>
+        <span>{totalCount} items</span>
       )}
-    </p>
+    </div>
   );
 }

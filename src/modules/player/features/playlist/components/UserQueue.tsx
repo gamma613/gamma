@@ -62,11 +62,11 @@ export function UserQueue({ itemsPerPage = 10 }: { itemsPerPage?: number }) {
             <p>{`Curate your listening experience by using "${PLAYER_ACTION_PRESENTATION.playNext.label}" or "${PLAYER_ACTION_PRESENTATION.addToQueue.label}" from any media item.`}</p>
           }
           headerRight={
-            queue.length > 0 ? (
-              <Button onClick={clearQueue} size="sm" type="button" variant="ghost">
+            queue.length > 0 && (
+              <Button onClick={clearQueue} size="sm" variant="ghost">
                 Clear
               </Button>
-            ) : null
+            )
           }
           itemKey="user-queue"
           items={queue.map((trackId) => ({ trackId }))}
@@ -194,7 +194,6 @@ function QueueMoveButton({
           className="touch-none cursor-grab active:cursor-grabbing"
           icon={faGripVertical}
           label="Move"
-          type="button"
           variant="ghost"
         />
       }

@@ -62,7 +62,6 @@ export function SectionNav<T extends string = string>({
             className="shrink-0"
             onClick={() => onSelect(id)}
             size="sm"
-            type="button"
             variant={isActive ? 'secondary' : 'ghost'}
           >
             {label}

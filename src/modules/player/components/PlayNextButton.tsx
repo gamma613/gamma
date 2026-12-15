@@ -38,7 +38,6 @@ export function PlayNextIconButton({
     <IconButton
       icon={PLAYER_ACTION_PRESENTATION.playNext.icon}
       label={label}
-      type="button"
       variant={variant}
       {...actionProps}
       {...buttonProps}
@@ -78,7 +77,6 @@ export function PlayNextIconTooltipButton({
     <IconTooltipButton
       icon={PLAYER_ACTION_PRESENTATION.playNext.icon}
       label={label}
-      type="button"
       variant={variant}
       {...actionProps}
       {...buttonProps}

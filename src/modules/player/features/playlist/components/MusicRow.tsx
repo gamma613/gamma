@@ -159,7 +159,6 @@ export function MusicRow({
                       aria-label={`More options for ${title}`}
                       icon={faEllipsisVertical}
                       label="Options"
-                      type="button"
                       size="icon-md"
                       variant="ghost"
                     />

@@ -50,7 +50,6 @@ export function VolumeButton({ active, className, disabled: disabledProp, ...but
             active && 'bg-accent text-accent-foreground',
             className
           )}
-          type="button"
           {...buttonProps}
         >
           {!active && displayVolume > 0 && (

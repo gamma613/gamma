@@ -31,11 +31,11 @@ export function History({ itemsPerPage = 10 }: { itemsPerPage?: number }) {
     <PlaylistSection
       empty={<p className="rf-sm text-muted-foreground">Nothing played yet.</p>}
       headerRight={
-        history.length > 0 ? (
-          <Button type="button" variant="ghost" size="sm" onClick={clearHistory}>
+        history.length > 0 && (
+          <Button onClick={clearHistory} size="sm" variant="ghost">
             Clear
           </Button>
-        ) : null
+        )
       }
       itemKey="history"
       items={entries.map(({ id, index }) => ({ trackId: id, meta: index }))}

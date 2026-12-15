@@ -1,9 +1,8 @@
 'use client';
 
-import { Button } from '@/components';
+import { IconButton } from '@/components';
 import { cn } from '@/lib/utils';
 import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useState } from 'react';
 
 // ----------------------------------------------------------------------
@@ -70,30 +69,25 @@ export function PaginationControls({
       <div className="text-xs text-muted-foreground tabular-nums">
         Page {page} of {pageCount}
       </div>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        disabled={page <= 1}
+      <IconButton
         aria-disabled={page <= 1}
-        aria-label="Previous page"
+        disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
-        className="px-1"
-      >
-        <FontAwesomeIcon icon={faChevronLeft} />
-      </Button>
-      <Button
-        type="button"
+        icon={faChevronLeft}
+        label="Previous page"
+        size="icon-sm"
         variant="ghost"
-        size="sm"
-        disabled={page >= pageCount}
+      />
+      <IconButton
         aria-disabled={page >= pageCount}
-        aria-label="Next page"
-        onClick={() => onPageChange(page + 1)}
         className="px-1"
-      >
-        <FontAwesomeIcon icon={faChevronRight} />
-      </Button>
+        disabled={page >= pageCount}
+        icon={faChevronRight}
+        label="Next page"
+        onClick={() => onPageChange(page + 1)}
+        size="icon-sm"
+        variant="ghost"
+      />
     </div>
   );
 }

@@ -35,7 +35,6 @@ export function SkipNextIconButton({
     <IconButton
       icon={PLAYER_ACTION_PRESENTATION.skipNext.icon}
       label={label}
-      type="button"
       {...actionProps}
       {...buttonProps}
     />
@@ -69,7 +68,6 @@ export function SkipNextIconTooltipButton({
       icon={PLAYER_ACTION_PRESENTATION.skipNext.icon}
       label={label}
       tooltipContentProps={{ side: 'top', ...tooltipContentProps }}
-      type="button"
       {...actionProps}
       {...buttonProps}
     />

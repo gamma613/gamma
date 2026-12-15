@@ -36,7 +36,6 @@ export function SkipPreviousIconButton({
     <IconButton
       icon={PLAYER_ACTION_PRESENTATION.skipPrevious.icon}
       label={label}
-      type="button"
       {...actionProps}
       {...buttonProps}
     />
@@ -74,7 +73,6 @@ export function SkipPreviousIconTooltipButton({
       icon={PLAYER_ACTION_PRESENTATION.skipPrevious.icon}
       label={label}
       tooltipContentProps={{ side: 'top', ...tooltipContentProps }}
-      type="button"
       {...actionProps}
       {...buttonProps}
     />

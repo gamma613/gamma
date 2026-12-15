@@ -130,7 +130,7 @@ export function CommentModal({
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
+              <Button disabled={isSubmitting} onClick={onClose} variant="ghost">
                 Cancel
               </Button>
               <Button type="submit" disabled={isSubmitting}>

@@ -35,7 +35,6 @@ export function EnqueueIconButton({
     <IconButton
       icon={PLAYER_ACTION_PRESENTATION.addToQueue.icon}
       label={label}
-      type="button"
       variant={variant}
       {...actionProps}
       {...buttonProps}
@@ -73,7 +72,6 @@ export function EnqueueIconTooltipButton({
     <IconTooltipButton
       icon={PLAYER_ACTION_PRESENTATION.addToQueue.icon}
       label={label}
-      type="button"
       variant={variant}
       {...actionProps}
       {...buttonProps}

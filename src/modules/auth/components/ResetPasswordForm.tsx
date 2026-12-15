@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@/components';
+import { Alert, Button } from '@/components';
 import { cn } from '@/lib/utils';
 import { authClient } from '@/modules/auth/authClient';
 import { useAuthModal } from '@/modules/auth/components/AuthModalProvider';
@@ -73,17 +73,16 @@ export function ResetPasswordForm({
               Your password has been reset. You can now log in with your new password.
             </p>
             <Button
-              type="button"
-              size="lg"
               className="w-full font-semibold cursor-pointer"
               onClick={returnToLogin}
+              size="lg"
             >
               Back to log in
             </Button>
           </div>
         ) : (
           <>
-            <p className="mb-5 text-sm text-zinc-400">
+            <p className="mb-5 text-sm">
               {invalidLink
                 ? 'This reset link is invalid or has expired. Request a new link from the login window.'
                 : 'Choose a new password for your account.'}
@@ -91,10 +90,7 @@ export function ResetPasswordForm({
             {!invalidLink && (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label
-                    htmlFor="new-password"
-                    className="mb-1 block text-xs font-medium text-zinc-400"
-                  >
+                  <label htmlFor="new-password" className="mb-1 block text-xs font-medium">
                     New password
                   </label>
                   <input
@@ -113,10 +109,7 @@ export function ResetPasswordForm({
                   />
                 </div>
                 <div>
-                  <label
-                    htmlFor="confirm-password"
-                    className="mb-1 block text-xs font-medium text-zinc-400"
-                  >
+                  <label htmlFor="confirm-password" className="mb-1 block text-xs font-medium">
                     Confirm new password
                   </label>
                   <input
@@ -134,28 +127,21 @@ export function ResetPasswordForm({
                     )}
                   />
                 </div>
-                {error && (
-                  <p role="alert" className="text-xs text-red-400">
-                    {error}
-                  </p>
-                )}
+                {error && <Alert severity="error">{error}</Alert>}
                 <Button
-                  type="submit"
+                  className="w-full"
                   disabled={isSubmitting}
                   size="lg"
-                  className="w-full font-semibold cursor-pointer"
+                  type="submit"
+                  variant="primary"
                 >
                   {isSubmitting ? 'Please wait…' : 'Update password'}
                 </Button>
               </form>
             )}
-            <button
-              type="button"
-              onClick={returnToLogin}
-              className="mt-4 block w-full text-center text-sm text-zinc-400 hover:text-zinc-200 cursor-pointer"
-            >
+            <Button className="flex mx-auto mt-4" onClick={returnToLogin} variant="link">
               Back to log in or register
-            </button>
+            </Button>
           </>
         )}
       </section>

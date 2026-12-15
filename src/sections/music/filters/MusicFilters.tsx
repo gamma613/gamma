@@ -6,12 +6,14 @@ import {
   AccordionItem,
   AccordionTrigger,
   Button,
+  buttonVariants,
   Slider,
   Tooltip,
   TooltipContent,
   TooltipPortal,
   TooltipTrigger,
 } from '@/components';
+import { cn } from '@/lib/utils';
 import { useSession } from '@/modules/auth';
 import { formatFavouriteCount } from '@/modules/favourites/hooks/useTrackFavouriteCount';
 import { formatTrackTime } from '@/modules/player/utils';
@@ -122,7 +124,12 @@ export function MusicFilters({
     <details ref={filterDetailsRef} className="group relative">
       <Tooltip>
         <TooltipTrigger asChild>
-          <summary className="relative flex size-9 cursor-pointer list-none items-center justify-center rounded-lg border border-border bg-background hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+          <summary
+            className={cn(
+              buttonVariants({ size: 'icon-sm', variant: 'outline' }),
+              'relative cursor-pointer list-none [&::-webkit-details-marker]:hidden'
+            )}
+          >
             <FontAwesomeIcon icon={faFilter} className="size-4" />
             {isFiltered ? (
               <span className="absolute -right-1 -top-1 size-3 rounded-full border-2 border-background bg-primary" />
@@ -138,13 +145,7 @@ export function MusicFilters({
       <div className="absolute left-0 z-30 mt-2 max-h-[min(75vh,42rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-border bg-background p-4 text-popover-foreground shadow-lg">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-semibold">Filters</h2>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={clearFilters}
-            disabled={!isFiltered}
-          >
+          <Button disabled={!isFiltered} onClick={clearFilters} size="sm" variant="ghost">
             Clear
           </Button>
         </div>

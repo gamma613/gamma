@@ -120,7 +120,7 @@ export function CommentActions({
         <IconButton
           icon={faEllipsisVertical}
           label="Manage comment"
-          type="button"
+          size="icon-md"
           variant="ghost"
         />
       }

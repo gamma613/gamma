@@ -2,6 +2,8 @@ import { cn } from '@/lib/utils';
 import * as React from 'react';
 import styles from './Card.module.css';
 
+// ----------------------------------------------------------------------
+
 /** Provides the shared surface and layout for a card and its sections. */
 export function Card({
   className,
