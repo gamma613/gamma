@@ -18,6 +18,8 @@
 
 ## UI & Polish
 
+- Breadcrumb navigation w/ the back button?
+- Add icon slots to Button, so that we can apply labelled icons (favourite, comment, back, etc) and apply effectiveIconSize
 - Abstract tablist (AuthModal)
 - Standardize dialogs (both implementations have lots of hard coded classNames etc)
 - Optimistic playback state updates
