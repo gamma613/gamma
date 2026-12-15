@@ -1,8 +1,9 @@
-import { BackButton, PageWrapper } from '@/components';
+import { PageWrapper, VIEWPORT_PADDING_CN } from '@/components';
 import { ArtworkWithBlurFill } from '@/components/music/ArtworkWithBlurFill';
 import { MusicPageActions } from '@/components/music/MusicPageActions';
 import { getMusicItem } from '@/lib/music/getMusicItem';
 import { ROUTES } from '@/lib/routes';
+import { cn } from '@/lib/utils';
 import { allMusic } from 'content-collections';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -55,9 +56,10 @@ export default async function MusicItemPage({ params }: Props) {
 
   return (
     <PageWrapper>
-      <BackButton />
-
-      <ArtworkWithBlurFill src={ROUTES.music(slug).art('cover')} />
+      <ArtworkWithBlurFill
+        className={cn(VIEWPORT_PADDING_CN.xNegate, VIEWPORT_PADDING_CN.tNegate)}
+        src={ROUTES.music(slug).art('cover')}
+      />
 
       <h1 className="text-2xl font-semibold sm:text-3xl mt-3">
         <span className="block">{item.title}</span>

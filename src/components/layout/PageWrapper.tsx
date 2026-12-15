@@ -18,8 +18,9 @@ export function PageWrapper({ children, className, title }: Props) {
       data-id="page-wrapper"
       className={cn(
         'mx-auto max-w-3xl bg-background/75 rounded-xl',
+        VIEWPORT_PADDING_CN.b,
+        VIEWPORT_PADDING_CN.t,
         VIEWPORT_PADDING_CN.x,
-        'pt-4 sm:pt-5 lg:pt-6 pb-12',
         className
       )}
     >

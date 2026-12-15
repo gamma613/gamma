@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/buttons/Button';
+import { VIEWPORT_PADDING_CN } from '@/components/layout';
 import { cn } from '@/lib/utils';
 import type { SectionNavItem } from './useSectionScrollSpy';
 
@@ -45,7 +46,8 @@ export function SectionNav<T extends string = string>({
       className={cn(
         'sticky top-0 z-20 flex gap-1 overflow-x-auto',
         'bg-background/90 backdrop-blur',
-        '-mx-2 px-2 py-2 sm:-mx-3 sm:px-3',
+        VIEWPORT_PADDING_CN.x,
+        VIEWPORT_PADDING_CN.xNegate,
         className
       )}
     >
