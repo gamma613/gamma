@@ -12,7 +12,7 @@ export function CommentsSection({ slug, title }: { slug: string; title: string }
   const { comments, isLoading, hasFetched, error } = useTrackComments(slug);
 
   const addCommentButton = (
-    <CommentButton onClick={() => initiateComment({ slug, title })} variant="outline" />
+    <CommentButton onClick={() => initiateComment({ slug, title })} variant="primary" />
   );
 
   let content: React.ReactNode;
@@ -21,7 +21,7 @@ export function CommentsSection({ slug, title }: { slug: string; title: string }
   } else if (error) {
     content = <Alert severity="error">{error}</Alert>;
   } else if (comments.length === 0) {
-    content = <Alert severity="info">No comments yet. Be the first to comment!</Alert>;
+    content = <p>No comments yet. Be the first to comment!</p>;
   } else {
     content = (
       <>
