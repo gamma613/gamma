@@ -5,7 +5,13 @@ import { hasMusicItemDetails, MusicItemDetails } from '@/components/music/MusicI
 import type { MusicItem } from '@/lib/music/getMusicItem';
 import { cn } from '@/lib/utils';
 import { CommentsSection } from '@/modules/comments';
-import { faComments, faFileLines, faListOl, faTags } from '@fortawesome/free-solid-svg-icons';
+import {
+  faComments,
+  faFileLines,
+  faListOl,
+  faListUl,
+  faTags,
+} from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useMemo, type ReactNode } from 'react';
 
@@ -54,7 +60,7 @@ export function MusicItemSections({ className, item }: Props) {
 
       {hasDetails && (
         <section id="music-item-details" className={cn(sectionClassName)}>
-          <SectionHeading icon={faTags}>Details</SectionHeading>
+          <SectionHeading icon={faListUl}>Details</SectionHeading>
           <MusicItemDetails item={item} />
         </section>
       )}

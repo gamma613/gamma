@@ -83,10 +83,10 @@ export function HeaderPlayer() {
           <div className="shrink min-w-0">
             {/* PingPong scrolls single line, constrained by parent width */}
             <AppLink
+              aria-label={trackLinkAriaLabel}
+              className="block min-w-0"
               href={trackHref}
               onClick={trackLinkCallback}
-              className="block min-w-0 hover:underline"
-              aria-label={trackLinkAriaLabel}
             >
               {trackTitleMarquee}
             </AppLink>
