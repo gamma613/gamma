@@ -67,11 +67,6 @@ export type PlaylistSectionProps<TMeta = undefined> = {
     trackId: PlayerTrackId,
     ctx: PlaylistSectionRenderContext<TMeta>
   ) => React.ReactNode;
-  /** Renders content on the left side of a track row. */
-  renderLeft?: (
-    trackId: PlayerTrackId,
-    ctx: PlaylistSectionRenderContext<TMeta>
-  ) => React.ReactNode;
   /** Provides the menu items for each track row. */
   renderMenuItems?: (
     trackId: PlayerTrackId,
@@ -94,7 +89,6 @@ export function PlaylistSection<TMeta = undefined>({
   renderBeforeActions,
   renderBeforeItem,
   renderItemContainer,
-  renderLeft,
   renderMenuItems,
   title,
 }: PlaylistSectionProps<TMeta>) {
@@ -135,7 +129,6 @@ export function PlaylistSection<TMeta = undefined>({
             renderBeforeActions={renderBeforeActions}
             renderBeforeItem={renderBeforeItem}
             renderItemContainer={renderItemContainer}
-            renderLeft={renderLeft}
             renderMenuItems={renderMenuItems}
             startIndex={startIndex}
           />
@@ -156,7 +149,6 @@ function PlaylistSectionItems<TMeta = undefined>({
   renderBeforeActions,
   renderBeforeItem,
   renderItemContainer,
-  renderLeft,
   renderMenuItems,
   startIndex,
 }: Pick<
@@ -169,7 +161,6 @@ function PlaylistSectionItems<TMeta = undefined>({
   | 'renderBeforeActions'
   | 'renderBeforeItem'
   | 'renderItemContainer'
-  | 'renderLeft'
   | 'renderMenuItems'
 > & {
   currentSlug: string | null;
@@ -196,7 +187,6 @@ function PlaylistSectionItems<TMeta = undefined>({
               actions={renderActions?.(trackId, ctx)}
               beforeActions={renderBeforeActions?.(trackId, ctx)}
               item={item}
-              left={renderLeft?.(trackId, ctx)}
               menuItems={renderMenuItems?.(trackId, ctx)}
               trackId={trackId}
             />
