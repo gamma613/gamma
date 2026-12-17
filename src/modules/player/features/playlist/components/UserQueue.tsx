@@ -1,6 +1,14 @@
 'use client';
 
-import { Button, IconButton, PopoverMenu, type PopoverMenuItem } from '@/components';
+import {
+  Button,
+  IconButton,
+  PopoverMenu,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  type PopoverMenuItem,
+} from '@/components';
 import { cn } from '@/lib/utils';
 import {
   closestCenter,
@@ -188,14 +196,20 @@ function QueueMoveButton({
       label="Move queue item"
       side="left"
       trigger={
-        <IconButton
-          {...attributes}
-          {...listeners}
-          className="touch-none cursor-grab active:cursor-grabbing"
-          icon={faGripVertical}
-          label="Move"
-          variant="ghost"
-        />
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <IconButton
+              className="touch-none cursor-grab active:cursor-grabbing"
+              icon={faGripVertical}
+              label="Move"
+              size="icon-md"
+              variant="ghost"
+              {...attributes}
+              {...listeners}
+            />
+          </TooltipTrigger>
+          <TooltipContent>Reoder</TooltipContent>
+        </Tooltip>
       }
     />
   );
